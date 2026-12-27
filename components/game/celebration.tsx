@@ -10,11 +10,15 @@ type Amount = 'small' | 'big'
 type Show = ReturnType<typeof createShow>
 type Cue = [at: number, run: (show: Show) => void]
 
-const listeners = new Set<(amount: Amount) => void>()
+type Listener = (amount: Amount, behind: boolean) => void
+const listeners = new Set<Listener>()
 
-/** Sets off confetti, or fireworks in the New Year theme. */
-export function celebrate(amount: Amount) {
-  listeners.forEach((listener) => listener(amount))
+/**
+ * Sets off confetti, or fireworks in the New Year theme. Use `behind` on screens with a lot to
+ * read. The long show always plays behind.
+ */
+export function celebrate(amount: Amount, { behind = amount === 'big' } = {}) {
+  listeners.forEach((listener) => listener(amount, behind))
 }
 
 const rocket =
@@ -67,10 +71,9 @@ export function Celebration() {
     const show = createShow(canvas, playBoom)
     const timers = new Set<ReturnType<typeof setTimeout>>()
 
-    function start(amount: Amount) {
+    function start(amount: Amount, behind: boolean) {
       if (reducedMotion()) return
-      // The long show plays behind the podium, so the winners stay readable.
-      canvas.dataset.behind = String(amount === 'big')
+      canvas.dataset.behind = String(behind)
       for (const [at, run] of SHOWS[theme][amount]()) {
         const timer = setTimeout(() => {
           timers.delete(timer)
