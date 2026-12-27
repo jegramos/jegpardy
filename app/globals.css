@@ -182,6 +182,13 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind leaves buttons with the arrow pointer. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='checkbox']:not([aria-disabled='true']),
+  label:has([role='checkbox']:not([aria-disabled='true'])) {
+    cursor: pointer;
+  }
 }
 
 /* Round shapes are said to bring luck at New Year in the Philippines. */
