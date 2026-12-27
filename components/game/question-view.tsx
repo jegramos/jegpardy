@@ -131,6 +131,14 @@ export function QuestionView(props: Props) {
             {card.answer}
           </p>
         )}
+        {answered && card.fact && (
+          <p
+            data-answer
+            className="max-w-[60ch] text-[clamp(0.95rem,min(1.9vw,3.2vh),2rem)] font-semibold text-balance wrap-anywhere whitespace-pre-line"
+          >
+            Fun fact: {card.fact}
+          </p>
+        )}
         {showHint && !answered && card.hint && (
           <p className="text-[clamp(1.1rem,2.4vw,2.5rem)]">Hint: {card.hint}</p>
         )}

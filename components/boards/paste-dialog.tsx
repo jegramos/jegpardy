@@ -36,8 +36,15 @@ export function PasteDialog({ open, onClose }: Props) {
           </thead>
           <tbody>
             {[
-              ['Kain na!', 'Anong ulam ang…', 'Adobo', '100', 'May toyo at suka'],
-              [FINAL_ROW, 'Anong taon…', '1898', '', ''],
+              [
+                'Kain na!',
+                'Anong ulam ang…',
+                'Adobo',
+                '100',
+                'May toyo at suka',
+                'Paborito ng marami',
+              ],
+              [FINAL_ROW, 'Anong taon…', '1898', '', '', ''],
             ].map((row) => (
               <tr key={row[0]}>
                 {row.map((cell, index) => (
@@ -50,7 +57,8 @@ export function PasteDialog({ open, onClose }: Props) {
           </tbody>
         </table>
         <p className="text-sm text-muted-foreground">
-          Points and hints are optional. For a final question, write “{FINAL_ROW}” as the category.
+          Points, hints and fun facts are optional. For a final question, write “{FINAL_ROW}” as the
+          category.
         </p>
         {open && <PasteForm />}
       </DialogContent>
