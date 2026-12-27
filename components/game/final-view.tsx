@@ -34,7 +34,7 @@ export function FinalIntro({ game }: { game: Game }) {
       <div className="flex flex-wrap justify-center gap-3">
         <Button
           size="lg"
-          variant="secondary"
+          variant="panel-secondary"
           className="h-12 px-6 text-base"
           onClick={() => act({ type: 'finish' })}
         >
@@ -43,7 +43,8 @@ export function FinalIntro({ game }: { game: Game }) {
         <Button
           size="lg"
           autoFocus
-          className="h-12 bg-[#141c4d] px-8 text-lg text-white"
+          variant="panel"
+          className="h-12 px-8 text-lg"
           onClick={() => act({ type: 'continue' })}
         >
           Show the question
@@ -125,8 +126,10 @@ export function FinalMarks({ game }: { game: Game }) {
                   setRight(isRight ? right.filter((id) => id !== team.id) : [...right, team.id])
                 }
                 className={cn(
-                  'flex h-9 w-24 items-center justify-center gap-1 rounded-md text-sm font-bold outline-none focus-visible:ring-3 focus-visible:ring-[#1f4fe0]',
-                  isRight ? 'bg-[#08794a] text-white' : 'bg-[#dfe7f7]',
+                  'flex h-9 w-24 items-center justify-center gap-1 rounded-md border-2 text-sm font-bold outline-none focus-visible:ring-3 focus-visible:ring-[#1f4fe0]',
+                  isRight
+                    ? 'border-[#08794a] bg-[#08794a] text-white'
+                    : 'border-[#66729f] bg-[#dfe7f7]',
                 )}
               >
                 {isRight ? <Check className="size-4" /> : <X className="size-4" />}
@@ -144,7 +147,8 @@ export function FinalMarks({ game }: { game: Game }) {
         size="lg"
         type="submit"
         disabled={tooHigh.length > 0}
-        className="h-11 bg-[#141c4d] px-8 text-base text-white"
+        variant="panel"
+        className="h-11 px-8 text-base"
       >
         Show the winners
       </Button>

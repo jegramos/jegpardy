@@ -145,16 +145,16 @@ export function QuestionView(props: Props) {
           <div className="flex w-full flex-wrap items-center justify-center gap-3">
             <QuestionClock />
             {card.hint && !showHint && (
-              <Button size="lg" variant="secondary" onClick={() => setShowHint(true)}>
+              <Button size="lg" variant="panel-secondary" onClick={() => setShowHint(true)}>
                 <Lightbulb /> Show hint
               </Button>
             )}
             {onPutBack && (
-              <Button size="lg" variant="secondary" onClick={onPutBack}>
+              <Button size="lg" variant="panel-secondary" onClick={onPutBack}>
                 Put card back
               </Button>
             )}
-            <Button size="lg" autoFocus className="bg-[#141c4d] text-white" onClick={onReveal}>
+            <Button size="lg" variant="panel" autoFocus onClick={onReveal}>
               Show answer
             </Button>
           </div>

@@ -160,7 +160,8 @@ export function PowerUpView({ game }: { game: Game }) {
         <Button
           size="lg"
           autoFocus
-          className="h-12 bg-white px-8 text-lg text-[#141c4d]"
+          variant="panel"
+          className="h-12 px-8 text-lg"
           onClick={() => act({ type: 'roll' })}
         >
           Roll the die
@@ -189,7 +190,8 @@ export function PowerUpView({ game }: { game: Game }) {
         <Button
           size="lg"
           autoFocus
-          className="h-12 bg-white px-8 text-lg text-[#141c4d]"
+          variant="panel"
+          className="h-12 px-8 text-lg"
           onClick={() => act({ type: 'continue' })}
         >
           Continue

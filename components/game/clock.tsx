@@ -45,7 +45,7 @@ export function QuestionClock() {
       {!over && (
         <Button
           size="lg"
-          variant="secondary"
+          variant="panel-secondary"
           onClick={() => {
             setNow(Date.now())
             toggleClock()
@@ -56,7 +56,7 @@ export function QuestionClock() {
       )}
       <Button
         size="lg"
-        variant="secondary"
+        variant="panel-secondary"
         onClick={() => {
           setNow(Date.now())
           addTime(15)

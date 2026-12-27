@@ -70,7 +70,8 @@ export function MarkTeams({ game, points, onScore }: Props) {
       <Button
         size="lg"
         data-score
-        className="h-11 bg-[#141c4d] px-6 text-base text-white"
+        variant="panel"
+        className="h-11 px-6 text-base"
         onClick={onScore}
       >
         {markLabel(marked.length, points)}

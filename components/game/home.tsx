@@ -43,7 +43,7 @@ export function ResumeGame() {
       </div>
       <Link
         href="/play"
-        className={buttonVariants({ size: 'lg', className: 'bg-white px-5 text-[#141c4d]' })}
+        className={buttonVariants({ size: 'lg', variant: 'panel', className: 'px-5' })}
       >
         Resume game
       </Link>

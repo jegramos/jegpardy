@@ -68,7 +68,7 @@ export function BoardStorage() {
         <div className="flex flex-wrap items-center gap-3">
           <p>Your saved boards couldn’t be opened. The original data has been kept.</p>
           <Button
-            variant="secondary"
+            variant="panel-secondary"
             onClick={() =>
               downloadText(
                 localStorage.getItem(UNREADABLE_KEY) ?? '',
