@@ -90,3 +90,23 @@ test('a copied board comes back the same', () => {
   )
   expect(result.board.final).toEqual(board.final)
 })
+
+test('reads fun facts, and rows without them', () => {
+  const result = boardFromPaste(
+    [
+      line('Food', 'Q1', 'A1', '', '', 'F1'),
+      line('Food', 'Q2', 'A2'),
+      line('Final question', 'FQ', 'FA', '', '', 'FF'),
+    ].join('\n'),
+  )
+  if (!result.ok) throw new Error(result.error)
+  const [first, second] = result.board.columns[0].cards
+  expect(first.fact).toBe('F1')
+  expect(first.hint).toBeUndefined()
+  expect(second.fact).toBeUndefined()
+  expect(result.board.final).toEqual({ question: 'FQ', answer: 'FA', fact: 'FF' })
+  const copied = boardFromPaste(boardToCells(result.board))
+  if (!copied.ok) throw new Error(copied.error)
+  expect(copied.board.columns[0].cards[0].fact).toBe('F1')
+  expect(copied.board.final?.fact).toBe('FF')
+})

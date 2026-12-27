@@ -53,7 +53,7 @@ export function countCards(board: Board) {
 
 /** Whether removing these cards would throw away something the host typed. */
 export function hasContent(cards: Card[]) {
-  return cards.some((card) => cardStatus(card) !== 'blank' || card.hint || card.image)
+  return cards.some((card) => cardStatus(card) !== 'blank' || card.hint || card.fact || card.image)
 }
 
 export function duplicateBoard(board: Board): Board {

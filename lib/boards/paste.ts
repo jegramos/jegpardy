@@ -2,7 +2,7 @@ import { newId } from '@/lib/id'
 import { pointsForRow } from './board'
 import { MAX_COLUMNS, MAX_ROWS, type Board, type Card, type FinalQuestion } from './schema'
 
-export const SHEET_COLUMNS = ['Category', 'Question', 'Answer', 'Points', 'Hint']
+export const SHEET_COLUMNS = ['Category', 'Question', 'Answer', 'Points', 'Hint', 'Fun fact']
 /** A row with this category is the board's final question. */
 export const FINAL_ROW = 'Final question'
 
@@ -60,11 +60,12 @@ export function boardToCells(board: Board): string {
       card.answer,
       String(card.points),
       card.hint ?? '',
+      card.fact ?? '',
     ]),
   )
   const { final } = board
   if (final && (final.question.trim() || final.answer.trim())) {
-    rows.push([FINAL_ROW, final.question, final.answer, '', final.hint ?? ''])
+    rows.push([FINAL_ROW, final.question, final.answer, '', final.hint ?? '', final.fact ?? ''])
   }
   return [SHEET_COLUMNS, ...rows].map((row) => row.map(toCell).join('\t')).join('\n')
 }
@@ -76,7 +77,7 @@ export function hasExtras(board: Board) {
   )
 }
 
-/** Builds a board from rows of: category, question, answer, and optionally points and hint. */
+/** Builds a board from rows of: category, question, answer, and optionally points, hint and fun fact. */
 export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult {
   const rows = parseCells(text.replace(/\r\n?/g, '\n'))
   if (/^categor(y|ies)$/i.test(rows[0]?.[0] ?? '')) rows.shift()
@@ -85,7 +86,7 @@ export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult
   const categories = new Map<string, Card[]>()
   let final: FinalQuestion | undefined
   for (const [index, row] of rows.entries()) {
-    const [category = '', question = '', answer = '', points = '', hint = ''] = row
+    const [category = '', question = '', answer = '', points = '', hint = '', fact = ''] = row
     const isFinal = category.toLowerCase() === FINAL_ROW.toLowerCase()
     // Copied boards can have blank cards, but half a card is usually a mistake.
     const blank = !question && !answer && row.length >= 3 && !isFinal
@@ -99,11 +100,12 @@ export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult
       question.length > 2_000 ||
       answer.length > 1_000 ||
       hint.length > 1_000 ||
+      fact.length > 1_000 ||
       category.length > 200
     ) {
       return { ok: false, error: `Row ${index + 1} has a cell that is too long.` }
     }
-    const extra = hint ? { hint } : {}
+    const extra = { ...(hint && { hint }), ...(fact && { fact }) }
     if (isFinal) {
       if (final) return { ok: false, error: `Row ${index + 1} is a second final question.` }
       final = { question, answer, ...extra }
