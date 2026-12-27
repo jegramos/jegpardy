@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { boardFromPaste } from './paste'
-import { boardSchema } from './schema'
+import { boardFromPaste, boardToCells } from './paste'
+import { boardSchema, type Board } from './schema'
 
 const line = (...cells: string[]) => cells.join('\t')
 
@@ -34,4 +34,59 @@ test('explains what is wrong', () => {
   })
   const many = Array.from({ length: 9 }, (_, i) => line(`C${i}`, 'Q', 'A')).join('\n')
   expect(boardFromPaste(many)).toMatchObject({ error: expect.stringContaining('This has 9') })
+})
+
+test('reads hints and the final question', () => {
+  const result = boardFromPaste(
+    [line('Food', 'Q1', 'A1', '', 'H1'), line('final question', 'FQ', 'FA', '', 'FH')].join('\n'),
+  )
+  if (!result.ok) throw new Error(result.error)
+  expect(result.board.columns).toHaveLength(1)
+  expect(result.board.columns[0].cards[0].hint).toBe('H1')
+  expect(result.board.final).toEqual({ question: 'FQ', answer: 'FA', hint: 'FH' })
+  const twice = [line('A', 'Q', 'A'), line('Final question', 'Q', 'A')]
+  expect(boardFromPaste([...twice, twice[1]].join('\n'))).toMatchObject({
+    error: expect.stringContaining('second final'),
+  })
+  expect(boardFromPaste(twice[1])).toMatchObject({ ok: false })
+})
+
+test('a copied board comes back the same', () => {
+  const card = (question: string, answer: string, hint?: string) => ({
+    points: 250,
+    question,
+    answer,
+    ...(hint && { hint }),
+  })
+  const board: Board = {
+    id: 'b',
+    name: 'B',
+    updatedAt: 1,
+    columns: [
+      {
+        id: '1',
+        category: 'Piñata 🎉',
+        cards: [card('=1+1', '-5', '"Two"\nlines\there'), card('', '')],
+      },
+      { id: '2', category: '', cards: [card('Q', 'A'), card('Q2', 'A2')] },
+      { id: '3', category: 'Final question', cards: [card('Q', 'A'), card('Q2', 'A2')] },
+      { id: '4', category: 'piñata 🎉', cards: [card('Q', 'A'), card('Q2', 'A2')] },
+    ],
+    final: { question: '@home?', answer: '"Oo"', hint: '+1' },
+  }
+  const cells = boardToCells(board)
+  // Nothing may start like a formula.
+  expect(cells).not.toMatch(/(^|[\t\n])"?[=+\-@]/)
+  const result = boardFromPaste(cells)
+  if (!result.ok) throw new Error(result.error)
+  expect(result.board.columns.map((column) => column.category)).toEqual([
+    'Piñata 🎉',
+    'Category 2',
+    'Final question (2)',
+    'piñata 🎉 (2)',
+  ])
+  expect(result.board.columns.map((column) => column.cards)).toEqual(
+    board.columns.map((column) => column.cards),
+  )
+  expect(result.board.final).toEqual(board.final)
 })

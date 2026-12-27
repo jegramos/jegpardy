@@ -35,7 +35,8 @@ GitHub Actions runs all five on every pull request and on pushes to `main` and `
 ## Question boards
 
 The game starts with sample boards. Make your own in the editor, paste rows from a
-spreadsheet, or import a file that you exported earlier.
+spreadsheet, or import a file that you exported earlier. To edit a board in Excel or Google Sheets,
+choose “Copy for spreadsheet” in its menu, then paste it back as a new board.
 
 This repo is public, so keep real boards in `seeds/`, which Git ignores. When you run the
 game on your computer, every exported `.json` file in that folder is added once, by board

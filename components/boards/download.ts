@@ -11,6 +11,22 @@ export function downloadText(text: string, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
+/** Copies text, also on plain http addresses, where the clipboard API is missing. */
+export async function copyText(text: string) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(text)
+  let copied = false
+  const onCopy = (event: ClipboardEvent) => {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    event.clipboardData?.setData('text/plain', text)
+    copied = true
+  }
+  document.addEventListener('copy', onCopy, true)
+  document.execCommand('copy')
+  document.removeEventListener('copy', onCopy, true)
+  if (!copied) throw new Error('The browser blocked copying.')
+}
+
 export function downloadBoards(boards: Board[], name: string) {
   downloadText(exportBoards(boards), exportFileName(name))
 }

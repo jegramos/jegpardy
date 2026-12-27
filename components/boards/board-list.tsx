@@ -23,10 +23,11 @@ import {
 import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { countCards } from '@/lib/boards/board'
 import type { Board } from '@/lib/boards/schema'
+import { boardToCells, hasExtras } from '@/lib/boards/paste'
 import { needsBackup, useBoardStore } from '@/lib/boards/store'
 import { importBoards, MAX_IMPORT_BYTES } from '@/lib/boards/transfer'
 import { ConfirmDialog, type Confirmation } from './confirm-dialog'
-import { downloadBoards } from './download'
+import { copyText, downloadBoards } from './download'
 import { MiniBoard } from './mini-board'
 import { PasteDialog } from './paste-dialog'
 
@@ -160,6 +161,19 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
   const { ready, total } = countCards(board)
   const name = board.name.trim() || 'Untitled board'
 
+  async function copyCells() {
+    try {
+      await copyText(boardToCells(board))
+      toast.success(`Copied “${name}”. Paste it into Excel or Google Sheets.`, {
+        description: hasExtras(board)
+          ? 'Pictures, card timers and power-up cards aren’t included. Use Export to keep them.'
+          : undefined,
+      })
+    } catch {
+      toast.error('Your browser blocked copying. Allow clipboard access and try again.')
+    }
+  }
+
   return (
     <li
       style={{ animationDelay: `${Math.min(index, 8) * 80}ms` }}
@@ -179,11 +193,12 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
           >
             <EllipsisVertical />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuContent align="end" className="w-52">
             <DropdownMenuItem onClick={() => copyBoard(board.id)}>Duplicate</DropdownMenuItem>
             <DropdownMenuItem onClick={() => downloadBoards([board], name)}>
               Export
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={copyCells}>Copy for spreadsheet</DropdownMenuItem>
             <DropdownMenuItem onClick={() => router.push(`/boards/${board.id}/print`)}>
               Print host sheet
             </DropdownMenuItem>

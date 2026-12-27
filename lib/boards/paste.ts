@@ -1,6 +1,10 @@
 import { newId } from '@/lib/id'
 import { pointsForRow } from './board'
-import { MAX_COLUMNS, MAX_ROWS, type Board, type Card } from './schema'
+import { MAX_COLUMNS, MAX_ROWS, type Board, type Card, type FinalQuestion } from './schema'
+
+export const SHEET_COLUMNS = ['Category', 'Question', 'Answer', 'Points', 'Hint']
+/** A row with this category is the board's final question. */
+export const FINAL_ROW = 'Final question'
 
 export type PasteResult = { ok: true; board: Board } | { ok: false; error: string }
 
@@ -28,32 +32,98 @@ function parseCells(text: string): string[][] {
   return rows.filter((row) => row.some(Boolean))
 }
 
-/** Builds a board from rows of: category, question, answer, and optionally points. */
+/** Spreadsheets run cells that start like a formula. A space in front keeps them as text. */
+function toCell(value: string) {
+  const text = /^[=+\-@]/.test(value) ? ` ${value}` : value
+  return /[\t\n"]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+
+/** Category names that work as spreadsheet rows: never blank, repeated or taken by the final. */
+function rowNames(board: Board) {
+  const taken = new Set([FINAL_ROW.toLowerCase()])
+  return board.columns.map((column, index) => {
+    const name = column.category.trim() || `Category ${index + 1}`
+    let unique = name
+    for (let copy = 2; taken.has(unique.toLowerCase()); copy++) unique = `${name} (${copy})`
+    taken.add(unique.toLowerCase())
+    return unique
+  })
+}
+
+/** The board as spreadsheet cells. `boardFromPaste` reads them back. */
+export function boardToCells(board: Board): string {
+  const names = rowNames(board)
+  const rows = board.columns.flatMap((column, index) =>
+    column.cards.map((card) => [
+      names[index],
+      card.question,
+      card.answer,
+      String(card.points),
+      card.hint ?? '',
+    ]),
+  )
+  const { final } = board
+  if (final && (final.question.trim() || final.answer.trim())) {
+    rows.push([FINAL_ROW, final.question, final.answer, '', final.hint ?? ''])
+  }
+  return [SHEET_COLUMNS, ...rows].map((row) => row.map(toCell).join('\t')).join('\n')
+}
+
+/** Whether the board has parts that don't fit in the spreadsheet columns. */
+export function hasExtras(board: Board) {
+  return [...board.columns.flatMap((column) => column.cards), board.final].some(
+    (card) => card && (card.image || card.seconds || ('powerUp' in card && card.powerUp)),
+  )
+}
+
+/** Builds a board from rows of: category, question, answer, and optionally points and hint. */
 export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult {
   const rows = parseCells(text.replace(/\r\n?/g, '\n'))
   if (/^categor(y|ies)$/i.test(rows[0]?.[0] ?? '')) rows.shift()
   if (!rows.length) return { ok: false, error: 'Paste at least one row.' }
 
   const categories = new Map<string, Card[]>()
-  for (const [index, [category = '', question = '', answer = '', points = '']] of rows.entries()) {
-    if (!category || !question || !answer) {
+  let final: FinalQuestion | undefined
+  for (const [index, row] of rows.entries()) {
+    const [category = '', question = '', answer = '', points = '', hint = ''] = row
+    const isFinal = category.toLowerCase() === FINAL_ROW.toLowerCase()
+    // Copied boards can have blank cards, but half a card is usually a mistake.
+    const blank = !question && !answer && row.length >= 3 && !isFinal
+    if (!category || (!blank && (!question || !answer))) {
       return {
         ok: false,
         error: `Row ${index + 1} needs a category, a question and an answer in separate cells.`,
       }
     }
-    if (question.length > 2_000 || answer.length > 1_000 || category.length > 200) {
+    if (
+      question.length > 2_000 ||
+      answer.length > 1_000 ||
+      hint.length > 1_000 ||
+      category.length > 200
+    ) {
       return { ok: false, error: `Row ${index + 1} has a cell that is too long.` }
+    }
+    const extra = hint ? { hint } : {}
+    if (isFinal) {
+      if (final) return { ok: false, error: `Row ${index + 1} is a second final question.` }
+      final = { question, answer, ...extra }
+      continue
     }
     const cards = categories.get(category) ?? []
     const value = Number(points.replace(/,/g, ''))
     const usable = points !== '' && Number.isInteger(value) && value >= 0 && value <= 100_000
-    cards.push({ question, answer, points: usable ? value : pointsForRow(cards.length) })
+    cards.push({
+      question,
+      answer,
+      points: usable ? value : pointsForRow(cards.length),
+      ...extra,
+    })
     categories.set(category, cards)
     if (cards.length > MAX_ROWS) {
       return { ok: false, error: `“${category}” has more than ${MAX_ROWS} questions.` }
     }
   }
+  if (!categories.size) return { ok: false, error: 'Add at least one category besides the final.' }
   if (categories.size > MAX_COLUMNS) {
     return {
       ok: false,
@@ -68,6 +138,7 @@ export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult
       id: newId(),
       name,
       updatedAt: Date.now(),
+      ...(final && { final }),
       columns: [...categories].map(([category, cards]) => ({
         id: newId(),
         category,

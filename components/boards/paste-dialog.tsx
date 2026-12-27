@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { countCards } from '@/lib/boards/board'
-import { boardFromPaste } from '@/lib/boards/paste'
+import { boardFromPaste, FINAL_ROW, SHEET_COLUMNS } from '@/lib/boards/paste'
 import { useBoardStore } from '@/lib/boards/store'
 
 type Props = { open: boolean; onClose: () => void }
@@ -25,7 +25,7 @@ export function PasteDialog({ open, onClose }: Props) {
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b">
-              {['Category', 'Question', 'Answer', 'Points (optional)'].map((name) => (
+              {SHEET_COLUMNS.map((name) => (
                 <th key={name} className="py-1 pr-3">
                   {name}
                 </th>
@@ -33,15 +33,23 @@ export function PasteDialog({ open, onClose }: Props) {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              {['Kain na!', 'Anong ulam ang…', 'Adobo', '100'].map((cell) => (
-                <td key={cell} className="py-1 pr-3">
-                  {cell}
-                </td>
-              ))}
-            </tr>
+            {[
+              ['Kain na!', 'Anong ulam ang…', 'Adobo', '100', 'May toyo at suka'],
+              [FINAL_ROW, 'Anong taon…', '1898', '', ''],
+            ].map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell, index) => (
+                  <td key={index} className="py-1 pr-3">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
+        <p className="text-sm text-muted-foreground">
+          Points and hints are optional. For a final question, write “{FINAL_ROW}” as the category.
+        </p>
         {open && <PasteForm />}
       </DialogContent>
     </Dialog>
@@ -89,7 +97,7 @@ function PasteForm() {
         <p role="status" className={result && !result.ok ? 'text-destructive' : undefined}>
           {result &&
             (result.ok
-              ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}.`
+              ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}${result.board.final ? ', and a final question' : ''}.`
               : result.error)}
         </p>
         <Button size="lg" type="submit" disabled={!result?.ok}>
