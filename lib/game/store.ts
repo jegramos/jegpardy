@@ -1,0 +1,134 @@
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { z } from 'zod'
+import type { Board } from '@/lib/boards/schema'
+import { browserStorage } from '@/lib/storage'
+import { currentCard, play, startGame, undo, type Action, type NewTeam } from './engine'
+import { gameSchema, settingsSchema, type Game, type Settings } from './schema'
+
+export const GAME_KEY = 'jegpardy:game'
+
+export const DEFAULT_SETTINGS: Settings = {
+  seconds: 45,
+  powerUps: true,
+  wrongLosesPoints: false,
+  picker: 'last',
+  standingsEvery: 1,
+  finalQuestion: true,
+}
+
+/** `endsAt` is set while the clock runs; `left` is what remains while it is paused. */
+const clockSchema = z.object({ endsAt: z.number().nullable(), left: z.number() })
+export type Clock = z.infer<typeof clockSchema>
+
+const savedSchema = z.object({
+  game: gameSchema.nullable(),
+  clock: clockSchema,
+  lastTeams: z.array(z.object({ name: z.string(), color: z.number().int().min(0).max(11) })),
+  lastSettings: settingsSchema,
+  muted: z.boolean(),
+  seenGuide: z.boolean(),
+  theme: z.enum(['regular', 'newYear']),
+})
+
+export type Theme = z.infer<typeof savedSchema>['theme']
+
+type GameStore = z.infer<typeof savedSchema> & {
+  ready: boolean
+  start: (board: Board, teams: NewTeam[], settings: Settings) => void
+  act: (action: Action) => void
+  undo: () => void
+  toggleClock: () => void
+  addTime: (seconds: number) => void
+  quit: () => void
+  toggleMuted: () => void
+  closeGuide: () => void
+  setTheme: (theme: Theme) => void
+}
+
+export function msLeft(clock: Clock, now: number) {
+  return clock.endsAt === null ? clock.left : Math.max(0, clock.endsAt - now)
+}
+
+function pause(clock: Clock): Clock {
+  return { endsAt: null, left: msLeft(clock, Date.now()) }
+}
+
+function secondsFor(game: Game) {
+  const card = game.state.phase === 'finalQuestion' ? game.board.final : currentCard(game)
+  return card?.seconds ?? game.settings.seconds
+}
+
+export const useGameStore = create<GameStore>()(
+  persist(
+    (set) => ({
+      game: null,
+      clock: { endsAt: null, left: 0 },
+      lastTeams: [],
+      lastSettings: DEFAULT_SETTINGS,
+      muted: false,
+      seenGuide: false,
+      theme: 'regular',
+      ready: false,
+
+      start: (board, teams, settings) =>
+        set({
+          game: startGame(board, teams, settings, Math.random),
+          lastTeams: teams,
+          lastSettings: settings,
+          clock: { endsAt: null, left: 0 },
+        }),
+      act: (action) =>
+        set(({ game, clock }) => {
+          if (!game) return {}
+          const next = play(game, action)
+          if (next === game) return {}
+          const { phase } = next.state
+          if (phase === game.state.phase) return { game: next }
+          if (phase === 'question' || phase === 'finalQuestion') {
+            const ms = secondsFor(next) * 1000
+            return { game: next, clock: { endsAt: Date.now() + ms, left: ms } }
+          }
+          return { game: next, clock: pause(clock) }
+        }),
+      undo: () => set(({ game, clock }) => (game ? { game: undo(game), clock: pause(clock) } : {})),
+      toggleClock: () =>
+        set(({ clock }) => ({
+          clock:
+            clock.endsAt === null ? { ...clock, endsAt: Date.now() + clock.left } : pause(clock),
+        })),
+      addTime: (seconds) =>
+        set(({ clock }) => {
+          const now = Date.now()
+          const left = msLeft(clock, now) + seconds * 1000
+          return { clock: { left, endsAt: clock.endsAt === null ? null : now + left } }
+        }),
+      quit: () => set({ game: null }),
+      toggleMuted: () => set((state) => ({ muted: !state.muted })),
+      closeGuide: () => set({ seenGuide: true }),
+      setTheme: (theme) => set({ theme }),
+    }),
+    {
+      name: GAME_KEY,
+      version: 1,
+      skipHydration: true,
+      storage: createJSONStorage(() => browserStorage),
+      partialize: ({ game, clock, lastTeams, lastSettings, muted, seenGuide, theme }) => ({
+        game,
+        clock,
+        lastTeams,
+        lastSettings,
+        muted,
+        seenGuide,
+        theme,
+      }),
+      merge: (saved, current) => {
+        const parsed = savedSchema.safeParse(saved)
+        return { ...current, ...(parsed.success ? parsed.data : {}), ready: true }
+      },
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) useGameStore.setState({ ready: true })
+      },
+    },
+  ),
+)

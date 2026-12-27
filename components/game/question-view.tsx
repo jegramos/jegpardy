@@ -1,0 +1,168 @@
+'use client'
+
+import { Lightbulb } from 'lucide-react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { imageUrlSchema, type FinalQuestion } from '@/lib/boards/schema'
+import type { Team } from '@/lib/game/schema'
+import { cn } from '@/lib/utils'
+import { QuestionClock } from './clock'
+import { gsap, reducedMotion, useGSAP } from './motion'
+
+let origin: { rect: DOMRect; at: number } | null = null
+
+/** Remembers which card was clicked, so the question can grow out of it. */
+export function zoomFrom(rect: DOMRect) {
+  origin = { rect, at: Date.now() }
+}
+
+/** Long questions get smaller type, so they fit without scrolling. */
+export function fitText(text: string, scale = 1): CSSProperties {
+  const steps: [length: number, vw: number, vh: number][] = [
+    [40, 6.2, 12],
+    [90, 4.8, 9],
+    [160, 3.8, 7],
+    [280, 3, 5.4],
+    [500, 2.3, 4],
+    [Infinity, 1.7, 2.9],
+  ]
+  const [, vw, vh] = steps.find(([length]) => text.length <= length)!
+  return { fontSize: `max(1.05rem, min(${vw * scale}vw, ${vh * scale}vh))` }
+}
+
+type Props = {
+  title: string
+  points?: number
+  card: FinalQuestion
+  color: CSSProperties
+  /** With the answer showing, the question shrinks and `children` takes the space below. */
+  answered: boolean
+  /** Leaves more room for the teams under the answer. */
+  crowded?: boolean
+  teams: Team[]
+  onReveal: () => void
+  onPutBack?: () => void
+  children?: ReactNode
+}
+
+export function QuestionView(props: Props) {
+  const { title, points, card, color, answered, crowded, teams, onReveal, onPutBack, children } =
+    props
+  const root = useRef<HTMLElement>(null)
+  const [showHint, setShowHint] = useState(false)
+  const image = imageUrlSchema.safeParse(card.image)
+  const writers = teams.filter((team) => team.twoGuesses).map((team) => team.name)
+
+  useGSAP(
+    () => {
+      // Only right after the click, not when coming back with undo or a refresh.
+      const from = origin && Date.now() - origin.at < 1000 ? origin.rect : null
+      const box = root.current?.getBoundingClientRect()
+      if (!from || !box || reducedMotion()) return
+      gsap
+        .timeline()
+        .from(root.current, {
+          x: from.x + from.width / 2 - (box.x + box.width / 2),
+          y: from.y + from.height / 2 - (box.y + box.height / 2),
+          scaleX: from.width / box.width,
+          scaleY: from.height / box.height,
+          duration: 0.5,
+          ease: 'power3.inOut',
+        })
+        .from('[data-inside]', { opacity: 0, y: 16, duration: 0.3, stagger: 0.06 }, '-=0.1')
+    },
+    { scope: root },
+  )
+
+  useGSAP(
+    () => {
+      if (!answered || reducedMotion()) return
+      gsap.from('[data-answer]', { scale: 0.6, opacity: 0, duration: 0.5, ease: 'back.out(2)' })
+    },
+    { scope: root, dependencies: [answered] },
+  )
+
+  return (
+    <section
+      ref={root}
+      style={color}
+      aria-label={title}
+      className="flex min-h-0 flex-1 flex-col gap-[2vh] overflow-hidden rounded-2xl bg-(--route) polka-dots p-[clamp(1rem,2.4vw,2.5rem)] text-(--route-ink)"
+    >
+      <header data-inside className="flex items-baseline justify-between gap-6">
+        <h2 className="text-[clamp(1rem,1.8vw,2rem)] font-extrabold">{title}</h2>
+        {points !== undefined && (
+          <p className="font-sign text-[clamp(1.5rem,3vw,3.5rem)] leading-none">{points}</p>
+        )}
+      </header>
+
+      <div
+        data-inside
+        className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-y-auto text-center"
+      >
+        <p
+          className="leading-tight font-bold text-balance wrap-anywhere whitespace-pre-line"
+          style={{
+            ...fitText(card.question, answered ? (crowded ? 0.4 : 0.5) : image.success ? 0.7 : 1),
+            maxWidth: card.question.length > 160 || answered ? '60ch' : '34ch',
+          }}
+        >
+          {card.question}
+        </p>
+        {image.success && (
+          // The image can be on any site, which next/image doesn't allow.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image.data}
+            alt="Picture for this question"
+            referrerPolicy="no-referrer"
+            className={cn(
+              'max-w-full rounded-xl object-contain',
+              answered ? 'h-[14vh]' : 'h-[36vh]',
+            )}
+          />
+        )}
+        {answered && (
+          <p
+            data-answer
+            className="max-w-[28ch] rounded-2xl bg-white px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-[#141c4d]"
+            style={fitText(card.answer, crowded ? 0.5 : card.question.length > 160 ? 0.6 : 0.85)}
+          >
+            {card.answer}
+          </p>
+        )}
+        {showHint && !answered && card.hint && (
+          <p className="text-[clamp(1.1rem,2.4vw,2.5rem)]">Hint: {card.hint}</p>
+        )}
+      </div>
+
+      {answered ? (
+        children
+      ) : (
+        <footer data-inside className="flex flex-col items-center gap-3">
+          {writers.length > 0 && (
+            <p className="text-lg font-bold">
+              Two Guesses: {writers.join(' and ')} can write two answers.
+            </p>
+          )}
+          <div className="flex w-full flex-wrap items-center justify-center gap-3">
+            <QuestionClock />
+            {card.hint && !showHint && (
+              <Button size="lg" variant="panel-secondary" onClick={() => setShowHint(true)}>
+                <Lightbulb /> Show hint
+              </Button>
+            )}
+            {onPutBack && (
+              <Button size="lg" variant="panel-secondary" onClick={onPutBack}>
+                Put card back
+              </Button>
+            )}
+            <Button size="lg" variant="panel" autoFocus onClick={onReveal}>
+              Show answer
+            </Button>
+          </div>
+        </footer>
+      )}
+    </section>
+  )
+}
