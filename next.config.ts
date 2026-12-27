@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ownAddresses,
   cacheComponents: true,
   partialPrefetching: true,
+  // The build would otherwise carry a copy of the private boards, answers included.
+  outputFileTracingExcludes: { '/*': ['./seeds/**/*'] },
   poweredByHeader: false,
   // It covers a team's score while hosting a game from `pnpm dev`. Errors still show.
   devIndicators: false,
