@@ -1,3 +1,8 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+# These plugins work with ESLint 10 but have not declared support for it yet.
+overrides:
+  "eslint-plugin-import>eslint:peer": ">=9"
+  "eslint-plugin-jsx-a11y>eslint:peer": ">=9"
+  "eslint-plugin-react>eslint:peer": ">=9"
