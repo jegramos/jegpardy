@@ -1,6 +1,15 @@
 'use client'
 
-import { ArrowLeft, Download, EllipsisVertical, Minus, Play, Plus } from 'lucide-react'
+import {
+  ArrowLeft,
+  Check,
+  Download,
+  EllipsisVertical,
+  Minus,
+  Play,
+  Plus,
+  TriangleAlert,
+} from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useRef, useState, type KeyboardEvent } from 'react'
@@ -72,6 +81,7 @@ function Editor({ board }: { board: Board }) {
   const [selected, setSelected] = useState({ column: 0, row: 0 })
   const [onFinal, setOnFinal] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const [openedAt] = useState(() => Date.now())
   const grid = useRef<HTMLDivElement>(null)
   const question = useRef<HTMLTextAreaElement>(null)
 
@@ -159,8 +169,9 @@ function Editor({ board }: { board: Board }) {
           />
         </h1>
         <p className="text-sm text-muted-foreground">
-          {ready} of {total} cards ready. {saveFailed ? 'Not saved.' : 'Saved in this browser.'}
+          {ready} of {total} cards ready
         </p>
+        <SaveStatus key={board.updatedAt} failed={saveFailed} edited={board.updatedAt > openedAt} />
         <Button
           size="lg"
           variant="outline"
@@ -333,6 +344,25 @@ function Editor({ board }: { board: Board }) {
       </div>
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </div>
+  )
+}
+
+/** Keyed by the last change, so it pops each time something is saved. */
+function SaveStatus({ failed, edited }: { failed: boolean; edited: boolean }) {
+  const Icon = failed ? TriangleAlert : Check
+  return (
+    <p
+      className={cn(
+        'flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-bold',
+        failed
+          ? 'border-destructive text-destructive'
+          : 'border-foreground bg-foreground text-background',
+        !failed && edited && 'motion-safe:animate-[pop_0.3s_ease-out]',
+      )}
+    >
+      <Icon className="size-4" />
+      {failed ? 'Not saved' : edited ? 'Changes saved' : 'Saves automatically'}
+    </p>
   )
 }
 

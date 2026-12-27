@@ -16,6 +16,7 @@ import {
 import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { cardsLeft, currentCard } from '@/lib/game/engine'
 import type { Game, Phase } from '@/lib/game/schema'
+import { useStorageStatus } from '@/lib/storage'
 import { useGameStore, type Theme } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { BoardView } from './board-view'
@@ -72,6 +73,7 @@ function GameTable({ game }: { game: Game }) {
   const router = useRouter()
   const [dialog, setDialog] = useState<'guide' | 'teams' | null>(null)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const saveFailed = useStorageStatus((status) => status.saveFailed)
   const { state, board } = game
   const { phase } = state
   const card = currentCard(game)
@@ -146,6 +148,7 @@ function GameTable({ game }: { game: Game }) {
               phase !== 'podium' &&
               !phase.startsWith('final') &&
               `, ${left} ${left === 1 ? 'card' : 'cards'} left`}
+            {!saveFailed && '. Scores save automatically.'}
           </h1>
           <p role="status" className="truncate text-[clamp(0.95rem,1.5vw,1.4rem)] font-bold">
             {hostTip(game, theme)}
