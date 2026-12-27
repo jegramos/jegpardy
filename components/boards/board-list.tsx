@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -39,6 +39,9 @@ export function BoardList() {
   const router = useRouter()
   const [pasting, setPasting] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
+
+  // Next.js keeps this page's state after leaving it, so going back would show the dialog again.
+  useLayoutEffect(() => () => setPasting(false), [])
 
   async function importFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target
