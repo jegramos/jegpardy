@@ -14,7 +14,7 @@ const SOUNDS = {
   score: notes([523, 659, 784, 1047], 0.07, 0.2, 'triangle'),
   miss: notes([262, 220], 0.16, 0.24, 'triangle'),
   power: notes([440, 554, 659, 880, 1109], 0.06, 0.25, 'sawtooth'),
-  roll: notes([180, 240, 200, 260, 190, 250], 0.13, 0.05, 'square'),
+  charge: notes([131, 156, 185, 220, 262, 311, 370, 440], 0.07, 0.16, 'sawtooth'),
   attack: notes([330, 247, 165], 0.1, 0.25, 'sawtooth'),
   step: notes([392, 494], 0.1, 0.25, 'triangle'),
   win: notes([523, 523, 523, 698, 880, 1047], 0.13, 0.45, 'triangle'),

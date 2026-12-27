@@ -1,39 +1,20 @@
 'use client'
 
-import { Crown } from 'lucide-react'
+import { Crown, Medal, Play } from 'lucide-react'
 import Link from 'next/link'
-import { useRef, type CSSProperties } from 'react'
-import { buttonVariants } from '@/components/ui/button'
+import { useRef, useState, type CSSProperties } from 'react'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { awardsFor } from '@/lib/game/awards'
 import { ordinal, ranked } from '@/lib/game/ranks'
 import type { Game, Team } from '@/lib/game/schema'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import { AwardsView } from './awards-view'
 import { celebrate } from './celebration'
 import { gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
-type Ranked = Team & { rank: number }
-
 const names = (teams: Team[]) => teams.map((team) => team.name).join(' and ')
-
-/** Teams with the highest value, or none when nobody stands out. */
-function best(teams: Ranked[], value: (team: Ranked) => number) {
-  const top = Math.max(...teams.map(value))
-  const winners = teams.filter((team) => value(team) === top)
-  return top > 0 && winners.length <= 2 ? { winners, top } : null
-}
-
-export function funFacts(teams: Ranked[]): string[] {
-  const correct = best(teams, (team) => team.correct)
-  const comeback = best(teams, (team) => team.worstRank - team.rank)
-  const attacked = best(teams, (team) => team.attacked)
-  return [
-    correct && `Most correct answers: ${names(correct.winners)}, with ${correct.top}`,
-    comeback &&
-      `Biggest comeback: ${comeback.winners.map((team) => `${team.name}, from ${ordinal(team.worstRank)} to ${ordinal(team.rank)}`).join(' and ')}`,
-    attacked && `Most picked on: ${names(attacked.winners)}`,
-  ].filter((fact) => fact !== null)
-}
 
 /** Long names and big ties get smaller type, so everyone fits above the step. */
 function nameSize(tied: Team[], first: boolean): CSSProperties {
@@ -46,7 +27,9 @@ const HEIGHTS = ['h-full', 'h-[72%]', 'h-[52%]']
 
 export function PodiumView({ game }: { game: Game }) {
   const root = useRef<HTMLElement>(null)
+  const [showAwards, setShowAwards] = useState(false)
   const teams = ranked(game.state.teams)
+  const awards = awardsFor(game.state.teams)
   // Up to three steps; tied teams stand together.
   const steps = [...new Set(teams.map((team) => team.rank))]
     .filter((rank) => rank <= 3)
@@ -84,6 +67,31 @@ export function PodiumView({ game }: { game: Game }) {
     },
     { scope: root },
   )
+
+  const links = (
+    <>
+      <Link
+        href={`/boards/${game.board.id}/play`}
+        className={buttonVariants({ size: 'lg', variant: 'outline' })}
+      >
+        <Play /> Play this board again
+      </Link>
+      <Link href="/" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+        Back to your boards
+      </Link>
+    </>
+  )
+
+  if (showAwards) {
+    return (
+      <AwardsView awards={awards}>
+        <Button size="lg" className="px-4" onClick={() => setShowAwards(false)}>
+          <Crown /> Back to the winners
+        </Button>
+        {links}
+      </AwardsView>
+    )
+  }
 
   return (
     <section
@@ -147,21 +155,13 @@ export function PodiumView({ game }: { game: Game }) {
           ))}
         </ol>
       )}
-      <ul
-        data-after
-        className="flex flex-col items-center gap-1 rounded-xl bg-background px-2 text-center text-sm text-muted-foreground sm:px-3 sm:text-lg"
-      >
-        {funFacts(teams).map((fact) => (
-          <li key={fact}>{fact}</li>
-        ))}
-      </ul>
       <div data-after className="flex flex-wrap justify-center gap-3 pb-1">
-        <Link href="/" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
-          Back to your boards
-        </Link>
-        <Link href={`/boards/${game.board.id}/play`} className={buttonVariants({ size: 'lg' })}>
-          Play this board again
-        </Link>
+        {awards.length > 0 && (
+          <Button size="lg" className="px-4" onClick={() => setShowAwards(true)}>
+            <Medal /> See the awards
+          </Button>
+        )}
+        {links}
       </div>
     </section>
   )

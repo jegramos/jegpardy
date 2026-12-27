@@ -157,7 +157,17 @@ describe('power-ups', () => {
     expect(targetsFor(again.state, 'rival')).toHaveLength(1)
   })
 
-  test('the die skips sides that would do nothing', () => {
+  test('scoring a power card draws the power-up, and one undo takes it all back', () => {
+    const start = newGame()
+    const game = { ...start, powerCards: ['0-0'] }
+    const scored = playCard(game, 0, 0, [0])
+    expect(scored.state.phase).toBe('powerUp')
+    expect(scored.state.powerUp?.roll).toBeGreaterThan(0)
+    expect(undo(scored).state).toMatchObject({ phase: 'answer', powerUp: null, used: [] })
+    expect(scores(undo(scored))).toEqual([0, 0, 0])
+  })
+
+  test('skips power-ups that would do nothing', () => {
     const game = newGame()
     const winner = {
       winnerId: game.state.teams[0].id,
