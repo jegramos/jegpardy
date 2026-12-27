@@ -262,7 +262,7 @@ function Toggle({ checked, disabled, label, note, onChange }: ToggleProps) {
         className="mt-1"
       />
       <div>
-        <label htmlFor={id} className="font-bold">
+        <label htmlFor={id} className={disabled ? 'font-bold' : 'cursor-pointer font-bold'}>
           {label}
         </label>
         <p id={`${id}-note`} className="text-sm text-muted-foreground">
