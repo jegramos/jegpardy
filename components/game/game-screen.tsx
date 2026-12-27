@@ -270,6 +270,7 @@ function GameTable({ game }: { game: Game }) {
             card={board.final}
             color={routeColor(2)}
             answered={phase === 'finalAnswer'}
+            crowded={state.teams.length > 6}
             teams={[]}
             onReveal={reveal}
           >

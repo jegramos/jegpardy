@@ -129,8 +129,8 @@ export function BoardList() {
             </div>
           </div>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {boards.map((board) => (
-              <BoardTile key={board.id} board={board} />
+            {boards.map((board, index) => (
+              <BoardTile key={board.id} board={board} index={index} />
             ))}
           </ul>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -152,7 +152,7 @@ export function BoardList() {
   )
 }
 
-function BoardTile({ board }: { board: Board }) {
+function BoardTile({ board, index }: { board: Board; index: number }) {
   const { copyBoard, deleteBoard } = useBoardStore()
   const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
@@ -161,7 +161,10 @@ function BoardTile({ board }: { board: Board }) {
   const name = board.name.trim() || 'Untitled board'
 
   return (
-    <li className="flex flex-col gap-4 rounded-xl bg-card p-4">
+    <li
+      style={{ animationDelay: `${Math.min(index, 8) * 80}ms` }}
+      className="group/tile flex flex-col gap-4 rounded-2xl border-2 border-border bg-card p-4 shadow-[0_5px_0_var(--border)] motion-safe:animate-[tile-in_0.5s_cubic-bezier(0.34,1.56,0.64,1)_backwards]"
+    >
       <MiniBoard board={board} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">

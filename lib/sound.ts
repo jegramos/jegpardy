@@ -45,3 +45,29 @@ export function playSound(sound: Sound) {
     oscillator.stop(start + length)
   }
 }
+
+let noise: AudioBuffer | undefined
+
+/** A soft, low thump for a firework. */
+export function playBoom(big: boolean) {
+  if (useGameStore.getState().muted || context?.state !== 'running') return
+  if (!noise) {
+    noise = context.createBuffer(1, context.sampleRate, context.sampleRate)
+    const samples = noise.getChannelData(0)
+    for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1
+  }
+  const start = context.currentTime
+  const length = big ? 0.9 : 0.5
+  const source = context.createBufferSource()
+  const filter = context.createBiquadFilter()
+  const gain = context.createGain()
+  source.buffer = noise
+  filter.type = 'lowpass'
+  filter.frequency.setValueAtTime(big ? 700 : 900, start)
+  filter.frequency.exponentialRampToValueAtTime(70, start + length)
+  gain.gain.setValueAtTime(big ? 0.4 : 0.2, start)
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length)
+  source.connect(filter).connect(gain).connect(context.destination)
+  source.start(start)
+  source.stop(start + length)
+}

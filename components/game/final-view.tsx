@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
+import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { teamColor } from './team-color'
 
@@ -60,7 +61,14 @@ export function FinalMarks({ game }: { game: Game }) {
   const [bets, setBets] = useState<Record<string, string>>({})
   const [right, setRight] = useState<string[]>([])
 
+  // One line per team, so many teams still leave room for the answer.
+  const compact = teams.length > 6
+
   const tooHigh = teams.filter((team) => Number(bets[team.id] ?? 0) > team.score)
+
+  function bet(teamId: string, points: string) {
+    setBets({ ...bets, [teamId]: points.replace(/\D/g, '').slice(0, 7) })
+  }
 
   function finish() {
     act({
@@ -93,48 +101,74 @@ export function FinalMarks({ game }: { game: Game }) {
             <li
               key={team.id}
               style={teamColor(team.color)}
-              className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border-4 border-(--team) bg-white px-3 py-1.5 text-[#141c4d]"
+              className={cn(
+                'flex flex-col gap-1.5 rounded-2xl border-3 border-white bg-(--team) polka-dots px-3 py-2 text-(--team-ink)',
+                compact && 'sm:flex-row sm:items-center sm:gap-2 sm:rounded-xl sm:py-1',
+              )}
             >
-              <span className="min-w-0 flex-1 truncate font-bold max-sm:basis-full">
-                {team.name}
-              </span>
-              <label className="flex items-center gap-1.5 text-sm">
-                Bet
-                <input
-                  autoFocus={index === 0}
-                  inputMode="numeric"
-                  value={bets[team.id] ?? ''}
-                  placeholder="0"
-                  aria-label={`${team.name}’s bet, up to ${team.score}`}
-                  aria-invalid={tooHigh.includes(team)}
-                  onFocus={(event) => event.target.select()}
-                  onChange={(event) =>
-                    setBets({
-                      ...bets,
-                      [team.id]: event.target.value.replace(/\D/g, '').slice(0, 7),
-                    })
-                  }
-                  className="h-9 w-20 rounded-md border-2 border-[#a9b8de] px-2 text-base font-bold outline-none focus-visible:border-[#1f4fe0] aria-invalid:border-[#c4210f]"
-                />
-                <span className="min-w-14 text-xs whitespace-nowrap">of {team.score}</span>
-              </label>
-              <button
-                type="button"
-                aria-pressed={isRight}
-                aria-label={`${team.name} was right`}
-                onClick={() =>
-                  setRight(isRight ? right.filter((id) => id !== team.id) : [...right, team.id])
-                }
+              <p
                 className={cn(
-                  'flex h-9 w-24 items-center justify-center gap-1 rounded-md border-2 text-sm font-bold outline-none focus-visible:ring-3 focus-visible:ring-[#1f4fe0]',
-                  isRight
-                    ? 'border-[#08794a] bg-[#08794a] text-white'
-                    : 'border-[#66729f] bg-[#dfe7f7]',
+                  'flex min-w-0 items-baseline gap-2 text-[clamp(1rem,1.5vw,1.5rem)] leading-tight font-extrabold',
+                  compact && 'sm:flex-1 sm:flex-col sm:gap-0 sm:text-base',
                 )}
               >
-                {isRight ? <Check className="size-4" /> : <X className="size-4" />}
-                {isRight ? 'Right' : 'Wrong'}
-              </button>
+                <span className="max-w-full min-w-0 flex-1 truncate">{team.name}</span>
+                <span className="text-sm font-bold whitespace-nowrap">
+                  Score{' '}
+                  <span className={cn('font-sign text-[1.4em]', compact && 'sm:text-sm')}>
+                    {team.score}
+                  </span>
+                </span>
+              </p>
+              <div className="flex items-center gap-2">
+                <label className="flex min-w-0 flex-1 items-center gap-2 font-bold">
+                  <span className={cn(compact && 'sm:sr-only')}>Bet</span>
+                  <input
+                    autoFocus={index === 0}
+                    inputMode="numeric"
+                    value={bets[team.id] ?? ''}
+                    placeholder="0"
+                    aria-label={`${team.name}’s bet, up to ${team.score}`}
+                    aria-invalid={tooHigh.includes(team)}
+                    onFocus={(event) => event.target.select()}
+                    onChange={(event) => bet(team.id, event.target.value)}
+                    className={cn(
+                      'h-10 w-full min-w-0 rounded-lg border-2 border-[#141c4d] bg-white px-2 text-center font-sign text-xl text-[#141c4d] outline-none placeholder:text-[#66729f] focus-visible:ring-4 focus-visible:ring-(--team-ink) aria-invalid:bg-[#ffd3cd]',
+                      compact && 'sm:h-9 sm:w-22 sm:text-base',
+                    )}
+                  />
+                </label>
+                <Button
+                  variant="panel-secondary"
+                  className={cn('h-10 font-bold', compact && 'sm:h-9 sm:px-2')}
+                  disabled={team.score === 0}
+                  aria-label={`${team.name} bets everything`}
+                  onClick={() => {
+                    playSound('mark')
+                    bet(team.id, String(team.score))
+                  }}
+                >
+                  All in
+                </Button>
+                <Button
+                  aria-pressed={isRight}
+                  aria-label={`${team.name} was right`}
+                  variant="panel-secondary"
+                  onClick={() => {
+                    playSound('mark')
+                    setRight(isRight ? right.filter((id) => id !== team.id) : [...right, team.id])
+                  }}
+                  className={cn(
+                    'h-10 w-26 text-base font-extrabold',
+                    compact && 'sm:h-9 sm:w-11',
+                    isRight &&
+                      'border-white bg-[#08794a] text-white [--lip:#ffffff] hover:bg-[#0a6b43] motion-safe:animate-[pop_0.35s_ease-out]',
+                  )}
+                >
+                  {isRight ? <Check strokeWidth={4} /> : <X strokeWidth={4} />}
+                  <span className={cn(compact && 'sm:sr-only')}>{isRight ? 'Right' : 'Wrong'}</span>
+                </Button>
+              </div>
             </li>
           )
         })}

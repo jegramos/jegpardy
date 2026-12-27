@@ -103,12 +103,12 @@ export function PodiumView({ game }: { game: Game }) {
           >
             <div data-name className="flex flex-col items-center gap-1 text-center">
               {index === 0 && (
-                <Crown className="size-[clamp(2rem,5vw,4.5rem)] fill-(--route-2) text-(--route-2)" />
+                <Crown className="size-[clamp(2rem,5vw,4.5rem)] fill-(--route-2) text-(--route-2) motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
               )}
               {steps[index].map((team) => (
                 <p
                   key={team.id}
-                  className="line-clamp-2 leading-tight font-extrabold wrap-anywhere"
+                  className="line-clamp-2 rounded-xl bg-background px-3 leading-tight font-extrabold wrap-anywhere"
                   style={nameSize(steps[index], index === 0)}
                 >
                   {team.name}
@@ -136,7 +136,10 @@ export function PodiumView({ game }: { game: Game }) {
         ))}
       </ol>
       {others.length > 0 && (
-        <ol data-after className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-lg">
+        <ol
+          data-after
+          className="flex flex-wrap justify-center gap-x-6 gap-y-1 rounded-xl bg-background px-2 text-sm sm:px-3 sm:text-lg"
+        >
           {others.map((team) => (
             <li key={team.id}>
               <strong>{ordinal(team.rank)}</strong> {team.name}, {team.score}
@@ -146,7 +149,7 @@ export function PodiumView({ game }: { game: Game }) {
       )}
       <ul
         data-after
-        className="flex flex-col items-center gap-1 text-center text-lg text-muted-foreground"
+        className="flex flex-col items-center gap-1 rounded-xl bg-background px-2 text-center text-sm text-muted-foreground sm:px-3 sm:text-lg"
       >
         {funFacts(teams).map((fact) => (
           <li key={fact}>{fact}</li>

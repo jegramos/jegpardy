@@ -48,7 +48,7 @@ export function MarkTeams({ game, points, onScore }: Props) {
               className={cn(
                 'flex min-h-14 items-center gap-2 rounded-xl border-4 px-3 text-left text-[clamp(0.9rem,1.5vw,1.5rem)] font-bold outline-none focus-visible:ring-4 focus-visible:ring-[#141c4d]',
                 right
-                  ? 'border-white bg-(--team) text-(--team-ink)'
+                  ? 'border-white bg-(--team) text-(--team-ink) motion-safe:animate-[pop_0.35s_ease-out]'
                   : 'border-(--team) bg-white text-[#141c4d]',
               )}
             >

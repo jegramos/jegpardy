@@ -37,6 +37,8 @@ type Props = {
   color: CSSProperties
   /** With the answer showing, the question shrinks and `children` takes the space below. */
   answered: boolean
+  /** Leaves more room for the teams under the answer. */
+  crowded?: boolean
   teams: Team[]
   onReveal: () => void
   onPutBack?: () => void
@@ -44,7 +46,8 @@ type Props = {
 }
 
 export function QuestionView(props: Props) {
-  const { title, points, card, color, answered, teams, onReveal, onPutBack, children } = props
+  const { title, points, card, color, answered, crowded, teams, onReveal, onPutBack, children } =
+    props
   const root = useRef<HTMLElement>(null)
   const [showHint, setShowHint] = useState(false)
   const image = imageUrlSchema.safeParse(card.image)
@@ -100,7 +103,7 @@ export function QuestionView(props: Props) {
         <p
           className="leading-tight font-bold text-balance wrap-anywhere whitespace-pre-line"
           style={{
-            ...fitText(card.question, answered ? 0.5 : image.success ? 0.7 : 1),
+            ...fitText(card.question, answered ? (crowded ? 0.4 : 0.5) : image.success ? 0.7 : 1),
             maxWidth: card.question.length > 160 || answered ? '60ch' : '34ch',
           }}
         >
@@ -123,7 +126,7 @@ export function QuestionView(props: Props) {
           <p
             data-answer
             className="max-w-[28ch] rounded-2xl bg-white px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-[#141c4d]"
-            style={fitText(card.answer, card.question.length > 160 ? 0.6 : 0.85)}
+            style={fitText(card.answer, crowded ? 0.5 : card.question.length > 160 ? 0.6 : 0.85)}
           >
             {card.answer}
           </p>

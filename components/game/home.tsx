@@ -1,6 +1,6 @@
 'use client'
 
-import { CircleHelp } from 'lucide-react'
+import { CircleHelp, Play } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -14,7 +14,7 @@ export function HomeTools() {
   const { ready, seenGuide } = useGameStore()
   const [open, setOpen] = useState(false)
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <ThemePicker />
       <Button size="lg" variant="outline" onClick={() => setOpen(true)}>
         <CircleHelp /> How to play
@@ -45,7 +45,7 @@ export function ResumeGame() {
         href="/play"
         className={buttonVariants({ size: 'lg', variant: 'panel', className: 'px-5' })}
       >
-        Resume game
+        <Play /> Resume game
       </Link>
     </section>
   )

@@ -103,7 +103,7 @@ export function BoardView({ game }: { game: Game }) {
                 playSound('open')
                 act({ type: 'open', column: columnIndex, row })
               }}
-              className="@container-size grid place-items-center overflow-hidden rounded-xl bg-(--route) polka-dots font-sign leading-none text-(--route-ink) outline-none hover:brightness-110 focus-visible:ring-5 focus-visible:ring-foreground"
+              className="@container-size grid place-items-center overflow-hidden rounded-xl bg-(--route) polka-dots font-sign leading-none text-(--route-ink) shadow-[inset_0_-0.35rem_0_rgb(0_0_0/0.2)] transition-[scale,filter] outline-none hover:brightness-110 focus-visible:ring-5 focus-visible:ring-foreground motion-safe:hover:z-10 motion-safe:hover:scale-105"
             >
               <span style={pointsSize(card.points)}>{card.points}</span>
             </button>

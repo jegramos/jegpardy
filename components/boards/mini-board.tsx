@@ -1,5 +1,6 @@
 import { cardStatus, rowCount } from '@/lib/boards/board'
 import type { Board } from '@/lib/boards/schema'
+import { cn } from '@/lib/utils'
 import { routeColor } from './route-color'
 
 /** A small picture of the board. Solid squares are cards that are ready to play. */
@@ -14,10 +15,11 @@ export function MiniBoard({ board }: { board: Board }) {
         column.cards.map((card, row) => (
           <span
             key={`${column.id}-${row}`}
-            style={routeColor(index)}
-            className={
-              cardStatus(card) === 'ready' ? 'rounded-xs bg-(--route)' : 'rounded-xs bg-muted'
-            }
+            style={{ ...routeColor(index), animationDelay: `${(index + row) * 45}ms` }}
+            className={cn(
+              'rounded-xs motion-safe:group-hover/tile:animate-[card-hop_0.45s_ease-out]',
+              cardStatus(card) === 'ready' ? 'bg-(--route)' : 'bg-muted',
+            )}
           />
         )),
       )}

@@ -6,5 +6,5 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 test('home page shows the game name', () => {
   render(<Home />)
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Jegpardy')
+  expect(screen.getByRole('heading', { level: 1, name: 'Jegpardy' })).toBeTruthy()
 })
