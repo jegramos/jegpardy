@@ -23,6 +23,7 @@ import {
 import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { countCards } from '@/lib/boards/board'
 import type { Board } from '@/lib/boards/schema'
+import { useStorageStatus } from '@/lib/storage'
 import { boardToCells, hasExtras } from '@/lib/boards/paste'
 import { needsBackup, useBoardStore } from '@/lib/boards/store'
 import { importBoards, MAX_IMPORT_BYTES } from '@/lib/boards/transfer'
@@ -50,9 +51,9 @@ export function BoardList() {
       if (result.ok) {
         addImported(result.boards)
         const count = result.boards.length
-        toast.success(
-          count === 1 ? `Imported “${result.boards[0].name}”` : `Imported ${count} boards`,
-        )
+        const what = count === 1 ? `“${result.boards[0].name}”` : `${count} boards`
+        // A failed save has its own warning, so don't claim success over it.
+        if (!useStorageStatus.getState().saveFailed) toast.success(`Imported and saved ${what}`)
       } else {
         toast.error(result.error)
       }
@@ -139,7 +140,7 @@ export function BoardList() {
               <Download /> Export all
             </Button>
             <p>
-              Boards are saved only in this browser.{' '}
+              Boards save automatically, in this browser only.{' '}
               {lastExportedAt === null
                 ? 'You haven’t exported a backup yet.'
                 : needsBackup(boards, lastExportedAt)

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -10,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { countCards } from '@/lib/boards/board'
 import { boardFromPaste, FINAL_ROW, SHEET_COLUMNS } from '@/lib/boards/paste'
 import { useBoardStore } from '@/lib/boards/store'
+import { useStorageStatus } from '@/lib/storage'
 
 type Props = { open: boolean; onClose: () => void }
 
@@ -70,6 +72,9 @@ function PasteForm() {
         event.preventDefault()
         if (!result?.ok) return
         addImported([result.board])
+        if (!useStorageStatus.getState().saveFailed) {
+          toast.success(`Created and saved “${result.board.name}”`)
+        }
         router.push(`/boards/${result.board.id}`)
       }}
     >
