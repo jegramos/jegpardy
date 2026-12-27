@@ -96,6 +96,21 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
         />
       </div>
 
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="fact">Fun fact (optional)</Label>
+        <Textarea
+          id="fact"
+          value={card.fact ?? ''}
+          maxLength={1000}
+          className="min-h-16 text-base md:text-base"
+          aria-describedby="fact-note"
+          onChange={(event) => onChange({ fact: event.target.value || undefined })}
+        />
+        <p id="fact-note" className="text-sm text-muted-foreground">
+          Shows with the answer.
+        </p>
+      </div>
+
       <div className="grid grid-cols-2 gap-3">
         {card.points !== undefined && (
           <div className="flex flex-col gap-1.5">

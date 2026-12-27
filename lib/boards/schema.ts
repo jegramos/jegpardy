@@ -13,6 +13,8 @@ export const cardSchema = z.object({
   question: z.string().max(2_000),
   answer: z.string().max(1_000),
   hint: z.string().max(1_000).optional(),
+  /** Something to learn, shown with the answer. */
+  fact: z.string().max(1_000).optional(),
   /** Kept as typed, so it may be unfinished. Check it with `imageUrlSchema` before showing it. */
   image: z.string().max(2_000).optional(),
   /** Seconds on the clock. Uses the game's default when missing. */

@@ -49,6 +49,7 @@ export function HostSheet() {
                     <strong className="whitespace-pre-line">{card.answer}</strong>
                     {card.hint && ` (Hint: ${card.hint})`}
                     {card.powerUp && ' (Power-up)'}
+                    {card.fact && <span className="block">Fun fact: {card.fact}</span>}
                   </span>
                 </li>
               ),
@@ -63,6 +64,7 @@ export function HostSheet() {
             {board.final.question}
             <br />
             <strong>{board.final.answer}</strong>
+            {board.final.fact && <span className="block">Fun fact: {board.final.fact}</span>}
           </p>
         </section>
       )}
