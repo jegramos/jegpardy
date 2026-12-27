@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--font-figtree);
+  --font-sign: var(--font-bungee);
+  --font-heading: var(--font-figtree);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,24 +49,31 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #e4edff;
+  --hero: #ffc91f;
+  --hero-ray: #ffb300;
+  --hero-ink: #141c4d;
+  --primary-lip: #12329a;
+  --primary-hover: #1a43c4;
+  --outline-lip: #5f6896;
+  --foreground: #141c4d;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: #141c4d;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: #141c4d;
+  --primary: #1f4fe0;
+  --primary-foreground: #ffffff;
+  --secondary: #dbe4f7;
+  --secondary-foreground: #141c4d;
+  --muted: #dfe7f7;
+  --muted-foreground: #4d578a;
+  --accent: #dfe7f7;
+  --accent-foreground: #141c4d;
+  --destructive: #c4210f;
+  --border: #c3cfea;
+  --input: #a9b8de;
+  --ring: #1f4fe0;
+  --gain: #08794a;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -81,6 +88,54 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* One colour per category, like jeepney route signs. */
+  --route-1: #d62a1c;
+  --route-1-ink: #ffffff;
+  --route-2: #ffc91f;
+  --route-2-ink: #141c4d;
+  --route-3: #1f4fe0;
+  --route-3-ink: #ffffff;
+  --route-4: #08794a;
+  --route-4-ink: #ffffff;
+  --route-5: #ff8a1f;
+  --route-5-ink: #141c4d;
+  --route-6: #bb1873;
+  --route-6-ink: #ffffff;
+  --route-7: #35c3d6;
+  --route-7-ink: #141c4d;
+  --route-8: #141c4d;
+  --route-8-ink: #ffffff;
+}
+
+[data-theme='newYear'] {
+  color-scheme: dark;
+  --background: #14123f;
+  --hero: #0d0b2e;
+  --hero-ray: #1d1a57;
+  --hero-ink: #fff6dc;
+  --primary-lip: #b57a00;
+  --primary-hover: #ffdd70;
+  --outline-lip: #a29bd6;
+  --foreground: #fff6dc;
+  --card: #221f5c;
+  --card-foreground: #fff6dc;
+  --popover: #221f5c;
+  --popover-foreground: #fff6dc;
+  --primary: #ffcf3f;
+  --primary-foreground: #14123f;
+  --secondary: #34307a;
+  --secondary-foreground: #fff6dc;
+  --muted: #34307a;
+  --muted-foreground: #c9c3f2;
+  --accent: #34307a;
+  --accent-foreground: #fff6dc;
+  --destructive: #ff8d7e;
+  --border: #45409a;
+  --input: #7670c9;
+  --ring: #ffcf3f;
+  --gain: #7be0a0;
+  --route-8: #7a5cff;
 }
 
 .dark {
@@ -126,5 +181,141 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Round shapes are said to bring luck at New Year in the Philippines. */
+@utility polka-dots {
+  background-image: repeating-linear-gradient(
+    115deg,
+    rgb(255 255 255 / 0.07) 0 1.5rem,
+    transparent 1.5rem 3rem
+  );
+  [data-theme='newYear'] & {
+    background-image: radial-gradient(circle, rgb(255 255 255 / 0.13) 28%, transparent 30%);
+    background-size: 1.75rem 1.75rem;
+  }
+}
+
+/* A thick bottom edge that squashes when pressed. Each button colour sets `--lip`. */
+@utility chunky {
+  box-shadow:
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 3px 0 var(--lip, transparent);
+  &:active:not([aria-haspopup]) {
+    translate: 0 3px;
+    box-shadow: var(--tw-ring-shadow, 0 0 #0000);
+  }
+}
+
+@utility sunburst {
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200vmax;
+    height: 200vmax;
+    margin: -100vmax;
+    background: repeating-conic-gradient(var(--hero-ray) 0 10deg, transparent 10deg 20deg);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: spin 90s linear infinite;
+    }
+  }
+}
+
+/* A letter of the title. It drops in once, then the whole word hops now and then. */
+@utility letter-tile {
+  display: grid;
+  place-items: center;
+  width: min(10vw, 5.75rem);
+  aspect-ratio: 4 / 5;
+  border: max(2px, 0.25vw) solid #ffffff;
+  border-radius: 18%;
+  background: var(--route);
+  color: var(--route-ink);
+  font-size: min(8vw, 4.5rem);
+  line-height: 1;
+  box-shadow: 0 0.35rem 0 rgb(0 0 0 / 0.35);
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      letter-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--order) * 70ms) backwards,
+      letter-hop 6s ease-in-out calc(1.8s + var(--order) * 90ms) infinite;
+  }
+}
+
+@keyframes letter-in {
+  from {
+    transform: translateY(-14rem) rotate(-40deg);
+  }
+}
+
+@keyframes letter-hop {
+  0%,
+  10%,
+  100% {
+    translate: 0 0;
+  }
+  5% {
+    translate: 0 -18%;
+  }
+}
+
+@keyframes flag-sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.94);
+  }
+}
+
+@keyframes card-hop {
+  40% {
+    transform: scale(1.14) rotate(-3deg);
+    filter: brightness(1.15);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes picker-bounce {
+  to {
+    transform: translateY(-0.4rem);
+  }
+}
+
+@keyframes pointer-tap {
+  from {
+    transform: translateY(12%) rotate(-10deg);
+  }
+  to {
+    transform: translateY(-12%) rotate(6deg) scale(1.1);
+  }
+}
+
+@keyframes crown-wobble {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: translateY(-8%) rotate(10deg) scale(1.08);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.08) rotate(-1.5deg);
   }
 }
