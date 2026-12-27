@@ -1,26 +1,25 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Bungee, Figtree } from 'next/font/google'
+import { BoardStorage } from '@/components/boards/board-storage'
+import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-})
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
+const figtree = Figtree({ variable: '--font-figtree', subsets: ['latin', 'latin-ext'] })
+const bungee = Bungee({ variable: '--font-bungee', weight: '400', subsets: ['latin', 'latin-ext'] })
 
 export const metadata: Metadata = {
-  title: 'Jegpardy',
+  title: { default: 'Jegpardy', template: '%s | Jegpardy' },
   description: 'A quiz board game for one host, a big screen and teams with whiteboards.',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="en" className={`${figtree.variable} ${bungee.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <BoardStorage />
+        {children}
+        <Toaster />
+      </body>
     </html>
   )
 }

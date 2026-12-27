@@ -1,0 +1,195 @@
+'use client'
+
+import { Download, EllipsisVertical, Plus, Upload } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useRef, useState, type ChangeEvent } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { countCards } from '@/lib/boards/board'
+import type { Board } from '@/lib/boards/schema'
+import { needsBackup, useBoardStore } from '@/lib/boards/store'
+import { importBoards, MAX_IMPORT_BYTES } from '@/lib/boards/transfer'
+import { ConfirmDialog, type Confirmation } from './confirm-dialog'
+import { downloadBoards } from './download'
+import { MiniBoard } from './mini-board'
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+export function BoardList() {
+  const { boards, ready, lastExportedAt, addBoard, addImported, markExported } = useBoardStore()
+  const router = useRouter()
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  async function importFile(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target
+    const file = input.files?.[0]
+    if (!file) return
+    if (file.size > MAX_IMPORT_BYTES) {
+      toast.error('This file is too big. Board files can be up to 2 MB.')
+    } else {
+      const result = importBoards(await file.text())
+      if (result.ok) {
+        addImported(result.boards)
+        const count = result.boards.length
+        toast.success(
+          count === 1 ? `Imported “${result.boards[0].name}”` : `Imported ${count} boards`,
+        )
+      } else {
+        toast.error(result.error)
+      }
+    }
+    // Lets the host choose the same file again after fixing it.
+    input.value = ''
+  }
+
+  function exportAll() {
+    downloadBoards(boards, 'all-boards')
+    markExported()
+  }
+
+  const newBoard = (
+    <Button size="lg" disabled={!ready} onClick={() => router.push(`/boards/${addBoard()}`)}>
+      <Plus /> New board
+    </Button>
+  )
+  const importButton = (
+    <Button
+      size="lg"
+      variant="outline"
+      disabled={!ready}
+      onClick={() => fileInput.current?.click()}
+    >
+      <Upload /> Import
+    </Button>
+  )
+
+  return (
+    <section aria-label="Boards" className="flex flex-col gap-6">
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,application/json"
+        aria-label="Board file to import"
+        className="hidden"
+        onChange={importFile}
+      />
+
+      {!ready && <p className="text-muted-foreground">Opening your boards…</p>}
+
+      {ready && boards.length === 0 && (
+        <div className="flex flex-col items-start gap-5 rounded-xl border-2 border-dashed border-input p-8 sm:p-12">
+          <div className="flex max-w-md flex-col gap-2">
+            <h2 className="text-2xl font-bold">Make your first board</h2>
+            <p className="text-muted-foreground">
+              Start with 5 categories and 5 questions each, then change the size to suit your game.
+              If you have a board file, import it instead.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            {newBoard}
+            {importButton}
+          </div>
+        </div>
+      )}
+
+      {ready && boards.length > 0 && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-2xl font-bold">Your boards</h2>
+            <div className="flex flex-wrap gap-2">
+              {importButton}
+              {newBoard}
+            </div>
+          </div>
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {boards.map((board) => (
+              <BoardTile key={board.id} board={board} />
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            <Button variant="outline" onClick={exportAll}>
+              <Download /> Export all
+            </Button>
+            <p>
+              Boards are saved only in this browser.{' '}
+              {lastExportedAt === null
+                ? 'You haven’t exported a backup yet.'
+                : needsBackup(boards, lastExportedAt)
+                  ? `You’ve made changes since your last backup on ${dateFormat.format(lastExportedAt)}.`
+                  : `Everything is backed up as of ${dateFormat.format(lastExportedAt)}.`}
+            </p>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+function BoardTile({ board }: { board: Board }) {
+  const { copyBoard, deleteBoard } = useBoardStore()
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const { ready, total } = countCards(board)
+  const name = board.name.trim() || 'Untitled board'
+
+  return (
+    <li className="relative flex flex-col gap-4 rounded-xl bg-card p-4 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring">
+      <MiniBoard board={board} />
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-lg font-bold wrap-anywhere">
+            <Link
+              href={`/boards/${board.id}`}
+              className="outline-none after:absolute after:inset-0 after:rounded-xl"
+            >
+              {name}
+            </Link>
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {ready === total ? `All ${total} cards ready` : `${ready} of ${total} cards ready`}
+          </p>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative z-10"
+                aria-label={`Options for ${name}`}
+              />
+            }
+          >
+            <EllipsisVertical />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuItem onClick={() => copyBoard(board.id)}>Duplicate</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => downloadBoards([board], name)}>
+              Export
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() =>
+                setConfirmation({
+                  title: `Delete “${name}”?`,
+                  description: 'This removes the board and its questions from this browser.',
+                  action: 'Delete board',
+                  onConfirm: () => deleteBoard(board.id),
+                })
+              }
+            >
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
+    </li>
+  )
+}

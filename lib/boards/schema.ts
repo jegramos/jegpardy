@@ -1,0 +1,47 @@
+import { z } from 'zod'
+
+export const MAX_COLUMNS = 8
+export const MAX_ROWS = 8
+
+export const imageUrlSchema = z.url({
+  protocol: /^https$/,
+  error: 'Use a link starting with https://',
+})
+
+export const cardSchema = z.object({
+  points: z.number().int().min(0).max(100_000),
+  question: z.string().max(2_000),
+  answer: z.string().max(1_000),
+  hint: z.string().max(1_000).optional(),
+  /** Kept as typed, so it may be unfinished. Check it with `imageUrlSchema` before showing it. */
+  image: z.string().max(2_000).optional(),
+  /** Seconds on the clock. Uses the game's default when missing. */
+  seconds: z.number().int().min(5).max(600).optional(),
+  /** Always hides a power-up on this card. */
+  powerUp: z.boolean().optional(),
+})
+
+export const columnSchema = z.object({
+  id: z.string().min(1),
+  category: z.string().max(200),
+  cards: z.array(cardSchema).min(1).max(MAX_ROWS),
+})
+
+export function hasEvenColumns(columns: { cards: unknown[] }[]) {
+  return columns.every((column) => column.cards.length === columns[0].cards.length)
+}
+
+export const boardSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().max(200),
+  updatedAt: z.number(),
+  columns: z
+    .array(columnSchema)
+    .min(1)
+    .max(MAX_COLUMNS)
+    .refine(hasEvenColumns, 'Every column needs the same number of cards'),
+})
+
+export type Card = z.infer<typeof cardSchema>
+export type Column = z.infer<typeof columnSchema>
+export type Board = z.infer<typeof boardSchema>

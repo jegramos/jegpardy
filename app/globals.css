@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--font-figtree);
+  --font-sign: var(--font-bungee);
+  --font-heading: var(--font-figtree);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,24 +49,24 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #eaf0fb;
+  --foreground: #141c4d;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: #141c4d;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: #141c4d;
+  --primary: #141c4d;
+  --primary-foreground: #ffffff;
+  --secondary: #dbe4f7;
+  --secondary-foreground: #141c4d;
+  --muted: #dfe7f7;
+  --muted-foreground: #4d578a;
+  --accent: #dfe7f7;
+  --accent-foreground: #141c4d;
+  --destructive: #c4210f;
+  --border: #c3cfea;
+  --input: #a9b8de;
+  --ring: #1f4fe0;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -81,6 +81,24 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* One colour per category, like jeepney route signs. */
+  --route-1: #d62a1c;
+  --route-1-ink: #ffffff;
+  --route-2: #ffc91f;
+  --route-2-ink: #141c4d;
+  --route-3: #1f4fe0;
+  --route-3-ink: #ffffff;
+  --route-4: #08794a;
+  --route-4-ink: #ffffff;
+  --route-5: #ff8a1f;
+  --route-5-ink: #141c4d;
+  --route-6: #bb1873;
+  --route-6-ink: #ffffff;
+  --route-7: #35c3d6;
+  --route-7-ink: #141c4d;
+  --route-8: #141c4d;
+  --route-8-ink: #ffffff;
 }
 
 .dark {
