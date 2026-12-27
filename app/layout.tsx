@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" className={`${figtree.variable} ${bungee.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+      {/* Browser extensions such as ColorZilla add attributes to <body> before React starts. */}
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <BoardStorage />
         {children}
         <Celebration />
