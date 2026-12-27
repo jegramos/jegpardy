@@ -1,5 +1,6 @@
 'use client'
 
+import { Check, TriangleAlert } from 'lucide-react'
 import { useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -7,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { imageUrlSchema, type Card } from '@/lib/boards/schema'
+import { useStorageStatus } from '@/lib/storage'
 
 type Props = {
   /** The final question has no points: teams bet their own. */
@@ -22,6 +24,7 @@ type Props = {
 }
 
 export function CardForm({ card, cardKey, category, color, questionRef, onChange, onNext }: Props) {
+  const saveFailed = useStorageStatus((state) => state.saveFailed)
   const image = card.image ?? ''
   const imageCheck = imageUrlSchema.safeParse(image)
 
@@ -45,6 +48,20 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
         <span className="font-bold wrap-anywhere">{category}</span>
         <span className="font-sign text-2xl leading-none">{card.points}</span>
       </h2>
+
+      <p className="flex items-center gap-1.5 text-sm font-bold">
+        {saveFailed ? (
+          <>
+            <TriangleAlert className="size-4 shrink-0 text-destructive" />
+            This browser isn’t saving your changes.
+          </>
+        ) : (
+          <>
+            <Check className="size-4 shrink-0" />
+            Saves as you type. No save button needed.
+          </>
+        )}
+      </p>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="question">Question</Label>
