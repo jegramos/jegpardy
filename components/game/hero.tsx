@@ -1,23 +1,12 @@
 'use client'
 
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef } from 'react'
 import { routeColor } from '@/components/boards/route-color'
 import { useGameStore } from '@/lib/game/store'
 import { between, createShow } from './fireworks'
 import { HomeTools } from './home'
+import { LetterTiles } from './letter-tiles'
 import { reducedMotion } from './motion'
-
-/** Letters are cards from the board: a colour each, and a slight tilt. */
-const LETTERS = [
-  { letter: 'J', color: 0, tilt: -4 },
-  { letter: 'E', color: 2, tilt: 3 },
-  { letter: 'G', color: 3, tilt: -2 },
-  { letter: 'P', color: 5, tilt: 4 },
-  { letter: 'A', color: 4, tilt: -3 },
-  { letter: 'R', color: 2, tilt: 2 },
-  { letter: 'D', color: 0, tilt: -3 },
-  { letter: 'Y', color: 3, tilt: 5 },
-]
 
 const FLAGS = [0, 2, 3, 5, 4, 6]
 
@@ -57,21 +46,9 @@ export function Hero() {
         ))}
       </div>
       <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 pt-16 pb-9 text-center sm:px-8 sm:pb-12">
-        <h1 className="font-sign">
+        <h1>
           <span className="sr-only">Jegpardy</span>
-          <span aria-hidden className="flex justify-center gap-1 sm:gap-2">
-            {LETTERS.map(({ letter, color, tilt }, index) => (
-              <span
-                key={index}
-                className="letter-tile"
-                style={
-                  { ...routeColor(color), rotate: `${tilt}deg`, '--order': index } as CSSProperties
-                }
-              >
-                {letter}
-              </span>
-            ))}
-          </span>
+          <LetterTiles text="JEGPARDY" />
         </h1>
         <p className="rounded-2xl bg-(--hero) px-5 py-1.5 text-lg font-bold text-balance sm:text-2xl">
           Pick a card. Write your answer. Beat your cousins.
