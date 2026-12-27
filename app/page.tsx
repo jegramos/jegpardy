@@ -6,5 +6,5 @@ export default function Home() {
         A quiz board game for one host, a big screen and teams with whiteboards.
       </p>
     </main>
-  );
+  )
 }

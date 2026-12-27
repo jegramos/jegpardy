@@ -19,14 +19,15 @@ Then open http://localhost:3000.
 
 ## Checks
 
-| Command | What it does |
-| --- | --- |
-| `pnpm lint` | Lints the code |
-| `pnpm typecheck` | Generates route types and runs TypeScript |
-| `pnpm test` | Runs the tests once |
-| `pnpm build` | Builds for production |
+| Command             | What it does                               |
+| ------------------- | ------------------------------------------ |
+| `pnpm format:check` | Checks formatting (`pnpm format` fixes it) |
+| `pnpm lint`         | Lints the code                             |
+| `pnpm typecheck`    | Generates route types and runs TypeScript  |
+| `pnpm test`         | Runs the tests once                        |
+| `pnpm build`        | Builds for production                      |
 
-GitHub Actions runs all four on every pull request and on pushes to `main` and `develop`.
+GitHub Actions runs all five on every pull request and on pushes to `main` and `develop`.
 
 ## Question boards
 
