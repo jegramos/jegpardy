@@ -21,6 +21,9 @@ export const cardSchema = z.object({
   powerUp: z.boolean().optional(),
 })
 
+/** One last question that teams bet their points on. */
+export const finalSchema = cardSchema.omit({ points: true, powerUp: true })
+
 export const columnSchema = z.object({
   id: z.string().min(1),
   category: z.string().max(200),
@@ -35,6 +38,7 @@ export const boardSchema = z.object({
   id: z.string().min(1),
   name: z.string().max(200),
   updatedAt: z.number(),
+  final: finalSchema.optional(),
   columns: z
     .array(columnSchema)
     .min(1)
@@ -43,5 +47,6 @@ export const boardSchema = z.object({
 })
 
 export type Card = z.infer<typeof cardSchema>
+export type FinalQuestion = z.infer<typeof finalSchema>
 export type Column = z.infer<typeof columnSchema>
 export type Board = z.infer<typeof boardSchema>

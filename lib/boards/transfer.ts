@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   cardSchema,
   columnSchema,
+  finalSchema,
   hasEvenColumns,
   imageUrlSchema,
   MAX_COLUMNS,
@@ -13,6 +14,8 @@ export const MAX_IMPORT_BYTES = 2 * 1024 * 1024
 const FORMAT = 'jegpardy-boards'
 const VERSION = 1
 
+const importedImage = imageUrlSchema.max(2_000).optional()
+
 const fileSchema = z.object({
   format: z.literal(FORMAT),
   version: z.literal(VERSION),
@@ -20,11 +23,12 @@ const fileSchema = z.object({
     .array(
       z.object({
         name: z.string().trim().min(1).max(200),
+        final: finalSchema.extend({ image: importedImage }).optional(),
         columns: z
           .array(
             columnSchema.omit({ id: true }).extend({
               cards: z
-                .array(cardSchema.extend({ image: imageUrlSchema.max(2_000).optional() }))
+                .array(cardSchema.extend({ image: importedImage }))
                 .min(1)
                 .max(8),
             }),
@@ -40,18 +44,21 @@ const fileSchema = z.object({
 
 export type ImportResult = { ok: true; boards: Board[] } | { ok: false; error: string }
 
+/** A half-typed image link would make the whole backup fail to import. */
+function withUsableImage<T extends { image?: string }>(card: T): T {
+  return imageUrlSchema.safeParse(card.image).success ? card : { ...card, image: undefined }
+}
+
 export function exportBoards(boards: Board[]): string {
   const file = {
     format: FORMAT,
     version: VERSION,
-    boards: boards.map(({ name, columns }) => ({
+    boards: boards.map(({ name, columns, final }) => ({
       name: name.trim() || 'Untitled board',
+      ...(final && { final: withUsableImage(final) }),
       columns: columns.map(({ category, cards }) => ({
         category,
-        // A half-typed image link would make the whole backup fail to import.
-        cards: cards.map(({ image, ...card }) =>
-          imageUrlSchema.safeParse(image).success ? { ...card, image } : card,
-        ),
+        cards: cards.map(withUsableImage),
       })),
     })),
   }
@@ -94,6 +101,7 @@ export function importBoards(text: string): ImportResult {
     boards: file.data.boards.map((board) => ({
       id: crypto.randomUUID(),
       name: board.name,
+      final: board.final,
       updatedAt: Date.now(),
       columns: board.columns.map((column) => ({ id: crypto.randomUUID(), ...column })),
     })),

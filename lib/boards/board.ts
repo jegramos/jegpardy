@@ -1,4 +1,11 @@
-import { MAX_COLUMNS, MAX_ROWS, type Board, type Card, type Column } from './schema'
+import {
+  MAX_COLUMNS,
+  MAX_ROWS,
+  type Board,
+  type Card,
+  type Column,
+  type FinalQuestion,
+} from './schema'
 
 export type CardStatus = 'blank' | 'unfinished' | 'ready'
 
@@ -125,4 +132,8 @@ export function updateCard(
         : column,
     ),
   }
+}
+
+export function updateFinal(board: Board, changes: Partial<FinalQuestion>): Board {
+  return { ...board, final: { question: '', answer: '', ...board.final, ...changes } }
 }

@@ -9,7 +9,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { imageUrlSchema, type Card } from '@/lib/boards/schema'
 
 type Props = {
-  card: Card
+  /** The final question has no points: teams bet their own. */
+  card: Omit<Card, 'points'> & { points?: number }
   /** Changes with the selected card, so half-typed numbers don't carry over. */
   cardKey: string
   category: string
@@ -79,17 +80,19 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="points">Points</Label>
-          <NumberInput
-            key={`points-${cardKey}`}
-            id="points"
-            value={card.points}
-            min={0}
-            max={100_000}
-            onChange={(points) => points !== undefined && onChange({ points })}
-          />
-        </div>
+        {card.points !== undefined && (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="points">Points</Label>
+            <NumberInput
+              key={`points-${cardKey}`}
+              id="points"
+              value={card.points}
+              min={0}
+              max={100_000}
+              onChange={(points) => points !== undefined && onChange({ points })}
+            />
+          </div>
+        )}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="seconds">Seconds (optional)</Label>
           <NumberInput
@@ -128,20 +131,24 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
         )}
       </div>
 
-      <Label className="gap-2.5">
-        <Checkbox
-          checked={card.powerUp ?? false}
-          onCheckedChange={(checked) => onChange({ powerUp: checked || undefined })}
-        />
-        Always hide a power-up here
-      </Label>
+      {card.points !== undefined && (
+        <>
+          <Label className="gap-2.5">
+            <Checkbox
+              checked={card.powerUp ?? false}
+              onCheckedChange={(checked) => onChange({ powerUp: checked || undefined })}
+            />
+            Always hide a power-up here
+          </Label>
 
-      <Button size="lg" disabled={!onNext} onClick={onNext}>
-        Next card
-      </Button>
-      <p className="-mt-2 text-center text-xs text-muted-foreground">
-        Or press Ctrl + Enter (⌘ + Enter on a Mac)
-      </p>
+          <Button size="lg" disabled={!onNext} onClick={onNext}>
+            Next card
+          </Button>
+          <p className="-mt-2 text-center text-xs text-muted-foreground">
+            Or press Ctrl + Enter (⌘ + Enter on a Mac)
+          </p>
+        </>
+      )}
     </section>
   )
 }

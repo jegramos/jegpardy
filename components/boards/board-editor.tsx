@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, Download, EllipsisVertical, Minus, Plus } from 'lucide-react'
+import { ArrowLeft, Download, EllipsisVertical, Minus, Play, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useRef, useState, type KeyboardEvent } from 'react'
@@ -23,9 +23,11 @@ import {
   rowCount,
   setCategory,
   updateCard,
+  updateFinal,
 } from '@/lib/boards/board'
 import { MAX_COLUMNS, MAX_ROWS, type Board, type Card, type Column } from '@/lib/boards/schema'
 import { useBoardStore } from '@/lib/boards/store'
+import { useStorageStatus } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { CardForm } from './card-form'
 import { ConfirmDialog, type Confirmation } from './confirm-dialog'
@@ -64,8 +66,9 @@ const ARROWS: Record<string, [column: number, row: number]> = {
 
 function Editor({ board }: { board: Board }) {
   const editBoard = useBoardStore((state) => state.editBoard)
-  const saveFailed = useBoardStore((state) => state.saveFailed)
+  const saveFailed = useStorageStatus((state) => state.saveFailed)
   const [selected, setSelected] = useState({ column: 0, row: 0 })
+  const [onFinal, setOnFinal] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const grid = useRef<HTMLDivElement>(null)
   const question = useRef<HTMLTextAreaElement>(null)
@@ -77,6 +80,9 @@ function Editor({ board }: { board: Board }) {
   const row = Math.min(selected.row, rows - 1)
   const current = board.columns[column]
   const { ready, total } = countCards(board)
+
+  const final = board.final ?? { question: '', answer: '' }
+  const finalStatus = cardStatus({ points: 0, ...final })
 
   const change = (update: (board: Board) => Board) => editBoard(board.id, update)
 
@@ -106,6 +112,7 @@ function Editor({ board }: { board: Board }) {
 
   function edit(nextColumn: number, nextRow: number) {
     setSelected({ column: nextColumn, row: nextRow })
+    setOnFinal(false)
     question.current?.focus()
   }
 
@@ -118,6 +125,7 @@ function Editor({ board }: { board: Board }) {
       row: Math.min(Math.max(row + step[1], 0), rows - 1),
     }
     setSelected(next)
+    setOnFinal(false)
     grid.current
       ?.querySelector<HTMLButtonElement>(`[data-cell="${next.column}-${next.row}"]`)
       ?.focus()
@@ -158,6 +166,9 @@ function Editor({ board }: { board: Board }) {
         >
           <Download /> Export
         </Button>
+        <Link href={`/boards/${board.id}/play`} className={buttonVariants({ size: 'lg' })}>
+          <Play /> Play
+        </Link>
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
@@ -220,7 +231,8 @@ function Editor({ board }: { board: Board }) {
 
                   {item.cards.map((card, cardRow) => {
                     const status = cardStatus(card)
-                    const isSelected = index === column && cardRow === row
+                    const isTabStop = index === column && cardRow === row
+                    const isSelected = isTabStop && !onFinal
                     return (
                       <button
                         key={cardRow}
@@ -228,7 +240,7 @@ function Editor({ board }: { board: Board }) {
                         data-cell={`${index}-${cardRow}`}
                         aria-pressed={isSelected}
                         aria-label={`${item.category.trim() || `Category ${index + 1}`}, ${card.points} points, ${status}`}
-                        tabIndex={isSelected ? 0 : -1}
+                        tabIndex={isTabStop ? 0 : -1}
                         onClick={() => edit(index, cardRow)}
                         onKeyDown={moveWithArrows}
                         className={cn(
@@ -253,6 +265,27 @@ function Editor({ board }: { board: Board }) {
             </div>
           </div>
 
+          <button
+            type="button"
+            aria-pressed={onFinal}
+            onClick={() => {
+              setOnFinal(true)
+              question.current?.focus()
+            }}
+            className={cn(
+              'flex flex-col gap-1 rounded-lg border-2 px-4 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring',
+              finalStatus === 'ready'
+                ? 'border-transparent bg-(--route-2) text-(--route-2-ink)'
+                : 'border-dashed border-input bg-card',
+              onFinal && 'ring-3 ring-foreground ring-offset-2 ring-offset-background',
+            )}
+          >
+            <span className="font-bold">Final question (optional)</span>
+            <span className="line-clamp-1 text-sm">
+              {final.question || 'Teams bet their points on one last question.'}
+            </span>
+          </button>
+
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Stepper
               label="Columns"
@@ -271,19 +304,30 @@ function Editor({ board }: { board: Board }) {
           </div>
         </section>
 
-        <CardForm
-          card={current.cards[row]}
-          cardKey={`${current.id}-${row}`}
-          category={current.category.trim() || `Category ${column + 1}`}
-          color={routeColor(column)}
-          questionRef={question}
-          onChange={(changes) => change((latest) => updateCard(latest, current.id, row, changes))}
-          onNext={
-            isLastCard
-              ? undefined
-              : () => (row < rows - 1 ? edit(column, row + 1) : edit(column + 1, 0))
-          }
-        />
+        {onFinal ? (
+          <CardForm
+            card={final}
+            cardKey="final"
+            category="Final question"
+            color={routeColor(1)}
+            questionRef={question}
+            onChange={(changes) => change((latest) => updateFinal(latest, changes))}
+          />
+        ) : (
+          <CardForm
+            card={current.cards[row]}
+            cardKey={`${current.id}-${row}`}
+            category={current.category.trim() || `Category ${column + 1}`}
+            color={routeColor(column)}
+            questionRef={question}
+            onChange={(changes) => change((latest) => updateCard(latest, current.id, row, changes))}
+            onNext={
+              isLastCard
+                ? undefined
+                : () => (row < rows - 1 ? edit(column, row + 1) : edit(column + 1, 0))
+            }
+          />
+        )}
       </div>
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </div>

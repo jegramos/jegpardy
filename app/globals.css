@@ -67,6 +67,7 @@
   --border: #c3cfea;
   --input: #a9b8de;
   --ring: #1f4fe0;
+  --gain: #08794a;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -99,6 +100,30 @@
   --route-7-ink: #141c4d;
   --route-8: #141c4d;
   --route-8-ink: #ffffff;
+}
+
+[data-theme='newYear'] {
+  color-scheme: dark;
+  --background: #14123f;
+  --foreground: #fff6dc;
+  --card: #221f5c;
+  --card-foreground: #fff6dc;
+  --popover: #221f5c;
+  --popover-foreground: #fff6dc;
+  --primary: #ffcf3f;
+  --primary-foreground: #14123f;
+  --secondary: #34307a;
+  --secondary-foreground: #fff6dc;
+  --muted: #34307a;
+  --muted-foreground: #c9c3f2;
+  --accent: #34307a;
+  --accent-foreground: #fff6dc;
+  --destructive: #ff8d7e;
+  --border: #45409a;
+  --input: #7670c9;
+  --ring: #ffcf3f;
+  --gain: #7be0a0;
+  --route-8: #7a5cff;
 }
 
 .dark {
@@ -144,5 +169,13 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Round shapes are said to bring luck at New Year in the Philippines. */
+@utility polka-dots {
+  [data-theme='newYear'] & {
+    background-image: radial-gradient(circle, rgb(255 255 255 / 0.13) 28%, transparent 30%);
+    background-size: 1.75rem 1.75rem;
   }
 }

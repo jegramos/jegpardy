@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // It covers a team's score while hosting a game from `pnpm dev`. Errors still show.
+  devIndicators: false,
   turbopack: {
     rules: {
       '*.css': {

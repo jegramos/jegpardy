@@ -1,11 +1,19 @@
 'use client'
 
-import { Download, EllipsisVertical, Plus, Upload } from 'lucide-react'
+import {
+  ClipboardPaste,
+  Download,
+  EllipsisVertical,
+  Pencil,
+  Play,
+  Plus,
+  Upload,
+} from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,12 +27,14 @@ import { importBoards, MAX_IMPORT_BYTES } from '@/lib/boards/transfer'
 import { ConfirmDialog, type Confirmation } from './confirm-dialog'
 import { downloadBoards } from './download'
 import { MiniBoard } from './mini-board'
+import { PasteDialog } from './paste-dialog'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 export function BoardList() {
   const { boards, ready, lastExportedAt, addBoard, addImported, markExported } = useBoardStore()
   const router = useRouter()
+  const [pasting, setPasting] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
   async function importFile(event: ChangeEvent<HTMLInputElement>) {
@@ -59,6 +69,11 @@ export function BoardList() {
       <Plus /> New board
     </Button>
   )
+  const pasteButton = (
+    <Button size="lg" variant="outline" disabled={!ready} onClick={() => setPasting(true)}>
+      <ClipboardPaste /> Paste from a spreadsheet
+    </Button>
+  )
   const importButton = (
     <Button
       size="lg"
@@ -66,7 +81,7 @@ export function BoardList() {
       disabled={!ready}
       onClick={() => fileInput.current?.click()}
     >
-      <Upload /> Import
+      <Upload /> Import file
     </Button>
   )
 
@@ -81,6 +96,8 @@ export function BoardList() {
         onChange={importFile}
       />
 
+      <PasteDialog open={pasting} onClose={() => setPasting(false)} />
+
       {!ready && <p className="text-muted-foreground">Opening your boards…</p>}
 
       {ready && boards.length === 0 && (
@@ -92,8 +109,9 @@ export function BoardList() {
               If you have a board file, import it instead.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {newBoard}
+            {pasteButton}
             {importButton}
           </div>
         </div>
@@ -104,6 +122,7 @@ export function BoardList() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-2xl font-bold">Your boards</h2>
             <div className="flex flex-wrap gap-2">
+              {pasteButton}
               {importButton}
               {newBoard}
             </div>
@@ -135,36 +154,23 @@ export function BoardList() {
 function BoardTile({ board }: { board: Board }) {
   const { copyBoard, deleteBoard } = useBoardStore()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const router = useRouter()
   const { ready, total } = countCards(board)
   const name = board.name.trim() || 'Untitled board'
 
   return (
-    <li className="relative flex flex-col gap-4 rounded-xl bg-card p-4 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring">
+    <li className="flex flex-col gap-4 rounded-xl bg-card p-4">
       <MiniBoard board={board} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-lg font-bold wrap-anywhere">
-            <Link
-              href={`/boards/${board.id}`}
-              className="outline-none after:absolute after:inset-0 after:rounded-xl"
-            >
-              {name}
-            </Link>
-          </h3>
+          <h3 className="text-lg font-bold wrap-anywhere">{name}</h3>
           <p className="text-sm text-muted-foreground">
             {ready === total ? `All ${total} cards ready` : `${ready} of ${total} cards ready`}
           </p>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative z-10"
-                aria-label={`Options for ${name}`}
-              />
-            }
+            render={<Button variant="ghost" size="icon" aria-label={`Options for ${name}`} />}
           >
             <EllipsisVertical />
           </DropdownMenuTrigger>
@@ -172,6 +178,9 @@ function BoardTile({ board }: { board: Board }) {
             <DropdownMenuItem onClick={() => copyBoard(board.id)}>Duplicate</DropdownMenuItem>
             <DropdownMenuItem onClick={() => downloadBoards([board], name)}>
               Export
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push(`/boards/${board.id}/print`)}>
+              Print host sheet
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
@@ -188,6 +197,22 @@ function BoardTile({ board }: { board: Board }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
+      <div className="mt-auto grid grid-cols-2 gap-2">
+        <Link
+          href={`/boards/${board.id}/play`}
+          aria-label={`Play ${name}`}
+          className={buttonVariants({ size: 'lg' })}
+        >
+          <Play /> Play
+        </Link>
+        <Link
+          href={`/boards/${board.id}`}
+          aria-label={`Edit ${name}`}
+          className={buttonVariants({ size: 'lg', variant: 'outline' })}
+        >
+          <Pencil /> Edit
+        </Link>
       </div>
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </li>

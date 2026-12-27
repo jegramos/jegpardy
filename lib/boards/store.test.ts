@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { useStorageStatus } from '@/lib/storage'
+import { createBoard } from './board'
 import { needsBackup, STORAGE_KEY, UNREADABLE_KEY, useBoardStore } from './store'
 
 beforeEach(async () => {
@@ -21,7 +23,7 @@ test('boards survive a reload', async () => {
 
   expect(useBoardStore.getState()).toMatchObject({
     ready: true,
-    boards: [{ id, name: 'Family night' }],
+    boards: expect.arrayContaining([expect.objectContaining({ id, name: 'Family night' })]),
   })
 })
 
@@ -41,16 +43,28 @@ test.each(['{broken', '{"state":{"boards":[{"id":"x"}]},"version":1}'])(
 
 test('a full disk is reported and the edit stays on screen', async () => {
   await useBoardStore.persist.rehydrate()
+  const before = useBoardStore.getState().boards.length
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new DOMException('full', 'QuotaExceededError')
   })
   useBoardStore.getState().addBoard()
-  expect(useBoardStore.getState().saveFailed).toBe(true)
-  expect(useBoardStore.getState().boards).toHaveLength(1)
+  expect(useStorageStatus.getState().saveFailed).toBe(true)
+  expect(useBoardStore.getState().boards).toHaveLength(before + 1)
 
   vi.restoreAllMocks()
   useBoardStore.getState().addBoard()
-  expect(useBoardStore.getState().saveFailed).toBe(false)
+  expect(useStorageStatus.getState().saveFailed).toBe(false)
+})
+
+test('the first visit starts with sample boards, and deleting them sticks', async () => {
+  await useBoardStore.persist.rehydrate()
+  const samples = useBoardStore.getState().boards
+  expect(samples.length).toBeGreaterThan(0)
+  expect(needsBackup(samples, null)).toBe(false)
+
+  for (const board of samples) useBoardStore.getState().deleteBoard(board.id)
+  await useBoardStore.persist.rehydrate()
+  expect(useBoardStore.getState().boards).toEqual([])
 })
 
 test('asks for a backup after changes', () => {
@@ -60,4 +74,16 @@ test('asks for a backup after changes', () => {
   expect(needsBackup(boards, null)).toBe(true)
   expect(needsBackup(boards, boards[0].updatedAt)).toBe(false)
   expect(boards[0].id).toBe(id)
+})
+
+test('seed boards are added once, and new ones later', () => {
+  const [first, second] = [createBoard('Delica 2025'), createBoard('Delica 2026')]
+  const { addSeeds, deleteBoard } = useBoardStore.getState()
+  addSeeds([first])
+  addSeeds([first])
+  expect(useBoardStore.getState().boards).toHaveLength(1)
+
+  deleteBoard(first.id)
+  addSeeds([first, second])
+  expect(useBoardStore.getState().boards.map((board) => board.name)).toEqual(['Delica 2026'])
 })

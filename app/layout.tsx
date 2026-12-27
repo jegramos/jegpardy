@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Bungee, Figtree } from 'next/font/google'
 import { BoardStorage } from '@/components/boards/board-storage'
+import { Celebration } from '@/components/game/celebration'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col">
         <BoardStorage />
         {children}
+        <Celebration />
         <Toaster />
       </body>
     </html>

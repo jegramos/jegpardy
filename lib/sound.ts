@@ -1,0 +1,47 @@
+import { useGameStore } from '@/lib/game/store'
+
+type Note = { at: number; pitch: number; length: number; wave?: OscillatorType; volume?: number }
+
+const notes = (pitches: number[], gap: number, length: number, wave?: OscillatorType): Note[] =>
+  pitches.map((pitch, index) => ({ at: index * gap, pitch, length, wave }))
+
+const SOUNDS = {
+  open: notes([330, 494], 0.07, 0.12, 'triangle'),
+  tick: [{ at: 0, pitch: 880, length: 0.06, wave: 'square', volume: 0.06 }],
+  timeUp: notes([392, 294, 196], 0.16, 0.22, 'square'),
+  reveal: notes([392, 523, 659], 0.08, 0.2, 'triangle'),
+  mark: [{ at: 0, pitch: 740, length: 0.08, wave: 'triangle' }],
+  score: notes([523, 659, 784, 1047], 0.07, 0.2, 'triangle'),
+  miss: notes([262, 220], 0.16, 0.24, 'triangle'),
+  power: notes([440, 554, 659, 880, 1109], 0.06, 0.25, 'sawtooth'),
+  roll: notes([180, 240, 200, 260, 190, 250], 0.13, 0.05, 'square'),
+  attack: notes([330, 247, 165], 0.1, 0.25, 'sawtooth'),
+  step: notes([392, 494], 0.1, 0.25, 'triangle'),
+  win: notes([523, 523, 523, 698, 880, 1047], 0.13, 0.45, 'triangle'),
+} satisfies Record<string, Note[]>
+
+export type Sound = keyof typeof SOUNDS
+
+let context: AudioContext | undefined
+
+/** Sounds are made in the browser, so there are no files to load or license. */
+export function playSound(sound: Sound) {
+  if (useGameStore.getState().muted || typeof AudioContext === 'undefined') return
+  // Browsers block sound until the first click or key press.
+  if (!navigator.userActivation?.hasBeenActive) return
+  context ??= new AudioContext()
+  if (context.state !== 'running') void context.resume()
+  const list: Note[] = SOUNDS[sound]
+  for (const { at, pitch, length, wave = 'sine', volume = 0.12 } of list) {
+    const start = context.currentTime + at
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    oscillator.type = wave
+    oscillator.frequency.value = pitch
+    gain.gain.setValueAtTime(wave === 'sawtooth' || wave === 'square' ? volume / 2 : volume, start)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length)
+    oscillator.connect(gain).connect(context.destination)
+    oscillator.start(start)
+    oscillator.stop(start + length)
+  }
+}

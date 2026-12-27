@@ -1,0 +1,273 @@
+'use client'
+
+import { ArrowLeft, TriangleAlert } from 'lucide-react'
+import Link from 'next/link'
+import { useParams, useRouter } from 'next/navigation'
+import { useId, useState, type ReactNode } from 'react'
+import { ConfirmDialog, type Confirmation } from '@/components/boards/confirm-dialog'
+import { MiniBoard } from '@/components/boards/mini-board'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { countCards } from '@/lib/boards/board'
+import type { Board } from '@/lib/boards/schema'
+import { useBoardStore } from '@/lib/boards/store'
+import { hasFinal } from '@/lib/game/engine'
+import type { Settings } from '@/lib/game/schema'
+import { useGameStore } from '@/lib/game/store'
+import { nameProblem, newRow, TeamRows, type TeamRow } from './team-rows'
+import { ThemePicker } from './theme-picker'
+
+export function GameSetup() {
+  const { id } = useParams<{ id: string }>()
+  const ready = useBoardStore((state) => state.ready)
+  const gameReady = useGameStore((state) => state.ready)
+  const board = useBoardStore((state) => state.boards.find((item) => item.id === id))
+
+  if (!ready || !gameReady) return <p className="text-muted-foreground">Opening board…</p>
+  if (!board) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <h1 className="text-2xl font-bold">This board isn’t in this browser</h1>
+        <Link href="/" className={buttonVariants({ size: 'lg' })}>
+          Choose another board
+        </Link>
+      </div>
+    )
+  }
+  return <Setup board={board} />
+}
+
+function firstRows(lastTeams: { name: string; color: number }[]) {
+  if (lastTeams.length) {
+    return lastTeams.map((team) => ({ ...team, key: crypto.randomUUID(), id: null, score: 0 }))
+  }
+  const rows: TeamRow[] = []
+  for (let index = 1; index <= 3; index++) rows.push(newRow(rows, `Team ${index}`))
+  return rows
+}
+
+function Setup({ board }: { board: Board }) {
+  const { game, start, lastTeams, lastSettings } = useGameStore()
+  const router = useRouter()
+  const [rows, setRows] = useState<TeamRow[]>(() => firstRows(lastTeams))
+  const [settings, setSettings] = useState<Settings>(lastSettings)
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const { ready, total } = countCards(board)
+  const final = hasFinal(board)
+  const problem = nameProblem(rows)
+  const set = (change: Partial<Settings>) => setSettings({ ...settings, ...change })
+
+  function begin() {
+    const go = () => {
+      start(board, rows, settings)
+      router.push('/play')
+    }
+    if (!game || game.state.phase === 'podium') return go()
+    setConfirmation({
+      title: 'Start a new game?',
+      description: `“${game.board.name}” is still in progress. Starting a new game deletes it.`,
+      action: 'Start new game',
+      cancel: 'Go back',
+      onConfirm: go,
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex items-center gap-3">
+        <Link
+          href="/"
+          aria-label="Back to your boards"
+          className={buttonVariants({ variant: 'ghost', size: 'icon-lg' })}
+        >
+          <ArrowLeft />
+        </Link>
+        <h1 className="text-3xl font-bold wrap-anywhere">
+          Play {board.name.trim() || 'Untitled board'}
+        </h1>
+      </header>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
+        <section aria-labelledby="teams-title" className="flex flex-col gap-4">
+          <div>
+            <h2 id="teams-title" className="text-xl font-bold">
+              Who’s playing?
+            </h2>
+            <p className="text-muted-foreground">
+              2 to 12 teams or players. Press Enter to go to the next name.
+            </p>
+          </div>
+          <TeamRows rows={rows} onChange={setRows} />
+        </section>
+
+        <section aria-labelledby="rules-title" className="flex flex-col gap-5">
+          <div>
+            <h2 id="rules-title" className="text-xl font-bold">
+              How will you play?
+            </h2>
+            <p className="text-muted-foreground">These work well as they are.</p>
+          </div>
+          <Choice
+            label="Time to write"
+            value={settings.seconds}
+            options={[
+              [30, '30 sec'],
+              [45, '45 sec'],
+              [60, '1 min'],
+              [90, '1½ min'],
+            ]}
+            onChange={(seconds) => set({ seconds })}
+          />
+          <Choice
+            label="Who picks the next card"
+            value={settings.picker}
+            options={[
+              ['last', 'Last place'],
+              ['turns', 'Take turns'],
+            ]}
+            onChange={(picker) => set({ picker })}
+          />
+          <Choice
+            label="Show standings"
+            value={settings.standingsEvery}
+            options={[
+              [1, 'Every card'],
+              [3, 'Every 3 cards'],
+              [0, 'When I ask'],
+            ]}
+            onChange={(standingsEvery) => set({ standingsEvery })}
+          />
+          <div className="flex flex-col gap-3">
+            <Toggle
+              checked={settings.powerUps}
+              onChange={(powerUps) => set({ powerUps })}
+              label="Power-ups"
+              note="About 1 in 5 cards hides one."
+            />
+            <Toggle
+              checked={settings.wrongLosesPoints}
+              onChange={(wrongLosesPoints) => set({ wrongLosesPoints })}
+              label="Wrong answers lose points"
+              note="Teams you don’t mark right lose the card’s points. No one goes below zero."
+            />
+            <Toggle
+              checked={settings.finalQuestion && final}
+              disabled={!final}
+              onChange={(finalQuestion) => set({ finalQuestion })}
+              label="Final question"
+              note={
+                final
+                  ? 'Teams bet their points on one last question.'
+                  : 'This board doesn’t have one. Add it in the editor.'
+              }
+            />
+          </div>
+          <div className="flex flex-col items-start gap-2">
+            <h3 className="font-bold">Theme</h3>
+            <ThemePicker />
+          </div>
+        </section>
+      </div>
+
+      <footer className="flex flex-wrap items-center gap-5 rounded-xl bg-card p-4">
+        <div className="w-28 shrink-0">
+          <MiniBoard board={board} />
+        </div>
+        <div className="min-w-56 flex-1">
+          {ready === 0 ? (
+            <p>This board has no finished cards yet. Add a question and an answer first.</p>
+          ) : ready < total ? (
+            <p className="flex gap-2">
+              <TriangleAlert className="mt-0.5 size-5 shrink-0" />
+              {total - ready} of {total} cards aren’t finished. They’ll show as already used.
+            </p>
+          ) : (
+            <p>All {total} cards are ready.</p>
+          )}
+          <p role="status" className="text-destructive">
+            {problem}
+          </p>
+        </div>
+        <Link
+          href={`/boards/${board.id}`}
+          className={buttonVariants({ variant: 'outline', size: 'lg' })}
+        >
+          Edit board
+        </Link>
+        <Button
+          className="h-12 px-8 text-lg"
+          disabled={problem !== null || ready === 0}
+          onClick={begin}
+        >
+          Start the game
+        </Button>
+      </footer>
+      <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
+    </div>
+  )
+}
+
+type ChoiceProps<T> = {
+  label: string
+  value: T
+  options: [value: T, label: string][]
+  onChange: (value: T) => void
+}
+
+function Choice<T extends string | number>({ label, value, options, onChange }: ChoiceProps<T>) {
+  const name = useId()
+  return (
+    <fieldset>
+      <legend className="mb-2 font-bold">{label}</legend>
+      <div className="flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1">
+        {options.map(([option, text]) => (
+          <label
+            key={option}
+            className="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring"
+          >
+            <input
+              type="radio"
+              name={name}
+              className="sr-only"
+              checked={option === value}
+              onChange={() => onChange(option)}
+            />
+            {text}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+type ToggleProps = {
+  checked: boolean
+  disabled?: boolean
+  label: string
+  note: ReactNode
+  onChange: (checked: boolean) => void
+}
+
+function Toggle({ checked, disabled, label, note, onChange }: ToggleProps) {
+  const id = useId()
+  return (
+    <div className="flex items-start gap-3">
+      <Checkbox
+        id={id}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onChange}
+        aria-describedby={`${id}-note`}
+        className="mt-1"
+      />
+      <div>
+        <label htmlFor={id} className="font-bold">
+          {label}
+        </label>
+        <p id={`${id}-note`} className="text-sm text-muted-foreground">
+          {note}
+        </p>
+      </div>
+    </div>
+  )
+}

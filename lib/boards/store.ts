@@ -1,7 +1,9 @@
 import { create } from 'zustand'
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import { z } from 'zod'
+import { browserStorage } from '@/lib/storage'
 import { createBoard, duplicateBoard } from './board'
+import { sampleBoards } from './samples'
 import { boardSchema, type Board } from './schema'
 
 export const STORAGE_KEY = 'jegpardy:boards'
@@ -11,34 +13,23 @@ export const UNREADABLE_KEY = 'jegpardy:boards:unreadable'
 const savedSchema = z.object({
   boards: z.array(boardSchema),
   lastExportedAt: z.number().nullable(),
+  /** Names of boards already added from the `seeds` folder, so deleting one sticks. */
+  seeded: z.array(z.string()).default([]),
 })
 
 type BoardStore = {
   boards: Board[]
   lastExportedAt: number | null
+  seeded: string[]
   ready: boolean
-  saveFailed: boolean
   foundUnreadable: boolean
   addBoard: () => string
   addImported: (boards: Board[]) => void
+  addSeeds: (boards: Board[]) => void
   copyBoard: (id: string) => void
   deleteBoard: (id: string) => void
   editBoard: (id: string, change: (board: Board) => Board) => void
   markExported: () => void
-}
-
-const storage: StateStorage = {
-  getItem: (key) => localStorage.getItem(key),
-  setItem: (key, value) => {
-    try {
-      localStorage.setItem(key, value)
-      if (useBoardStore.getState().saveFailed) useBoardStore.setState({ saveFailed: false })
-    } catch {
-      // Setting state saves again, so only do it on the first failure.
-      if (!useBoardStore.getState().saveFailed) useBoardStore.setState({ saveFailed: true })
-    }
-  },
-  removeItem: (key) => localStorage.removeItem(key),
 }
 
 function keepUnreadable() {
@@ -55,8 +46,8 @@ export const useBoardStore = create<BoardStore>()(
     (set) => ({
       boards: [],
       lastExportedAt: null,
+      seeded: [],
       ready: false,
-      saveFailed: false,
       foundUnreadable: false,
 
       addBoard: () => {
@@ -65,6 +56,16 @@ export const useBoardStore = create<BoardStore>()(
         return board.id
       },
       addImported: (boards) => set((state) => ({ boards: [...boards, ...state.boards] })),
+      addSeeds: (boards) =>
+        set((state) => {
+          const fresh = boards.filter((board) => !state.seeded.includes(board.name))
+          if (!fresh.length) return {}
+          return {
+            // They already exist as files, so they don't need a backup.
+            boards: [...fresh.map((board) => ({ ...board, updatedAt: 0 })), ...state.boards],
+            seeded: [...state.seeded, ...fresh.map((board) => board.name)],
+          }
+        }),
       copyBoard: (id) =>
         set((state) => ({
           boards: state.boards.flatMap((board) =>
@@ -87,10 +88,11 @@ export const useBoardStore = create<BoardStore>()(
       name: STORAGE_KEY,
       version: 1,
       skipHydration: true,
-      storage: createJSONStorage(() => storage),
-      partialize: ({ boards, lastExportedAt }) => ({ boards, lastExportedAt }),
+      storage: createJSONStorage(() => browserStorage),
+      partialize: ({ boards, lastExportedAt, seeded }) => ({ boards, lastExportedAt, seeded }),
       merge: (saved, current) => {
-        if (saved === undefined) return { ...current, ready: true }
+        // First visit: start with boards to try.
+        if (saved === undefined) return { ...current, boards: sampleBoards(), ready: true }
         const parsed = savedSchema.safeParse(saved)
         if (parsed.success) return { ...current, ...parsed.data, ready: true }
         keepUnreadable()
