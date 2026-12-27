@@ -49,9 +49,9 @@ const SHOWS: Record<'regular' | 'newYear', Record<Amount, () => Cue[]>> = {
   },
   newYear: {
     small: () =>
-      [0.2, 0.8, 0.5].map((across, index) => [
+      [0.14, 0.86, 0.2].map((across, index) => [
         index * 170,
-        rocket(across + between(-0.06, 0.06), undefined, index === 2),
+        rocket(across + between(-0.05, 0.05), undefined, index === 2),
       ]),
     big: finale,
   },

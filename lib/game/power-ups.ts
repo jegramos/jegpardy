@@ -2,6 +2,7 @@ export const POWER_POINTS = 200
 export const HALVE_LIMIT = 500
 
 export type PowerUp = {
+  /** Its number, from 1 to 6. Saved games use it. */
   roll: number
   name: string
   rule: string
@@ -9,7 +10,6 @@ export type PowerUp = {
   target?: 'friend' | 'rival'
 }
 
-/** One for each side of a die, so the game also works with a real die and paper. */
 export const POWER_UPS: PowerUp[] = [
   { roll: 1, name: 'Double', rule: 'Your next correct answer is worth 2x.' },
   { roll: 2, name: 'Bonus', rule: 'You get 200 right away.' },

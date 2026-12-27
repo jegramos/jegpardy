@@ -56,12 +56,7 @@ function hostTip(game: Game, theme: Theme): string {
     board: `${picker?.name} picks the next card. Click it to open.`,
     question: 'Read it out. Teams write their answers.',
     answer: 'Click every team that got it right, then give the points.',
-    powerUp:
-      state.powerUp?.roll === null
-        ? 'Roll the die here, or let the team roll it for luck.'
-        : state.powerUp?.done
-          ? 'Tell everyone what happened, then continue.'
-          : 'Ask the team who to pick, then click that team.',
+    powerUp: 'Read it out, then pick a team if it asks.',
     standings: 'See who moved up.',
     finalIntro: 'Give teams a minute to write their bets.',
     finalQuestion: 'Read it out. Teams write their answers under their bets.',
@@ -125,10 +120,16 @@ function GameTable({ game }: { game: Game }) {
           score()
         }
       }
-      const canContinue = phase === 'standings' || (phase === 'powerUp' && state.powerUp?.done)
-      if (canContinue && !onButton && (event.key === ' ' || event.key === 'Enter')) {
-        event.preventDefault()
-        act({ type: 'continue' })
+      if (!onButton && (event.key === ' ' || event.key === 'Enter')) {
+        if (phase === 'standings') {
+          event.preventDefault()
+          act({ type: 'continue' })
+        }
+        // The button only appears once the reveal is over.
+        if (phase === 'powerUp') {
+          event.preventDefault()
+          document.querySelector<HTMLButtonElement>('[data-continue]')?.click()
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown)

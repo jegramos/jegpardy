@@ -16,6 +16,7 @@ export type Action =
   | { type: 'reveal' }
   | { type: 'mark'; teamId: string }
   | { type: 'score' }
+  /** Only for games saved while waiting for a die roll, which older versions had. */
   | { type: 'roll' }
   | { type: 'target'; teamId: string }
   | { type: 'continue' }
@@ -158,7 +159,7 @@ export function targetsFor(state: GameState, kind: 'friend' | 'rival'): Team[] {
   return rested.length ? rested : withPoints
 }
 
-/** Sides of the die that would do something. Anything else counts as "roll again". */
+/** Numbers of the power-ups that would do something right now. */
 export function usefulRolls(game: Pick<Game, 'board' | 'state'>): number[] {
   const { state } = game
   const winner = state.teams.find((team) => team.id === state.powerUp?.winnerId)
@@ -212,22 +213,20 @@ function scoreCard(game: Game, rng: Rng): GameState | null {
     cardsPlayed: state.cardsPlayed + 1,
   }
   if (game.powerCards.includes(cardKey) && state.marked.length) {
-    return {
-      ...scored,
-      phase: 'powerUp',
-      powerUp: {
-        winnerId: pick(state.marked, rng),
-        roll: null,
-        targetId: null,
-        amount: 0,
-        done: false,
-      },
+    const powerUp = {
+      winnerId: pick(state.marked, rng),
+      roll: null,
+      targetId: null,
+      amount: 0,
+      done: false,
     }
+    return drawPowerUp({ ...game, state: { ...scored, phase: 'powerUp', powerUp } }, rng)
   }
   return finishCard(game, scored, rng)
 }
 
-function rollPowerUp(game: Game, rng: Rng): GameState | null {
+/** Picks the power-up. The screen then builds up to showing it. */
+function drawPowerUp(game: Game, rng: Rng): GameState | null {
   const { state } = game
   if (state.phase !== 'powerUp' || !state.powerUp || state.powerUp.roll !== null) return null
   const roll = pick(usefulRolls(game), rng)
@@ -311,7 +310,7 @@ function step(game: Game, action: Action, rng: Rng): GameState | null {
     case 'score':
       return scoreCard(game, rng)
     case 'roll':
-      return rollPowerUp(game, rng)
+      return drawPowerUp(game, rng)
     case 'target':
       return applyPowerUp(state, action.teamId)
     case 'continue':

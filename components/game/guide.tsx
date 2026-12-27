@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { POWER_UPS } from '@/lib/game/power-ups'
 import { useGameStore } from '@/lib/game/store'
+import { POWER_ICONS } from './power-up-view'
 import { teamColor } from './team-color'
 
 type Step = { title: string; text: string; picture: ReactNode }
@@ -84,17 +85,20 @@ const STEPS: Step[] = [
   },
   {
     title: 'Watch for power-ups',
-    text: 'Some cards hide one. A team that got the card right rolls the die to see what it gets.',
+    text: 'Some cards hide one. It goes to a team that got the card right, and the game picks which one.',
     picture: (
       <ol className="grid w-full gap-x-5 gap-y-1.5 text-left text-sm sm:grid-cols-2">
-        {POWER_UPS.map(({ roll, name, rule }) => (
-          <li key={roll} className="flex gap-2">
-            <span className="font-sign text-lg leading-none">{roll}</span>
-            <span>
-              <strong>{name}.</strong> {rule}
-            </span>
-          </li>
-        ))}
+        {POWER_UPS.map(({ roll, name, rule }) => {
+          const Icon = POWER_ICONS[roll]
+          return (
+            <li key={roll} className="flex gap-2">
+              <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+              <span>
+                <strong>{name}.</strong> {rule}
+              </span>
+            </li>
+          )
+        })}
       </ol>
     ),
   },
