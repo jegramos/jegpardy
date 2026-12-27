@@ -1,3 +1,4 @@
+import { newId } from '@/lib/id'
 import { pointsForRow } from './board'
 import { MAX_COLUMNS, MAX_ROWS, type Board, type Card } from './schema'
 
@@ -64,11 +65,11 @@ export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult
   return {
     ok: true,
     board: {
-      id: crypto.randomUUID(),
+      id: newId(),
       name,
       updatedAt: Date.now(),
       columns: [...categories].map(([category, cards]) => ({
-        id: crypto.randomUUID(),
+        id: newId(),
         category,
         cards: Array.from(
           { length: height },

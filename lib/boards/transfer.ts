@@ -8,6 +8,7 @@ import {
   MAX_COLUMNS,
   type Board,
 } from './schema'
+import { newId } from '@/lib/id'
 
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024
 
@@ -99,11 +100,11 @@ export function importBoards(text: string): ImportResult {
   return {
     ok: true,
     boards: file.data.boards.map((board) => ({
-      id: crypto.randomUUID(),
+      id: newId(),
       name: board.name,
       final: board.final,
       updatedAt: Date.now(),
-      columns: board.columns.map((column) => ({ id: crypto.randomUUID(), ...column })),
+      columns: board.columns.map((column) => ({ id: newId(), ...column })),
     })),
   }
 }

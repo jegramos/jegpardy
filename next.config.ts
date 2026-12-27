@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'node:os'
 import type { NextConfig } from 'next'
 
 const isDev = process.env.NODE_ENV === 'development'
@@ -17,7 +18,14 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join('; ')
 
+// Lets `pnpm dev` work at this computer's network address, not only localhost.
+const ownAddresses = Object.values(networkInterfaces())
+  .flatMap((addresses) => addresses ?? [])
+  .filter((address) => address.family === 'IPv4' && !address.internal)
+  .map((address) => address.address)
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ownAddresses,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

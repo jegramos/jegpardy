@@ -1,5 +1,6 @@
 import { cardStatus } from '@/lib/boards/board'
 import type { Board } from '@/lib/boards/schema'
+import { newId } from '@/lib/id'
 import { HALVE_LIMIT, POWER_POINTS, powerUpFor } from './power-ups'
 import { rankOf } from './ranks'
 import { MAX_TEAMS, type Game, type GameState, type Settings, type Team } from './schema'
@@ -34,7 +35,7 @@ function pick<T>(items: T[], rng: Rng): T {
 
 function newTeam(name: string, color: number, score = 0): Team {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     name: name.trim(),
     color,
     score,

@@ -5,13 +5,14 @@ import { useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { MAX_TEAMS, MIN_TEAMS } from '@/lib/game/schema'
+import { newId } from '@/lib/id'
 import { nextFreeColor, teamColor } from './team-color'
 
 export type TeamRow = { key: string; id: string | null; name: string; color: number; score: number }
 
 export function newRow(rows: TeamRow[], name = '', score = 0): TeamRow {
   return {
-    key: crypto.randomUUID(),
+    key: newId(),
     id: null,
     name,
     color: nextFreeColor(rows.map((row) => row.color)),

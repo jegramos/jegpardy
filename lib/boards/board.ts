@@ -6,6 +6,7 @@ import {
   type Column,
   type FinalQuestion,
 } from './schema'
+import { newId } from '@/lib/id'
 
 export type CardStatus = 'blank' | 'unfinished' | 'ready'
 
@@ -19,7 +20,7 @@ function blankCard(row: number): Card {
 
 function blankColumn(rows: number): Column {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     category: '',
     cards: Array.from({ length: rows }, (_, row) => blankCard(row)),
   }
@@ -27,7 +28,7 @@ function blankColumn(rows: number): Column {
 
 export function createBoard(name = 'New board', columns = 5, rows = 5): Board {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     name,
     updatedAt: Date.now(),
     columns: Array.from({ length: columns }, () => blankColumn(rows)),
@@ -58,10 +59,10 @@ export function hasContent(cards: Card[]) {
 export function duplicateBoard(board: Board): Board {
   return {
     ...board,
-    id: crypto.randomUUID(),
+    id: newId(),
     name: `${board.name} copy`.slice(0, 200),
     updatedAt: Date.now(),
-    columns: board.columns.map((column) => ({ ...column, id: crypto.randomUUID() })),
+    columns: board.columns.map((column) => ({ ...column, id: newId() })),
   }
 }
 

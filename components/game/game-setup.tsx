@@ -14,6 +14,7 @@ import { useBoardStore } from '@/lib/boards/store'
 import { hasFinal } from '@/lib/game/engine'
 import type { Settings } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
+import { newId } from '@/lib/id'
 import { nameProblem, newRow, TeamRows, type TeamRow } from './team-rows'
 import { ThemePicker } from './theme-picker'
 
@@ -39,7 +40,7 @@ export function GameSetup() {
 
 function firstRows(lastTeams: { name: string; color: number }[]) {
   if (lastTeams.length) {
-    return lastTeams.map((team) => ({ ...team, key: crypto.randomUUID(), id: null, score: 0 }))
+    return lastTeams.map((team) => ({ ...team, key: newId(), id: null, score: 0 }))
   }
   const rows: TeamRow[] = []
   for (let index = 1; index <= 3; index++) rows.push(newRow(rows, `Team ${index}`))
