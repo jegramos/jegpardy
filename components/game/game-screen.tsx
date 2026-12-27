@@ -13,6 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { cardsLeft, currentCard } from '@/lib/game/engine'
 import type { Game, Phase } from '@/lib/game/schema'
 import { useGameStore, type Theme } from '@/lib/game/store'
@@ -72,6 +73,7 @@ function hostTip(game: Game, theme: Theme): string {
 
 function GameTable({ game }: { game: Game }) {
   const { act, undo, quit, toggleMuted, toggleClock, muted, theme } = useGameStore()
+  const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const router = useRouter()
   const [dialog, setDialog] = useState<'guide' | 'teams' | null>(null)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
@@ -190,34 +192,36 @@ function GameTable({ game }: { game: Game }) {
           >
             <Maximize />
           </Button>
-          <DropdownMenu>
+          <DropdownMenu onOpenChangeComplete={onOpenChangeComplete}>
             <DropdownMenuTrigger
               render={<Button size="icon-lg" variant="outline" aria-label="Game menu" />}
             >
               <EllipsisVertical />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => setDialog('guide')}>How to play</DropdownMenuItem>
+              <DropdownMenuItem onClick={afterMenu(() => setDialog('guide'))}>
+                How to play
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push('/')}>
                 Leave and resume later
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={phase !== 'board'}
-                onClick={() =>
+                onClick={afterMenu(() =>
                   setConfirmation({
                     title: 'Go to the finish?',
                     description: `There are ${left} cards left. You can undo this if you change your mind.`,
                     action: 'Finish now',
                     cancel: 'Keep playing',
                     onConfirm: () => act({ type: 'finish' }),
-                  })
-                }
+                  }),
+                )}
               >
                 Finish early
               </DropdownMenuItem>
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() =>
+                onClick={afterMenu(() =>
                   setConfirmation({
                     title: 'Delete this game?',
                     description: 'The scores will be gone for good. Your board stays as it is.',
@@ -227,8 +231,8 @@ function GameTable({ game }: { game: Game }) {
                       quit()
                       router.push('/')
                     },
-                  })
-                }
+                  }),
+                )}
               >
                 Delete game
               </DropdownMenuItem>

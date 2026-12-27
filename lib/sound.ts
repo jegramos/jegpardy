@@ -7,7 +7,7 @@ const notes = (pitches: number[], gap: number, length: number, wave?: Oscillator
 
 const SOUNDS = {
   open: notes([330, 494], 0.07, 0.12, 'triangle'),
-  tick: [{ at: 0, pitch: 880, length: 0.06, wave: 'square', volume: 0.06 }],
+  tick: [{ at: 0, pitch: 880, length: 0.06, wave: 'square', volume: 0.4 }],
   timeUp: notes([392, 294, 196], 0.16, 0.22, 'square'),
   reveal: notes([392, 523, 659], 0.08, 0.2, 'triangle'),
   mark: [{ at: 0, pitch: 740, length: 0.08, wave: 'triangle' }],
@@ -32,7 +32,7 @@ export function playSound(sound: Sound) {
   context ??= new AudioContext()
   if (context.state !== 'running') void context.resume()
   const list: Note[] = SOUNDS[sound]
-  for (const { at, pitch, length, wave = 'sine', volume = 0.12 } of list) {
+  for (const { at, pitch, length, wave = 'sine', volume = 0.35 } of list) {
     const start = context.currentTime + at
     const oscillator = context.createOscillator()
     const gain = context.createGain()

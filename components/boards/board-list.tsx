@@ -20,6 +20,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { countCards } from '@/lib/boards/board'
 import type { Board } from '@/lib/boards/schema'
 import { needsBackup, useBoardStore } from '@/lib/boards/store'
@@ -153,6 +154,7 @@ export function BoardList() {
 
 function BoardTile({ board }: { board: Board }) {
   const { copyBoard, deleteBoard } = useBoardStore()
+  const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const router = useRouter()
   const { ready, total } = countCards(board)
@@ -168,7 +170,7 @@ function BoardTile({ board }: { board: Board }) {
             {ready === total ? `All ${total} cards ready` : `${ready} of ${total} cards ready`}
           </p>
         </div>
-        <DropdownMenu>
+        <DropdownMenu onOpenChangeComplete={onOpenChangeComplete}>
           <DropdownMenuTrigger
             render={<Button variant="ghost" size="icon" aria-label={`Options for ${name}`} />}
           >
@@ -184,14 +186,14 @@ function BoardTile({ board }: { board: Board }) {
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"
-              onClick={() =>
+              onClick={afterMenu(() =>
                 setConfirmation({
                   title: `Delete “${name}”?`,
                   description: 'This removes the board and its questions from this browser.',
                   action: 'Delete board',
                   onConfirm: () => deleteBoard(board.id),
-                })
-              }
+                }),
+              )}
             >
               Delete
             </DropdownMenuItem>

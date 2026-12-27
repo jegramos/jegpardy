@@ -39,7 +39,7 @@ const SAMPLES: Sample[] = [
         ['Sino ang sumulat ng Noli Me Tangere?', 'José Rizal'],
         ['Anong petsa ang Araw ng Kalayaan ng Pilipinas?', 'Hunyo 12'],
         ['Sinong pinuno ng Mactan ang lumaban kay Magellan?', 'Lapulapu'],
-        ['Sino ang tinatawag na Ama ng Katipunan?', 'Andrés Bonifacio'],
+        ['Sino ang tinatawag na Ama ng Himagsikang Pilipino?', 'Andrés Bonifacio'],
         ['Anong taon nangyari ang People Power Revolution sa EDSA?', '1986'],
       ],
       'Hayop at kalikasan 🌿': [
@@ -54,10 +54,10 @@ const SAMPLES: Sample[] = [
       ],
       'Bugtong 🤔': [
         ['Isang prinsesa, nakaupo sa tasa.', 'Kasoy', 'Isang prutas'],
-        ['Hindi hari, hindi pari, ang suot ay sari-sari.', 'Sampayan'],
-        ['Heto na si Kaka, bubuka-bukaka.', 'Gunting'],
+        ['Hindi hari, hindi pari, ang suot ay sari-sari.', 'Sampayan (tama rin ang paruparo)'],
+        ['Heto na si Kaka, bubuka-bukaka.', 'Gunting (tama rin ang palaka)'],
         ['May puno, walang bunga; may dahon, walang sanga.', 'Sandok'],
-        ['Kung kailan mo pinatay, saka humaba ang buhay.', 'Kandila'],
+        ['May katawan, walang mukha; walang mata, lumuluha.', 'Kandila'],
       ],
     },
   },

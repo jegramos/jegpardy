@@ -11,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useAfterMenu } from '@/components/ui/use-after-menu'
 import {
   addColumn,
   addRow,
@@ -67,6 +68,7 @@ const ARROWS: Record<string, [column: number, row: number]> = {
 function Editor({ board }: { board: Board }) {
   const editBoard = useBoardStore((state) => state.editBoard)
   const saveFailed = useStorageStatus((state) => state.saveFailed)
+  const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const [selected, setSelected] = useState({ column: 0, row: 0 })
   const [onFinal, setOnFinal] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
@@ -198,7 +200,7 @@ function Editor({ board }: { board: Board }) {
                       }}
                       className="block w-full resize-none rounded-lg bg-transparent py-2 pr-8 pl-2.5 leading-tight font-bold outline-none placeholder:text-current placeholder:opacity-75 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2"
                     />
-                    <DropdownMenu>
+                    <DropdownMenu onOpenChangeComplete={onOpenChangeComplete}>
                       <DropdownMenuTrigger
                         aria-label={`Options for category ${index + 1}`}
                         className="absolute top-1 right-1 grid size-7 place-items-center rounded-md outline-none hover:bg-white/25 focus-visible:ring-3 focus-visible:ring-current"
@@ -221,7 +223,7 @@ function Editor({ board }: { board: Board }) {
                         <DropdownMenuItem
                           variant="destructive"
                           disabled={columns === 1}
-                          onClick={() => deleteColumn(item, index)}
+                          onClick={afterMenu(() => deleteColumn(item, index))}
                         >
                           Delete column
                         </DropdownMenuItem>
