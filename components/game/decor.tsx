@@ -282,7 +282,7 @@ export function Burst({
   )
 }
 
-type Scene = 'play' | 'carol' | 'fireworks'
+type Scene = 'carol' | 'fireworks'
 type Pose = 'cheer' | 'sheet' | 'parol' | 'sparkler'
 
 /** Where each pose puts the arms, from the shoulders at (±13, -52). */
@@ -350,7 +350,11 @@ function Kid({
   scene,
   pose,
   delay,
-}: Record<'shirt' | 'skin' | 'hair', string> & { scene: Scene; pose: Pose; delay: number }) {
+}: Record<'shirt' | 'skin' | 'hair', string> & {
+  scene: Scene | 'play'
+  pose: Pose
+  delay: number
+}) {
   const singing = scene === 'carol'
   return (
     <g
@@ -427,12 +431,166 @@ const CAST: { shirt: string; skin: string; hair: string; at: string; delay: numb
 ]
 
 const POSES: Record<Scene, Pose[]> = {
-  play: ['cheer', 'cheer', 'cheer'],
   carol: ['sheet', 'sheet', 'parol'],
   fireworks: ['sparkler', 'cheer', 'sparkler'],
 }
 
-/** Three children playing ball, carolling, or waving sparklers. */
+/** Eyes at the height of a head centred on (0, -74). */
+function Eyes() {
+  return (
+    <g fill="#2b1a12">
+      <circle cx="-6" cy="-73" r="2.2" />
+      <circle cx="6" cy="-73" r="2.2" />
+    </g>
+  )
+}
+
+/** A tito who doesn’t know this one. Feet at y = 0. */
+function Tito() {
+  const skin = '#c98a5e'
+  return (
+    <g>
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="9">
+        <path d="M-9 -28 L-12 -5 M9 -28 L12 -5" stroke="#26345e" />
+        <path d="M-14 -52 L-24 -30" stroke={skin} />
+      </g>
+      <path d="M-18 -28 Q-19 -61 0 -61 Q19 -61 18 -28 Z" fill="#14794a" />
+      <path d="M-6 -60 L0 -50 L6 -60" fill="none" stroke="#ffffff" strokeWidth="3" />
+      <circle cy="-74" r="16" fill={skin} />
+      <path
+        d="M-16 -74 Q-18 -93 0 -92 Q18 -93 16 -74 Q12 -84 0 -83 Q-12 -84 -16 -74 Z"
+        fill="#1c120c"
+      />
+      <Eyes />
+      <path
+        d="M-9 -80 L-3 -78 M9 -83 L3 -80"
+        stroke="#2b1a12"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path d="M-8 -65 Q-4 -70 0 -66 Q4 -70 8 -65 Q4 -63 0 -65 Q-4 -63 -8 -65 Z" fill="#2b1a12" />
+      <path d="M-3 -60 L4 -61" stroke="#8e2b20" strokeWidth="2" strokeLinecap="round" />
+      {/* The hand that scratches, drawn over the head. */}
+      <g
+        className="motion-safe:animate-[sway_0.5s_ease-in-out_infinite_alternate]"
+        style={{ transformOrigin: '32px -62px' }}
+      >
+        <path
+          d="M14 -52 L32 -62 L15 -88"
+          fill="none"
+          stroke={skin}
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+      <g className="motion-safe:animate-[hop_1s_ease-in-out_infinite_alternate]">
+        <text
+          x="-22"
+          y="-96"
+          textAnchor="middle"
+          className="font-sign"
+          fontSize="30"
+          fill="#141c4d"
+          transform="rotate(-12 -22 -96)"
+        >
+          ?
+        </text>
+      </g>
+    </g>
+  )
+}
+
+/** A lola who got it right, holding her whiteboard up high. */
+function Lola() {
+  const skin = '#d9a077'
+  return (
+    <g className="motion-safe:animate-[sway_1.8s_ease-in-out_infinite_alternate]">
+      <path d="M-7 -12 V-4 M7 -12 V-4" stroke={skin} strokeWidth="7" strokeLinecap="round" />
+      <path
+        d="M-13 -52 L-30 -72 L-24 -98 M13 -52 L30 -72 L24 -98"
+        fill="none"
+        stroke={skin}
+        strokeWidth="8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M-22 -10 Q-18 -61 0 -61 Q18 -61 22 -10 Z" fill="#b5179e" />
+      <g fill="#ffffff">
+        {[
+          [-9, -38],
+          [8, -44],
+          [2, -24],
+          [-13, -18],
+          [13, -20],
+        ].map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r="2.2" />
+        ))}
+      </g>
+      <circle cy="-91" r="8" fill="#e4e6ee" stroke="#9499ab" strokeWidth="2" />
+      <circle cy="-74" r="16" fill={skin} />
+      <path
+        d="M-17 -71 Q-19 -92 0 -90 Q19 -92 17 -71 Q13 -82 2 -84 Q-10 -81 -17 -71 Z"
+        fill="#e4e6ee"
+        stroke="#9499ab"
+        strokeWidth="1.5"
+      />
+      <Eyes />
+      <g fill="none" stroke="#3a2a55" strokeWidth="1.5">
+        <circle cx="-6" cy="-73" r="5" />
+        <circle cx="6" cy="-73" r="5" />
+        <path d="M-1 -73 H1" />
+      </g>
+      <path d="M-7 -65 Q0 -57 7 -65 Z" fill="#8e2b20" />
+      <rect
+        x="-31"
+        y="-134"
+        width="62"
+        height="38"
+        rx="5"
+        fill="#ffffff"
+        stroke="#141c4d"
+        strokeWidth="4"
+      />
+      <path
+        d="M-13 -116 L-4 -107 L14 -124"
+        fill="none"
+        stroke="#0f8a4f"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <g fill={skin}>
+        <circle cx="-25" cy="-96" r="5" />
+        <circle cx="25" cy="-96" r="5" />
+      </g>
+    </g>
+  )
+}
+
+/** Three generations mid-game: one stumped, one right, one cheering. */
+export function Family({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 230 150"
+      className={cn('pointer-events-none overflow-visible', className)}
+    >
+      <ellipse cx="112" cy="146" rx="106" ry="5" fill="#000000" opacity="0.15" />
+      <g transform="translate(46 144) scale(1.1)">
+        <Tito />
+      </g>
+      <g transform="translate(119 144) scale(1.02)">
+        <Lola />
+      </g>
+      <g transform="translate(188 132) scale(0.82)">
+        <Kid shirt="#2f6fe0" skin="#b97a52" hair="#3a2317" pose="cheer" delay={-300} scene="play" />
+      </g>
+    </svg>
+  )
+}
+
+/** Three children carolling or waving sparklers. */
 export function Kids({ scene, className }: { scene: Scene; className?: string }) {
   return (
     <svg
@@ -446,12 +604,6 @@ export function Kids({ scene, className }: { scene: Scene; className?: string })
           <Kid {...kid} scene={scene} pose={POSES[scene][index]} />
         </g>
       ))}
-      {scene === 'play' && (
-        <g className="motion-safe:animate-[hop_0.6s_ease-out_infinite_alternate]">
-          <circle cx="76" cy="30" r="11" fill="#ffffff" />
-          <path d="M67 24 Q76 34 87 28" fill="none" stroke="#e23b2e" strokeWidth="4" />
-        </g>
-      )}
       {scene === 'carol' &&
         [
           [20, 30, 0],
