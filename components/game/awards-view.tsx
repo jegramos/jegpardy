@@ -60,7 +60,8 @@ export function AwardsView({ awards, children }: { awards: Award[]; children: Re
             '<',
           )
           .set(cards[index], { zIndex: 0 })
-          .to({}, { duration: last ? 0 : 0.8 })
+          // Long enough for the host to read it out.
+          .to({}, { duration: last ? 0 : 1.5 })
       })
       timeline
         .call(() => celebrate('small', { behind: true }))
