@@ -25,7 +25,7 @@ export function OpenInBrowser() {
     <div
       role="region"
       aria-label="Open in your browser"
-      className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 bg-foreground px-4 py-2.5 text-center text-sm text-background"
+      className="relative flex flex-wrap items-center justify-center gap-x-3 gap-y-2 bg-foreground px-12 py-2.5 text-center text-sm text-background"
     >
       <p>Downloads and backups work best in {ios ? 'Safari' : 'your browser'}.</p>
       <a href={link} className={buttonVariants({ size: 'sm', variant: 'secondary' })}>
@@ -34,7 +34,7 @@ export function OpenInBrowser() {
       <button
         type="button"
         aria-label="Hide this"
-        className="rounded-md p-1 opacity-80 hover:opacity-100"
+        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-2 opacity-80 hover:opacity-100"
         onClick={() => {
           sessionStorage.setItem(DISMISSED_KEY, '1')
           setLink(null)
