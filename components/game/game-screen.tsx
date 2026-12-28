@@ -15,8 +15,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { cardsLeft, currentCard } from '@/lib/game/engine'
-import { ranked } from '@/lib/game/ranks'
-import type { Game, Phase, Team } from '@/lib/game/schema'
+import { overtook } from '@/lib/game/ranks'
+import type { Game, Phase } from '@/lib/game/schema'
 import { useStorageStatus } from '@/lib/storage'
 import { useGameStore, type Theme } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
@@ -43,17 +43,6 @@ function PodiumDecor({ theme }: { theme: Theme }) {
       <Burst color="#ff5a4d" delay={900} className={`${size} right-2 sm:right-[6%]`} />
     </>
   )
-}
-
-/** Whether a team climbed a rank, or broke a tie to take the lead. */
-function movedUp(before: Team[], after: Team[]) {
-  const was = new Map(ranked(before).map((team) => [team.id, team.rank]))
-  const now = ranked(after)
-  if (now.some((team) => team.rank < was.get(team.id)!)) return true
-  const tied = ranked(before).filter((team) => team.rank === 1)
-  const alone = now.filter((team) => team.rank === 1)
-  // The first points of the game don’t count: nobody was ahead yet.
-  return tied.length > 1 && tied[0].score > 0 && alone.length === 1
 }
 
 const neverChanges = () => () => {}
@@ -123,7 +112,7 @@ function GameTable({ game }: { game: Game }) {
     act({ type: 'score' })
     const after = useGameStore.getState().game?.state.teams ?? []
     // Confetti is for news, not for every point: someone overtaking.
-    if (movedUp(before, after)) celebrate('small')
+    if (overtook(before, after)) celebrate('small')
   }
 
   function reveal() {

@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { cardsLeft } from '@/lib/game/engine'
-import { ordinal, ranked } from '@/lib/game/ranks'
+import { ordinal, rankedByHistory } from '@/lib/game/ranks'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { cn } from '@/lib/utils'
@@ -14,8 +14,19 @@ export function StandingsView({ game }: { game: Game }) {
   const act = useGameStore((state) => state.act)
   const root = useRef<HTMLElement>(null)
   const { teams, before } = game.state
-  const now = ranked(teams)
-  const was = ranked(teams.map((team) => ({ ...team, score: before[team.id] ?? team.score })))
+  // Everything up to the last look at the board, which is before this card changed any score.
+  const history = game.past
+    .slice(0, game.past.findLastIndex((state) => state.phase === 'board') + 1)
+    .map((state) => Object.fromEntries(state.teams.map((team) => [team.id, team.score])))
+  const was = rankedByHistory(
+    teams.map((team) => ({ ...team, score: before[team.id] ?? team.score })),
+    [...history, before],
+  )
+  const now = rankedByHistory(teams, [
+    ...history,
+    before,
+    Object.fromEntries(teams.map((team) => [team.id, team.score])),
+  ])
   const top = Math.max(1, ...now.map((team) => team.score), ...was.map((team) => team.score))
   const width = (score: number) => `${(score / top) * 100}%`
 

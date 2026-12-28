@@ -11,7 +11,7 @@ import {
   type Action,
   type Rng,
 } from './engine'
-import { ordinal, ranked } from './ranks'
+import { ordinal, overtook, ranked, rankedByHistory } from './ranks'
 import { gameSchema, type Game, type Settings } from './schema'
 
 const settings: Settings = {
@@ -381,4 +381,28 @@ test('300 random games all finish with a valid, saveable state', () => {
     }
     expect(gameSchema.safeParse(JSON.parse(JSON.stringify(game))).success).toBe(true)
   }
+})
+
+test('tied teams keep the order they already had', () => {
+  const teams = [
+    { id: 'a', score: 100 },
+    { id: 'b', score: 100 },
+  ]
+  const order = rankedByHistory(teams, [
+    { a: 0, b: 100 },
+    { a: 100, b: 100 },
+  ])
+  expect(order.map((team) => team.id)).toEqual(['b', 'a'])
+})
+
+test('only going ahead of a team with points counts as overtaking', () => {
+  const teams = (a: number, b: number) => [
+    { id: 'a', score: a },
+    { id: 'b', score: b },
+  ]
+  expect(overtook(teams(0, 0), teams(100, 0))).toBe(false)
+  expect(overtook(teams(0, 100), teams(100, 100))).toBe(false)
+  expect(overtook(teams(100, 100), teams(200, 100))).toBe(true)
+  expect(overtook(teams(0, 100), teams(200, 100))).toBe(true)
+  expect(overtook(teams(200, 100), teams(300, 100))).toBe(false)
 })
