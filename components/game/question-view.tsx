@@ -41,6 +41,8 @@ type Props = {
   answered: boolean
   /** Leaves more room for the teams under the answer. */
   crowded?: boolean
+  /** A reminder for the teams while they write. */
+  note?: string
   teams: Team[]
   onReveal: () => void
   onPutBack?: () => void
@@ -48,8 +50,8 @@ type Props = {
 }
 
 export function QuestionView(props: Props) {
-  const { title, points, card, color, answered, crowded, teams, onReveal, onPutBack, children } =
-    props
+  const { title, points, card, color, answered, crowded, note, teams, children } = props
+  const { onReveal, onPutBack } = props
   const root = useRef<HTMLElement>(null)
   const [showHint, setShowHint] = useState(false)
   const body = useRef<HTMLDivElement>(null)
@@ -162,6 +164,11 @@ export function QuestionView(props: Props) {
         children
       ) : (
         <footer data-inside className="flex flex-col items-center gap-3">
+          {note && (
+            <p className="text-[clamp(1.1rem,min(2.2vw,4vh),2.25rem)] leading-tight font-bold text-balance">
+              {note}
+            </p>
+          )}
           {writers.length > 0 && (
             <p className="text-lg font-bold">
               Two Guesses: {writers.join(' and ')} can write two answers.

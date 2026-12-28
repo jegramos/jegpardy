@@ -9,29 +9,69 @@ import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { teamColor } from './team-color'
 
+const RULES = [
+  {
+    title: 'Bet',
+    text: 'Before you see the question, secretly write how many points you’ll bet.',
+  },
+  { title: 'Answer', text: 'When the question shows, write your answer under your bet.' },
+  { title: 'Boards up!', text: 'Right? You win what you bet. Wrong? You lose what you bet.' },
+]
+
 export function FinalIntro({ game }: { game: Game }) {
   const act = useGameStore((state) => state.act)
+  const { teams } = game.state
   return (
     <section
       aria-label="Final question"
-      className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[3vh] overflow-y-auto rounded-2xl bg-(--route-2) polka-dots p-6 text-center text-(--route-2-ink)"
+      className="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl bg-(--route-2) polka-dots p-[clamp(0.75rem,1.6vw,1.5rem)] text-center text-(--route-2-ink) short:gap-2 short:p-2"
     >
-      <h2 className="font-sign text-[clamp(2rem,7vw,7rem)] leading-none">Final question</h2>
-      <p className="max-w-[44ch] text-[clamp(1.1rem,2.2vw,2.25rem)] font-semibold text-balance">
-        Secretly write how many points you’ll bet, up to your score. Get it right to win that many.
-        Get it wrong and you lose them.
-      </p>
-      <ul className="flex flex-wrap justify-center gap-2">
-        {game.state.teams.map((team) => (
-          <li
-            key={team.id}
-            style={teamColor(team.color)}
-            className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-2 text-[clamp(1rem,1.6vw,1.6rem)] font-bold text-(--team-ink)"
-          >
-            {team.name} <span className="font-sign">{team.score}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2.4vh] overflow-y-auto">
+        <h2 className="font-sign text-[clamp(1.75rem,min(6vw,10vh),6rem)] leading-none">
+          Final question
+        </h2>
+        <ol className="grid w-full max-w-7xl gap-[clamp(0.5rem,1.2vw,1.25rem)] sm:grid-cols-3">
+          {RULES.map(({ title, text }, index) => (
+            <li
+              key={title}
+              className="flex flex-col gap-1 rounded-2xl border-4 border-[#141c4d] bg-white px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.5rem,1.6vh,1.25rem)] text-[#141c4d]"
+            >
+              <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight">
+                {index + 1}. {title}
+              </h3>
+              <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] leading-snug font-semibold text-balance">
+                {text}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold">
+          Say you have 1000 and bet 400.
+          <span className="flex items-center gap-2 rounded-xl bg-[#08794a] px-3 py-1 text-white">
+            <Check aria-hidden className="size-[1.1em]" strokeWidth={4} /> Right: 1400
+          </span>
+          <span className="flex items-center gap-2 rounded-xl bg-[#c4210f] px-3 py-1 text-white">
+            <X aria-hidden className="size-[1.1em]" strokeWidth={4} /> Wrong: 600
+          </span>
+        </p>
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold text-balance">
+            You can bet from 0 up to your score.
+            {teams.some((team) => team.score === 0) && ' With 0 points, bet 0 and still answer.'}
+          </p>
+          <ul className="flex flex-wrap justify-center gap-2">
+            {teams.map((team) => (
+              <li
+                key={team.id}
+                style={teamColor(team.color)}
+                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-2 text-[clamp(1rem,1.6vw,1.6rem)] font-bold text-(--team-ink) max-sm:px-3 max-sm:py-1"
+              >
+                {team.name} <span className="font-sign">{team.score}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
       <div className="flex flex-wrap justify-center gap-3">
         <Button
           size="lg"
@@ -173,9 +213,16 @@ export function FinalMarks({ game }: { game: Game }) {
           )
         })}
       </ul>
-      <p role="status" className="min-h-6 font-bold short:min-h-0 short:text-sm">
-        {tooHigh.length > 0 &&
-          `${tooHigh.map((team) => team.name).join(' and ')} can’t bet more than their score.`}
+      <p role="status" className="min-h-6 text-center font-bold short:min-h-0 short:text-sm">
+        {tooHigh.length > 0 ? (
+          `${tooHigh.map((team) => team.name).join(' and ')} can’t bet more than their score.`
+        ) : (
+          <span className="text-balance short:hidden">
+            <Check aria-hidden className="inline size-5" strokeWidth={4} /> Right wins the bet.{' '}
+            <X aria-hidden className="inline size-5" strokeWidth={4} /> Wrong loses it. Press to
+            switch. An empty bet is 0.
+          </span>
+        )}
       </p>
       <Button
         size="lg"

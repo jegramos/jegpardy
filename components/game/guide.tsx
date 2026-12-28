@@ -260,7 +260,7 @@ const STEPS: Step[] = [
   {
     icon: Crown,
     title: 'Finish big',
-    text: 'If the board has a final question, teams secretly bet their points on it. Then the podium crowns the winner.',
+    text: 'If the board has a final question, teams secretly bet points before they see it. Right wins the bet, wrong loses it. Then the podium crowns the winner.',
     picture: <PictureFinish />,
   },
 ]
