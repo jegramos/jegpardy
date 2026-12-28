@@ -20,14 +20,27 @@ export function FinalIntro({ game }: { game: Game }) {
       aria-label="Final question"
       className="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl bg-(--route-2) polka-dots p-[clamp(0.75rem,1.6vw,1.5rem)] text-center text-(--route-2-ink) short:gap-2 short:p-2"
     >
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2.4vh] overflow-y-auto">
-        <h2 className="font-sign text-[clamp(1.75rem,min(6vw,10vh),6rem)] leading-none">
+      {/* A topic takes room, so everything else moves closer to still fit a laptop. */}
+      <div
+        className={cn(
+          'flex min-h-0 flex-1 flex-col items-center justify-center-safe overflow-y-auto',
+          topic ? 'gap-[1.6vh]' : 'gap-[2.4vh]',
+        )}
+      >
+        <h2
+          className={cn(
+            'font-sign leading-none',
+            topic
+              ? 'text-[clamp(1.75rem,min(5vw,7vh),5rem)]'
+              : 'text-[clamp(1.75rem,min(6vw,10vh),6rem)]',
+          )}
+        >
           Final question
         </h2>
         {topic && (
-          <p className="flex max-w-full flex-col items-center gap-1 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,3vw,3rem)] py-[clamp(0.5rem,1.4vh,1rem)] text-(--route-1-ink)">
+          <p className="flex max-w-full flex-wrap items-center justify-center gap-x-4 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,2.4vw,2.5rem)] py-[clamp(0.4rem,1.2vh,1rem)] text-(--route-1-ink)">
             <span className="text-[clamp(1rem,min(1.6vw,2.8vh),1.75rem)] leading-tight font-bold">
-              The topic is
+              Topic
             </span>
             <span className="max-w-full font-sign text-[clamp(1.35rem,min(3.6vw,6vh),4rem)] leading-tight text-balance wrap-anywhere">
               {topic}
@@ -62,7 +75,7 @@ export function FinalIntro({ game }: { game: Game }) {
               <li
                 key={team.id}
                 style={teamColor(team.color)}
-                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-2 text-[clamp(1rem,1.6vw,1.6rem)] font-bold text-(--team-ink) max-sm:px-3 max-sm:py-1"
+                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.25rem,0.8vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.8vh),1.6rem)] font-bold text-(--team-ink) max-sm:px-3"
               >
                 {team.name} <span className="font-sign">{team.score}</span>
               </li>
