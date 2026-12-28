@@ -13,6 +13,7 @@ const SAMPLES: Sample[] = [
     id: 'sample-pinoy-party',
     name: 'Sample: Pinoy party',
     final: {
+      topic: 'Pinoy sa Olympics 🥇',
       question: 'Sino ang kauna-unahang Pilipinong nanalo ng gintong medalya sa Olympics?',
       answer: 'Hidilyn Diaz (weightlifting, Tokyo 2020)',
     },
@@ -65,6 +66,7 @@ const SAMPLES: Sample[] = [
     id: 'sample-quick-game',
     name: 'Sample: Quick game',
     final: {
+      topic: 'Animals that fly 🪽',
       question: 'What is the only mammal that can truly fly?',
       answer: 'The bat',
     },

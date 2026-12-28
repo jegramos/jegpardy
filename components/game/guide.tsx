@@ -7,6 +7,7 @@ import {
   Keyboard,
   Play,
   Pointer,
+  Sheet,
   Timer,
   Tv,
   Users,
@@ -15,12 +16,13 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { SheetExample } from '@/components/boards/sheet-example'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { POWER_UPS } from '@/lib/game/power-ups'
 import { useGameStore } from '@/lib/game/store'
 import { cn } from '@/lib/utils'
-import { FINAL_RULES, FinalExample } from './final-rules'
+import { finalRules, FinalExample } from './final-rules'
 import { POWER_ICONS } from './power-up-view'
 import { teamColor } from './team-color'
 
@@ -205,7 +207,7 @@ function PictureFinal() {
   return (
     <div className="flex w-full flex-col gap-1.5">
       <ol className="flex flex-col gap-1.5 text-left">
-        {FINAL_RULES.map(({ title, text }, index) => (
+        {finalRules(true).map(({ title, text }, index) => (
           <li key={title} className="rounded-lg bg-(--stage) polka-dots px-3 py-2 text-white">
             <strong className="block font-sign leading-tight font-normal text-(--route-2)">
               {index + 1}. {title}
@@ -256,6 +258,12 @@ const STEPS: Step[] = [
     picture: <PictureHost />,
   },
   {
+    icon: Sheet,
+    title: 'Write your questions',
+    text: 'Type them in New board, or list them in Google Sheets or Excel like this, then copy the cells and press Paste from a spreadsheet. The yellow row is the final question. Teams see its topic before they bet.',
+    picture: <SheetExample />,
+  },
+  {
     icon: Users,
     title: 'Pick a board and add teams',
     text: 'Press Play on any board. Type the team names, then check the timer and rules. A team can be one person or a whole table.',
@@ -282,7 +290,7 @@ const STEPS: Step[] = [
   {
     icon: Coins,
     title: 'Bet on the final question',
-    text: 'It comes after the last card, if the board has one. Teams can bet from 0 up to their score. Don’t want it? Switch it off when you set up the game.',
+    text: 'It comes after the last card, if the board has one. Teams see its topic, if you wrote one, then bet from 0 up to their score. You can switch it off when you set up the game.',
     picture: <PictureFinal />,
   },
   {

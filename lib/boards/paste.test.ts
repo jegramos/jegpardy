@@ -1,6 +1,6 @@
 import { exportBoards, importBoards } from './transfer'
 import { createBoard } from './board'
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { boardFromPaste, boardToCells } from './paste'
 import { boardSchema, type Board } from './schema'
 
@@ -130,4 +130,48 @@ test('new boards stop at 6 by 6, and bigger backups still restore', () => {
 
   const big = createBoard('Old', 8, 8)
   expect(importBoards(exportBoards([big])).ok).toBe(true)
+})
+
+describe('the final question’s topic', () => {
+  const oldHeader = line('Category', 'Question', 'Answer', 'Points', 'Hint', 'Fun fact')
+  const withTopic = [
+    line('Category', 'Question', 'Answer', 'Points', 'Hint', 'Fun fact', 'Topic'),
+    line('Food', 'Q1', 'A1', '', '', '', 'not for ordinary cards'),
+    line('Final question', 'FQ', 'FA', '', '', '', 'Mapa ng Pilipinas 🗺'),
+  ].join('\n')
+
+  test('comes from its own column and copies back', () => {
+    const final = { topic: 'Mapa ng Pilipinas 🗺', question: 'FQ', answer: 'FA' }
+    // The heading row is optional.
+    for (const cells of [withTopic, withTopic.slice(withTopic.indexOf('\n') + 1)]) {
+      const result = boardFromPaste(cells)
+      if (!result.ok) throw new Error(result.error)
+      expect(result.board.final).toEqual(final)
+      expect(result.board.columns[0].cards[0]).toEqual({
+        question: 'Q1',
+        answer: 'A1',
+        points: 100,
+      })
+      const copied = boardFromPaste(boardToCells(result.board))
+      if (!copied.ok) throw new Error(copied.error)
+      expect(copied.board.final).toEqual(final)
+    }
+  })
+
+  test('is missing from sheets made before, even with notes in a spare column', () => {
+    const result = boardFromPaste(
+      [
+        oldHeader,
+        line('Food', 'Q1', 'A1'),
+        line('Final question', 'FQ', 'FA', '500', '', '', 'my note'),
+      ].join('\n'),
+    )
+    if (!result.ok) throw new Error(result.error)
+    expect(result.board.final).toEqual({ question: 'FQ', answer: 'FA' })
+    expect(boardToCells(result.board).split('\n')[0]).toBe(oldHeader)
+  })
+
+  test('can’t be too long for the big screen', () => {
+    expect(boardFromPaste(withTopic.replace('Mapa ng Pilipinas 🗺', 'a'.repeat(101))).ok).toBe(false)
+  })
 })

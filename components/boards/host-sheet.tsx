@@ -60,6 +60,9 @@ export function HostSheet() {
       {board.final?.question && (
         <section className="break-inside-avoid">
           <h2 className="border-b-2 border-black text-lg font-bold">Final question</h2>
+          {board.final.topic?.trim() && (
+            <p className="pt-1.5">Say the topic before teams bet: {board.final.topic}</p>
+          )}
           <p className="py-1.5">
             {board.final.question}
             <br />

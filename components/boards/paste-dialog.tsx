@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { countCards } from '@/lib/boards/board'
-import { boardFromPaste, FINAL_ROW, SHEET_COLUMNS } from '@/lib/boards/paste'
+import { boardFromPaste, FINAL_ROW } from '@/lib/boards/paste'
 import { useBoardStore } from '@/lib/boards/store'
 import { importBoards } from '@/lib/boards/transfer'
 import { useStorageStatus } from '@/lib/storage'
+import { SheetExample } from './sheet-example'
 
 type Props = { open: boolean; onClose: () => void }
 
@@ -27,44 +28,14 @@ export function PasteDialog({ open, onClose }: Props) {
           In Google Sheets or Excel, put one question on each row like this. Then copy the cells and
           paste them below.
         </DialogDescription>
-        {/* Six columns don’t fit a phone, so the example scrolls on its own. */}
-        <div className="min-w-0 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b">
-                {SHEET_COLUMNS.map((name) => (
-                  <th key={name} className="py-1 pr-3">
-                    {name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                [
-                  'Kain na!',
-                  'Anong ulam ang…',
-                  'Adobo',
-                  '100',
-                  'May toyo at suka',
-                  'Paborito ng marami',
-                ],
-                [FINAL_ROW, 'Anong taon…', '1898', '', '', ''],
-              ].map((row) => (
-                <tr key={row[0]}>
-                  {row.map((cell, index) => (
-                    <td key={index} className="py-1 pr-3">
-                      {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <SheetExample />
+        <p>
+          <strong>Adding a final question?</strong> Write “{FINAL_ROW}” in its category cell, like
+          the yellow row. Teams see its topic before they bet.
+        </p>
         <p className="text-sm text-muted-foreground">
-          Points, hints and fun facts are optional. For a final question, write “{FINAL_ROW}” as the
-          category. If you copied a backup as text, you can paste that here too.
+          Points, hints, fun facts and the topic are optional. If you copied a backup as text, you
+          can paste that here too.
         </p>
         {open && <PasteForm onClose={onClose} />}
       </DialogContent>
@@ -140,7 +111,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
               : backup.error)}
           {result &&
             (result.ok
-              ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}${result.board.final ? ', and a final question' : ''}.`
+              ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}${result.board.final ? ', and a final question' : ''}${result.board.final?.topic ? ` about “${result.board.final.topic}”` : ''}.`
               : result.error)}
         </p>
         <Button size="lg" type="submit" disabled={!(backup ?? result)?.ok}>

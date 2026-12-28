@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createBoard, updateCard } from './board'
+import { createBoard, updateCard, updateFinal } from './board'
 import { exportBoards, exportFileName, importBoards } from './transfer'
 
 function filledBoard() {
@@ -37,6 +37,15 @@ test('untitled boards and unfinished image links still make a usable backup', ()
   const board = { ...filledBoard(), name: '  ' }
   const text = exportBoards([updateCard(board, board.columns[0].id, 0, { image: 'https:/' })])
   expect(importBoards(text).ok).toBe(true)
+})
+
+test('a final question restores with its topic, and without one', () => {
+  const old = { ...filledBoard(), final: { question: 'FQ', answer: 'FA', hint: 'FH' } }
+  for (const board of [old, updateFinal(old, { topic: 'Animals' })]) {
+    const result = importBoards(exportBoards([board]))
+    if (!result.ok) throw new Error(result.error)
+    expect(result.boards[0].final).toEqual(board.final)
+  }
 })
 
 describe('files that are refused', () => {

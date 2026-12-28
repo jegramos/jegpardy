@@ -5,6 +5,8 @@ export const MAX_COLUMNS = 6
 export const MAX_ROWS = 6
 /** Boards saved or exported under the old limit must still open. */
 export const LARGEST_SAVED = 8
+/** Short enough to read across the room. */
+export const LONGEST_TOPIC = 100
 
 export const imageUrlSchema = z.url({
   protocol: /^https$/,
@@ -27,7 +29,10 @@ export const cardSchema = z.object({
 })
 
 /** One last question that teams bet their points on. */
-export const finalSchema = cardSchema.omit({ points: true, powerUp: true })
+export const finalSchema = cardSchema.omit({ points: true, powerUp: true }).extend({
+  /** What the question is about. Teams see it before they bet. Older boards don't have one. */
+  topic: z.string().max(LONGEST_TOPIC).optional(),
+})
 
 export const columnSchema = z.object({
   id: z.string().min(1),

@@ -7,41 +7,66 @@ import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
-import { FINAL_RULES, FinalExample } from './final-rules'
+import { finalRules, FinalExample } from './final-rules'
 import { teamColor } from './team-color'
 
 export function FinalIntro({ game }: { game: Game }) {
   const act = useGameStore((state) => state.act)
   const { teams } = game.state
+  // Boards made before topics existed, and hosts who skip it, go straight to the rules.
+  const topic = game.board.final?.topic?.trim()
   return (
     <section
       aria-label="Final question"
       className="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl bg-(--route-2) polka-dots p-[clamp(0.75rem,1.6vw,1.5rem)] text-center text-(--route-2-ink) short:gap-2 short:p-2"
     >
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2.4vh] overflow-y-auto">
-        <h2 className="font-sign text-[clamp(1.75rem,min(6vw,10vh),6rem)] leading-none">
+      {/* A topic takes room, so everything else moves closer to still fit a laptop. */}
+      <div
+        className={cn(
+          'flex min-h-0 flex-1 flex-col items-center justify-center-safe overflow-y-auto',
+          topic ? 'gap-[1.3vh]' : 'gap-[2.4vh]',
+        )}
+      >
+        <h2
+          className={cn(
+            'font-sign leading-none',
+            topic
+              ? 'text-[clamp(1.75rem,min(5vw,7vh),5rem)]'
+              : 'text-[clamp(1.75rem,min(6vw,10vh),6rem)]',
+          )}
+        >
           Final question
         </h2>
+        {topic && (
+          <p className="flex max-w-full flex-wrap items-center justify-center gap-x-4 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,2.4vw,2.5rem)] py-[clamp(0.4rem,1.2vh,1rem)] text-(--route-1-ink)">
+            <span className="text-[clamp(1rem,min(1.6vw,2.8vh),1.75rem)] leading-tight font-bold">
+              Topic
+            </span>
+            <span className="max-w-full font-sign text-[clamp(1.35rem,min(3.6vw,6vh),4rem)] leading-tight text-balance wrap-anywhere">
+              {topic}
+            </span>
+          </p>
+        )}
         <ol className="grid w-full max-w-7xl gap-[clamp(0.5rem,1.2vw,1.25rem)] sm:grid-cols-3">
-          {FINAL_RULES.map(({ title, text }, index) => (
+          {finalRules(!!topic).map(({ title, text }, index) => (
             <li
               key={title}
-              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.5rem,1.6vh,1.25rem)] text-white"
+              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.4rem,1.1vh,1.25rem)] text-white"
             >
               <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight text-(--route-2)">
                 {index + 1}. {title}
               </h3>
-              <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] leading-snug font-semibold text-balance">
+              <p className="text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] leading-snug font-semibold text-balance">
                 {text}
               </p>
             </li>
           ))}
         </ol>
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold">
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] font-bold">
           <FinalExample />
         </p>
         <div className="flex flex-col items-center gap-2">
-          <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold text-balance">
+          <p className="text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] font-bold text-balance">
             You can bet from 0 up to your score.
             {teams.some((team) => team.score === 0) && ' With 0 points, bet 0 and still answer.'}
           </p>
@@ -50,7 +75,7 @@ export function FinalIntro({ game }: { game: Game }) {
               <li
                 key={team.id}
                 style={teamColor(team.color)}
-                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-2 text-[clamp(1rem,1.6vw,1.6rem)] font-bold text-(--team-ink) max-sm:px-3 max-sm:py-1"
+                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.2rem,0.6vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.4vh),1.6rem)] font-bold text-(--team-ink) max-sm:px-3"
               >
                 {team.name} <span className="font-sign">{team.score}</span>
               </li>

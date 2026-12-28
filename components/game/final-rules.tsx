@@ -1,8 +1,13 @@
 import { Check, X } from 'lucide-react'
 
 /** The big screen and How to play both read these, so they always say the same thing. */
-export const FINAL_RULES = [
-  { title: 'Bet', text: 'Secretly write how many points you bet, before you see the question.' },
+export const finalRules = (hasTopic: boolean) => [
+  {
+    title: 'Bet',
+    text: hasTopic
+      ? 'Look at the topic, then secretly write how many points you bet.'
+      : 'Secretly write how many points you bet, before you see the question.',
+  },
   { title: 'Answer', text: 'When the question shows, write your answer under your bet.' },
   { title: 'Boards up!', text: 'Right? You win what you bet. Wrong? You lose what you bet.' },
 ]
