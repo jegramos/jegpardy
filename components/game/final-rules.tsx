@@ -11,11 +11,14 @@ export function FinalExample() {
   return (
     <>
       Say you have 1000 and bet 400.
-      <span className="flex items-center gap-2 rounded-xl bg-[#08794a] px-3 py-1 text-white">
-        <Check aria-hidden className="size-[1.1em]" strokeWidth={4} /> Right: 1400
-      </span>
-      <span className="flex items-center gap-2 rounded-xl bg-[#c4210f] px-3 py-1 text-white">
-        <X aria-hidden className="size-[1.1em]" strokeWidth={4} /> Wrong: 600
+      {/* One group, so a narrow screen never splits the two results. */}
+      <span className="flex gap-2">
+        <span className="flex items-center gap-2 rounded-xl bg-[#08794a] px-3 py-1 text-white">
+          <Check aria-hidden className="size-[1.1em]" strokeWidth={4} /> Right: 1400
+        </span>
+        <span className="flex items-center gap-2 rounded-xl bg-[#c4210f] px-3 py-1 text-white">
+          <X aria-hidden className="size-[1.1em]" strokeWidth={4} /> Wrong: 600
+        </span>
       </span>
     </>
   )
