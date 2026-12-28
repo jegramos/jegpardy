@@ -1,3 +1,5 @@
+import { exportBoards, importBoards } from './transfer'
+import { createBoard } from './board'
 import { expect, test } from 'vitest'
 import { boardFromPaste, boardToCells } from './paste'
 import { boardSchema, type Board } from './schema'
@@ -109,4 +111,23 @@ test('reads fun facts, and rows without them', () => {
   if (!copied.ok) throw new Error(copied.error)
   expect(copied.board.columns[0].cards[0].fact).toBe('F1')
   expect(copied.board.final?.fact).toBe('FF')
+})
+
+test('rejects points it can’t use instead of replacing them', () => {
+  for (const points of ['abc', '-5', '1.5', '100001']) {
+    const result = boardFromPaste(`A\tq\ta\t${points}`)
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('points') })
+  }
+  expect(boardFromPaste('A\tq\ta\t1,000').ok).toBe(true)
+})
+
+test('new boards stop at 6 by 6, and bigger backups still restore', () => {
+  const rows = (categories: number, questions: number) =>
+    Array.from({ length: categories * questions }, (_, i) => `c${i % categories}\tq\ta`).join('\n')
+  expect(boardFromPaste(rows(6, 6)).ok).toBe(true)
+  expect(boardFromPaste(rows(7, 1)).ok).toBe(false)
+  expect(boardFromPaste(rows(1, 7)).ok).toBe(false)
+
+  const big = createBoard('Old', 8, 8)
+  expect(importBoards(exportBoards([big])).ok).toBe(true)
 })

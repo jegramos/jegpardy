@@ -25,7 +25,7 @@ export function SaveFileDialog() {
   return (
     <Dialog open={pending !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent className="gap-4 p-6 text-base">
-        <DialogTitle className="text-xl font-bold">Save your export</DialogTitle>
+        <DialogTitle className="text-xl font-bold">Save your backup</DialogTitle>
         <DialogDescription className="text-base">
           This app’s built-in browser can’t download files. Share the file to save it, or copy it
           and paste it into Jegpardy later.
@@ -62,7 +62,7 @@ function SaveButtons({ save }: { save: PendingSave }) {
           'To bring the boards back, choose Paste from a spreadsheet in Jegpardy and paste it there.',
       })
     } catch {
-      toast.error('This browser blocked copying. Open the page in Safari or Chrome to export.')
+      toast.error('This browser blocked copying. Open the page in Safari or Chrome to download it.')
     }
   }
 

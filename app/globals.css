@@ -48,6 +48,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* A phone held sideways. */
+@custom-variant short (@media (max-height: 500px));
+
 :root {
   --dot: rgb(31 79 224 / 0.09);
   --dot-warm: rgb(31 79 224 / 0.06);

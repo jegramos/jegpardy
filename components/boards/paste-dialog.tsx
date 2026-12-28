@@ -62,7 +62,7 @@ export function PasteDialog({ open, onClose }: Props) {
         </div>
         <p className="text-sm text-muted-foreground">
           Points, hints and fun facts are optional. For a final question, write “{FINAL_ROW}” as the
-          category. You can also paste boards copied with Export.
+          category. If you copied a backup as text, you can paste that here too.
         </p>
         {open && <PasteForm onClose={onClose} />}
       </DialogContent>
@@ -75,7 +75,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
   const router = useRouter()
   const [name, setName] = useState('')
   const [text, setText] = useState('')
-  // Text copied with Export is a whole backup, not spreadsheet cells.
+  // A backup copied as text is a whole file, not spreadsheet cells.
   const backup = text.trim().startsWith('{') ? importBoards(text) : null
   const result = backup
     ? null
@@ -88,7 +88,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
     addImported(backup.boards)
     const count = backup.boards.length
     const what = count === 1 ? `“${backup.boards[0].name}”` : `${count} boards`
-    if (!useStorageStatus.getState().saveFailed) toast.success(`Imported and saved ${what}`)
+    if (!useStorageStatus.getState().saveFailed) toast.success(`Restored and saved ${what}`)
     if (count === 1) router.push(`/boards/${backup.boards[0].id}`)
     else onClose()
   }
@@ -134,7 +134,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
         >
           {backup &&
             (backup.ok
-              ? `Found ${backup.boards.length} ${backup.boards.length === 1 ? 'board' : 'boards'} from an export.`
+              ? `Found ${backup.boards.length} ${backup.boards.length === 1 ? 'board' : 'boards'} in this backup.`
               : backup.error)}
           {result &&
             (result.ok

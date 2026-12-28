@@ -242,7 +242,7 @@ export function PowerUpView({ game }: { game: Game }) {
                         style={teamColor(option.color)}
                         className="grid h-full place-items-center rounded-xl bg-(--team) px-6 text-(--team-ink)"
                       >
-                        <span className="line-clamp-2 max-w-full font-sign text-[clamp(1.25rem,5vw,4rem)] leading-tight wrap-anywhere">
+                        <span className="line-clamp-2 max-w-full font-sign text-[clamp(1.25rem,5vw,4rem)] leading-tight wrap-anywhere short:line-clamp-1 short:text-2xl">
                           {option.name}
                         </span>
                       </div>

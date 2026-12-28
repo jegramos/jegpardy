@@ -89,7 +89,7 @@ export function QuestionView(props: Props) {
       ref={root}
       style={color}
       aria-label={title}
-      className="flex min-h-0 flex-1 flex-col gap-[2vh] overflow-hidden rounded-2xl bg-(--route) polka-dots p-[clamp(1rem,2.4vw,2.5rem)] text-(--route-ink)"
+      className="flex min-h-0 flex-1 flex-col gap-[2vh] overflow-hidden rounded-2xl bg-(--route) polka-dots p-[clamp(1rem,2.4vw,2.5rem)] text-(--route-ink) short:gap-1 short:p-3"
     >
       <header data-inside className="flex items-baseline justify-between gap-6">
         <h2 className="text-[clamp(1rem,1.8vw,2rem)] font-extrabold">{title}</h2>
@@ -103,7 +103,11 @@ export function QuestionView(props: Props) {
         className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-y-auto text-center"
       >
         <p
-          className="leading-tight font-bold text-balance wrap-anywhere whitespace-pre-line"
+          className={cn(
+            'leading-tight font-bold text-balance wrap-anywhere whitespace-pre-line',
+            // The host has read it out by now, and the answer needs the room.
+            answered && 'short:hidden',
+          )}
           style={{
             ...fitText(card.question, answered ? (crowded ? 0.4 : 0.5) : image.success ? 0.7 : 1),
             maxWidth: card.question.length > 160 || answered ? '60ch' : '34ch',

@@ -4,6 +4,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { PhoneNote } from '@/components/ui/phone-note'
 import { MAX_TEAMS, MIN_TEAMS } from '@/lib/game/schema'
 import { newId } from '@/lib/id'
 import { nextFreeColor, teamColor } from './team-color'
@@ -120,6 +121,11 @@ export function TeamRows({ rows, onChange, withScores = false }: Props) {
       <Button variant="outline" size="lg" disabled={rows.length >= MAX_TEAMS} onClick={add}>
         <Plus /> Add team
       </Button>
+      {rows.length > 6 && (
+        <PhoneNote>
+          More than 6 teams gets hard to see on a phone. A laptop or TV works better.
+        </PhoneNote>
+      )}
     </div>
   )
 }

@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { columnSchema, finalSchema } from '@/lib/boards/schema'
 
 export const MIN_TEAMS = 2
-export const MAX_TEAMS = 12
+/** The most a host can add. */
+export const MAX_TEAMS = 8
+/** Games saved under the old limit must still open. */
+const LARGEST_SAVED_TEAMS = 12
 
 export const settingsSchema = z.object({
   seconds: z.number().int().min(5).max(600),
@@ -21,7 +24,7 @@ export const teamSchema = z.object({
     .number()
     .int()
     .min(0)
-    .max(MAX_TEAMS - 1),
+    .max(LARGEST_SAVED_TEAMS - 1),
   score: z.number().int().min(0),
   double: z.boolean(),
   twoGuesses: z.boolean(),
@@ -60,7 +63,7 @@ export const phaseSchema = z.enum([
 
 export const gameStateSchema = z.object({
   phase: phaseSchema,
-  teams: z.array(teamSchema).min(1).max(MAX_TEAMS),
+  teams: z.array(teamSchema).min(1).max(LARGEST_SAVED_TEAMS),
   current: z.object({ column: z.number(), row: z.number() }).nullable(),
   /** Cards that are finished or blank, as "column-row". */
   used: z.array(z.string()),

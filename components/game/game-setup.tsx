@@ -15,6 +15,7 @@ import { hasFinal } from '@/lib/game/engine'
 import type { Settings } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { newId } from '@/lib/id'
+import { MAX_TEAMS, MIN_TEAMS } from '@/lib/game/schema'
 import { nameProblem, newRow, TeamRows, type TeamRow } from './team-rows'
 import { ThemePicker } from './theme-picker'
 
@@ -40,7 +41,9 @@ export function GameSetup() {
 
 function firstRows(lastTeams: { name: string; color: number }[]) {
   if (lastTeams.length) {
-    return lastTeams.map((team) => ({ ...team, key: newId(), id: null, score: 0 }))
+    return lastTeams
+      .slice(0, MAX_TEAMS)
+      .map((team) => ({ ...team, key: newId(), id: null, score: 0 }))
   }
   const rows: TeamRow[] = []
   for (let index = 1; index <= 3; index++) rows.push(newRow(rows, `Team ${index}`))
@@ -95,7 +98,7 @@ function Setup({ board }: { board: Board }) {
               Who’s playing?
             </h2>
             <p className="text-muted-foreground">
-              2 to 12 teams or players. Press Enter to go to the next name.
+              {MIN_TEAMS} to {MAX_TEAMS} teams or players. Press Enter to go to the next name.
             </p>
           </div>
           <TeamRows rows={rows} onChange={setRows} />
