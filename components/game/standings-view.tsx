@@ -86,20 +86,19 @@ export function StandingsView({ game }: { game: Game }) {
               key={team.id}
               data-row
               style={teamColor(team.color)}
-              className="grid grid-cols-[3.5em_minmax(0,1fr)_5.5em] items-center gap-3 text-[clamp(0.85rem,min(2.2vw,3.4vh),2.25rem)]"
+              className="grid grid-cols-[3em_minmax(0,14em)_minmax(0,1fr)_4em] items-center gap-3 text-[clamp(0.85rem,min(2.2vw,3.4vh),2.25rem)] max-sm:grid-cols-[3em_minmax(0,1fr)_4em]"
             >
               <span className="font-sign">{ordinal(team.rank)}</span>
-              <div className="relative h-full overflow-hidden rounded-xl bg-card">
+              <span className="flex h-full min-w-0 items-center rounded-xl bg-(--team) px-[0.6em] font-bold text-(--team-ink)">
+                <span className="truncate">{team.name}</span>
+              </span>
+              {/* No minimum width: a sliver of colour would read as a stripe down the edge. */}
+              <div className="h-full rounded-xl bg-card p-1 max-sm:hidden">
                 <div
                   data-bar
-                  className="absolute inset-y-0 left-0 min-w-2 bg-(--team)"
+                  className={cn('h-full rounded-lg bg-(--team)', team.score > 0 && 'min-w-8')}
                   style={{ width: width(team.score) }}
                 />
-                <span className="absolute inset-y-1 left-3 flex max-w-[calc(100%-1.5rem)] items-center">
-                  <span className="truncate rounded-md bg-card px-[0.5em] font-bold">
-                    {team.name}
-                  </span>
-                </span>
               </div>
               <span className="text-right font-sign leading-none tabular-nums">
                 <span data-score>{team.score}</span>
