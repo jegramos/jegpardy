@@ -61,7 +61,7 @@ export function TeamStrip({ game }: { game: Game }) {
                   <span
                     className={cn(
                       'rounded-full border-2 border-[#141c4d] px-[0.5em] py-[0.15em] font-sign text-[1.15em] leading-none text-[#141c4d]',
-                      MEDALS[rank - 1] ?? 'bg-white',
+                      MEDALS[rank - 1] ?? 'bg-[#b9ccff]',
                     )}
                   >
                     {ordinal(rank)}

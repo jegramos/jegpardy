@@ -161,7 +161,7 @@ function Setup({ board }: { board: Board }) {
               label="Final question"
               note={
                 final
-                  ? 'Teams bet their points on one last question.'
+                  ? 'Teams bet points on one last question. Win the bet or lose it.'
                   : 'This board doesn’t have one. Add it in the editor.'
               }
             />
@@ -173,7 +173,7 @@ function Setup({ board }: { board: Board }) {
         </section>
       </div>
 
-      <footer className="flex flex-wrap items-center gap-5 rounded-xl bg-card p-4">
+      <footer className="flex flex-wrap items-center gap-5 rounded-xl bg-card card-lines p-4">
         <div className="w-28 shrink-0">
           <MiniBoard board={board} />
         </div>

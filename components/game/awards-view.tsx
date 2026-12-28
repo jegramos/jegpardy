@@ -100,7 +100,7 @@ export function AwardsView({ awards, children }: { awards: Award[]; children: Re
                     'sm:min-h-[44vh] sm:flex-col sm:justify-center sm:gap-[2vh] sm:p-[clamp(0.75rem,1.4vw,1.5rem)] sm:text-center',
                   )}
                 >
-                  <span className="grid size-[clamp(3.5rem,16vh,9rem)] shrink-0 place-items-center rounded-full border-4 border-[#141c4d] bg-white max-sm:size-13">
+                  <span className="grid size-[clamp(3.5rem,16vh,9rem)] shrink-0 place-items-center rounded-full border-4 border-[#141c4d] bg-white/40 max-sm:size-13">
                     <Icon aria-hidden className="size-3/5" strokeWidth={2.25} />
                   </span>
                   <div className="flex min-w-0 flex-col gap-1.5 max-sm:flex-1 sm:w-full sm:items-center sm:gap-[1.4vh]">
