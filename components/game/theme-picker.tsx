@@ -40,7 +40,7 @@ export function ThemePicker() {
             }}
           />
           <span
-            className="size-4 rounded-full border border-foreground/30"
+            className="size-4 rounded-full ring-1 ring-foreground/40"
             style={{ background: swatch }}
           />
           {name}
