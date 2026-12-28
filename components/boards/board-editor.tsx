@@ -210,7 +210,7 @@ function Editor({ board }: { board: Board }) {
                         const category = event.target.value
                         change((latest) => setCategory(latest, item.id, category))
                       }}
-                      className="block w-full resize-none rounded-lg border-2 border-dashed border-current/50 bg-transparent py-2 pr-6 pl-2 text-sm leading-tight font-extrabold outline-none placeholder:text-current placeholder:opacity-75 focus-visible:border-solid focus-visible:border-current focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 sm:pr-8 sm:pl-2.5 sm:text-base"
+                      className="block w-full resize-none rounded-lg border-2 border-dashed border-current/50 bg-transparent py-1.5 pr-5 pl-1.5 text-sm leading-tight font-extrabold outline-none placeholder:text-current placeholder:opacity-75 focus-visible:border-solid focus-visible:border-current focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 sm:pr-7 sm:pl-2 sm:text-base"
                     />
                     <DropdownMenu onOpenChangeComplete={onOpenChangeComplete}>
                       <DropdownMenuTrigger
