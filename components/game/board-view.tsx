@@ -23,7 +23,7 @@ function pointsSize(points: number): CSSProperties {
 /** Shrinks to fit the longest word, so words don't break in the middle. */
 function categorySize(category: string): CSSProperties {
   const longest = Math.max(5, ...category.split(/\s+/).map((word) => word.length))
-  return { fontSize: `max(0.6rem, min(27cqh, ${145 / longest}cqw, 3rem))` }
+  return { fontSize: `max(0.7rem, min(27cqh, ${145 / longest}cqw, 3rem))` }
 }
 
 export function BoardView({ game }: { game: Game }) {
@@ -75,7 +75,7 @@ export function BoardView({ game }: { game: Game }) {
         <h2
           key={column.id}
           style={routeColor(columnIndex)}
-          className="@container-size grid place-items-center overflow-hidden rounded-xl bg-(--route) polka-dots p-1.5 text-center text-(--route-ink)"
+          className="@container-size grid place-items-center overflow-hidden rounded-xl bg-(--route) polka-dots p-0.5 text-center text-(--route-ink) sm:p-1.5"
         >
           <span
             className="line-clamp-3 leading-tight font-extrabold wrap-anywhere"

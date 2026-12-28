@@ -5,7 +5,12 @@ import { cn } from '@/lib/utils'
 import { celebrate } from './celebration'
 
 const THEMES: { id: Theme; name: string; swatch: string }[] = [
-  { id: 'regular', name: 'Regular', swatch: 'linear-gradient(135deg, #eaf0fb 50%, #d62a1c 50%)' },
+  { id: 'regular', name: 'Classic', swatch: 'linear-gradient(135deg, #eaf0fb 50%, #1f4fe0 50%)' },
+  {
+    id: 'christmas',
+    name: 'Christmas',
+    swatch: 'linear-gradient(135deg, #cd241d 60%, #0e3325 60%)',
+  },
   { id: 'newYear', name: 'New Year', swatch: 'linear-gradient(135deg, #14123f 50%, #ffcf3f 50%)' },
 ]
 
@@ -13,7 +18,7 @@ export function ThemePicker() {
   const theme = useGameStore((state) => state.theme)
   const setTheme = useGameStore((state) => state.setTheme)
   return (
-    <fieldset className="flex items-center gap-1 rounded-lg bg-muted p-1">
+    <fieldset className="flex items-center gap-1 rounded-lg bg-muted p-1 text-foreground">
       <legend className="sr-only">Theme</legend>
       {THEMES.map(({ id, name, swatch }) => (
         <label
@@ -31,7 +36,7 @@ export function ThemePicker() {
             onChange={() => {
               setTheme(id)
               // Wait until the new theme's effects are listening.
-              if (id === 'newYear') setTimeout(() => celebrate('small'), 50)
+              if (id !== 'regular') setTimeout(() => celebrate('small'), 50)
             }}
           />
           <span
