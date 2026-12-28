@@ -96,7 +96,7 @@ export function TeamRows({ rows, onChange, withScores = false }: Props) {
                 inputMode="numeric"
                 value={row.score}
                 aria-label={`Score for team ${index + 1}`}
-                className="h-11 w-28 text-center font-sign font-normal [--frame:var(--team)]"
+                className="h-11 w-24 shrink-0 px-1.5 text-center font-sign font-normal [--frame:var(--team)]"
                 onFocus={(event) => event.target.select()}
                 onChange={(event) =>
                   edit(row.key, {
