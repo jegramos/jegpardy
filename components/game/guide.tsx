@@ -313,7 +313,7 @@ export function Guide({ open, onClose }: Props) {
                   onClick={() => setIndex(at)}
                   className={cn(
                     'grid size-9 place-items-center rounded-full',
-                    at === index ? 'bg-primary text-primary-foreground' : 'bg-muted',
+                    at === index ? 'bg-primary text-primary-foreground' : 'bg-foreground/10',
                   )}
                 >
                   <Icon aria-hidden className="size-4.5" />
@@ -322,13 +322,13 @@ export function Guide({ open, onClose }: Props) {
             ),
           )}
         </ol>
-        <div className="grid min-h-60 place-items-center rounded-lg bg-muted polka-dots p-5">
+        <div className="grid min-h-60 place-items-center rounded-lg bg-foreground/8 polka-dots p-5">
           {shortcuts ? (
             <dl className="grid w-full grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               {SHORTCUTS.map(([keys, what]) => (
                 <div key={keys} className="contents">
                   <dt>
-                    <kbd className="rounded-md border-b-3 border-foreground/40 bg-card px-2 py-0.5 font-sans font-bold">
+                    <kbd className="rounded-md border-b-3 border-foreground/40 bg-control px-2 py-0.5 font-sans font-bold">
                       {keys}
                     </kbd>
                   </dt>

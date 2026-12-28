@@ -141,7 +141,7 @@ export function QuestionView(props: Props) {
         {answered && (
           <p
             data-answer
-            className="max-w-[28ch] rounded-2xl bg-white px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-[#141c4d]"
+            className="max-w-[28ch] rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-(--route-2)"
             style={fitText(card.answer, crowded ? 0.5 : card.question.length > 160 ? 0.6 : 0.85)}
           >
             {card.answer}

@@ -173,7 +173,7 @@ function Setup({ board }: { board: Board }) {
         </section>
       </div>
 
-      <footer className="flex flex-wrap items-center gap-5 rounded-xl bg-card p-4">
+      <footer className="flex flex-wrap items-center gap-5 rounded-xl bg-card card-lines p-4">
         <div className="w-28 shrink-0">
           <MiniBoard board={board} />
         </div>

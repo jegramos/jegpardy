@@ -38,7 +38,7 @@ export function QuestionClock() {
       <p
         role="timer"
         aria-label={over ? 'Time is up' : `${seconds} seconds left`}
-        className="min-w-[2.2em] rounded-xl bg-white px-4 py-2 text-center font-sign text-[clamp(2rem,7vh,4.5rem)] leading-none text-[#141c4d] tabular-nums"
+        className="min-w-[2.2em] rounded-xl border-3 border-white bg-(--stage) px-4 py-1.5 text-center font-sign text-[clamp(2rem,7vh,4.5rem)] leading-none text-(--route-2) tabular-nums"
       >
         {over ? 'Boards up!' : seconds}
       </p>

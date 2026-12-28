@@ -31,9 +31,9 @@ export function FinalIntro({ game }: { game: Game }) {
           {RULES.map(({ title, text }, index) => (
             <li
               key={title}
-              className="flex flex-col gap-1 rounded-2xl border-4 border-[#141c4d] bg-white px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.5rem,1.6vh,1.25rem)] text-[#141c4d]"
+              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.5rem,1.6vh,1.25rem)] text-white"
             >
-              <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight">
+              <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight text-(--route-2)">
                 {index + 1}. {title}
               </h3>
               <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] leading-snug font-semibold text-balance">
