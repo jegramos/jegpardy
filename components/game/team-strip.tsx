@@ -37,11 +37,11 @@ export function TeamStrip({ game }: { game: Game }) {
           >
             {/* Sizes follow the tile's width (cqw), which depends on how many teams there are. */}
             <div className="flex flex-1 flex-col justify-center gap-1 px-2 py-1.5 @min-[9rem]:px-3">
-              <p className="flex items-center justify-between gap-2">
-                <span className="truncate text-[clamp(0.8rem,7.5cqw,1.75rem)] leading-tight font-bold">
+              <p className="flex items-center justify-between gap-2 @max-[11rem]:flex-col @max-[11rem]:gap-0.5">
+                <span className="line-clamp-2 max-w-full text-[clamp(1.125rem,7.5cqw,1.75rem)] leading-tight font-bold wrap-anywhere @max-[11rem]:text-center">
                   {team.name}
                 </span>
-                <span className="font-sign text-[clamp(1rem,10cqw,2.5rem)] leading-none tabular-nums">
+                <span className="font-sign text-[clamp(1.25rem,10cqw,2.5rem)] leading-none tabular-nums">
                   {team.score}
                 </span>
               </p>

@@ -7,10 +7,12 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { awardsFor } from '@/lib/game/awards'
 import { ordinal, ranked } from '@/lib/game/ranks'
 import type { Game, Team } from '@/lib/game/schema'
+import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { AwardsView } from './awards-view'
 import { celebrate } from './celebration'
+import { ChristmasTree } from './decor'
 import { gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
@@ -20,7 +22,8 @@ const names = (teams: Team[]) => teams.map((team) => team.name).join(' and ')
 function nameSize(tied: Team[], first: boolean): CSSProperties {
   const longest = Math.max(...tied.map((team) => team.name.length))
   const scale = (first ? 1 : 0.7) * Math.min(1, 18 / longest) * Math.min(1, 3 / tied.length)
-  return { fontSize: `max(0.8rem, min(${3.8 * scale}vw, ${7 * scale}vh))` }
+  // The rem term keeps names readable on a phone, where vw alone is tiny.
+  return { fontSize: `max(1rem, ${1.7 * scale}rem, min(${3.8 * scale}vw, ${7 * scale}vh))` }
 }
 
 const HEIGHTS = ['h-full', 'h-[72%]', 'h-[52%]']
@@ -28,6 +31,7 @@ const HEIGHTS = ['h-full', 'h-[72%]', 'h-[52%]']
 export function PodiumView({ game }: { game: Game }) {
   const root = useRef<HTMLElement>(null)
   const [showAwards, setShowAwards] = useState(false)
+  const theme = useGameStore((state) => state.theme)
   const teams = ranked(game.state.teams)
   const awards = awardsFor(game.state.teams)
   // Up to three steps; tied teams stand together.
@@ -102,7 +106,13 @@ export function PodiumView({ game }: { game: Game }) {
       <h2 className="sr-only">
         {names(steps[0])} {steps[0].length > 1 ? 'win' : 'wins'}
       </h2>
-      <ol className="flex min-h-[40vh] w-full max-w-5xl flex-1 items-end justify-center gap-3">
+      <ol className="relative flex min-h-[40vh] w-full max-w-5xl flex-1 items-end justify-center gap-3">
+        {/* One tree on the same ground as the steps, only where there is room beside them. */}
+        {theme === 'christmas' && (
+          <li aria-hidden className="absolute right-full bottom-0 mr-3 hidden xl:block">
+            <ChristmasTree className="h-40 w-36 min-[1500px]:h-60 min-[1500px]:w-52" />
+          </li>
+        )}
         {order.map((index) => (
           <li
             key={index}
@@ -116,7 +126,7 @@ export function PodiumView({ game }: { game: Game }) {
               {steps[index].map((team) => (
                 <p
                   key={team.id}
-                  className="line-clamp-2 rounded-xl bg-background px-3 leading-tight font-extrabold wrap-anywhere"
+                  className="line-clamp-2 rounded-xl bg-background px-1 leading-tight font-extrabold wrap-anywhere sm:px-3"
                   style={nameSize(steps[index], index === 0)}
                 >
                   {team.name}

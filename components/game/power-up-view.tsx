@@ -71,6 +71,7 @@ export function PowerUpView({ game }: { game: Game }) {
   )
   const [drawn, setDrawn] = useState<Team | null>(null)
   const [lit, setLit] = useState(0)
+  const [decided, setDecided] = useState(false)
 
   // Games saved by an older version can still be waiting for a die roll.
   useEffect(() => {
@@ -97,17 +98,20 @@ export function PowerUpView({ game }: { game: Game }) {
       show.current = timeline
       timeline.to({}, { duration: 1.4 }).call(() => setStage('team'))
       if (contenders.length > 1) {
-        // Flick through the teams that were right, slowing down on the winner.
+        // Step through the teams that were right, slowing down on the winner. Only their name
+        // tags light up: flashing the whole screen in each colour hurts to watch.
+        const stop = contenders.length + contenders.findIndex((team) => team.id === winner.id)
         timeline.to(wheel, {
-          turn: 16,
-          duration: 1.4,
-          ease: 'power2.out',
+          turn: stop + 0.01,
+          duration: 2,
+          ease: 'power1.out',
           onUpdate: () => setDrawn(contenders[Math.floor(wheel.turn) % contenders.length]),
         })
       }
       timeline
         .call(() => {
           setDrawn(winner)
+          setDecided(true)
           playSound('step')
         })
         .fromTo(
@@ -118,8 +122,8 @@ export function PowerUpView({ game }: { game: Game }) {
         .to({}, { duration: 0.7 })
         .call(() => setStage('spin'))
         .to(light, {
-          // Two laps, then on to the one it lands on.
-          turn: 12 + roll - 1 + 0.01,
+          // One lap, then on to the one it lands on.
+          turn: 6 + roll - 1 + 0.01,
           duration: 2.2,
           ease: 'power2.out',
           onUpdate: () => {
@@ -148,10 +152,12 @@ export function PowerUpView({ game }: { game: Game }) {
         stagger: 0.09,
       })
     },
-    { scope: root, dependencies: [stage] },
+    { scope: root, dependencies: [stage, decided] },
   )
 
-  const team = stage === 'title' ? null : stage === 'team' ? (drawn ?? contenders[0]) : winner
+  const drawing = stage === 'team' && contenders.length > 1 && !decided
+  // The background takes a team’s colour once, when the draw is over.
+  const team = stage === 'title' || drawing ? null : winner
   const powerUp = roll !== null && stage === 'shown' ? powerUpFor(roll) : null
   const targets = powerUp?.target ? targetsFor(state, powerUp.target) : []
   const Icon = POWER_ICONS[powerUp?.roll ?? 1]
@@ -168,7 +174,7 @@ export function PowerUpView({ game }: { game: Game }) {
           '--hero-ray': 'rgb(255 255 255 / 0.12)',
         } as CSSProperties
       }
-      className="relative isolate flex min-h-0 flex-1 overflow-hidden rounded-2xl bg-(--team) text-(--team-ink)"
+      className="relative isolate flex min-h-0 flex-1 overflow-hidden rounded-2xl bg-(--team) text-(--team-ink) transition-colors duration-700"
     >
       <div aria-hidden className="sunburst absolute inset-0 -z-10" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2.5vh] overflow-x-hidden overflow-y-auto p-6 text-center">
@@ -185,6 +191,29 @@ export function PowerUpView({ game }: { game: Game }) {
             >
               Power-up!
             </h2>
+          </>
+        )}
+
+        {drawing && (
+          <>
+            <p data-slam className="text-[clamp(1.25rem,2.6vw,2.75rem)] font-bold">
+              Who gets it?
+            </p>
+            <ul aria-hidden className="flex max-w-5xl flex-wrap justify-center gap-3">
+              {contenders.map((option) => (
+                <li
+                  key={option.id}
+                  data-slam
+                  style={teamColor(option.color)}
+                  className={cn(
+                    'rounded-xl border-4 bg-(--team) px-4 py-2 text-[clamp(1.1rem,3vw,2.5rem)] font-extrabold wrap-anywhere text-(--team-ink)',
+                    drawn?.id === option.id ? 'border-white' : 'border-transparent opacity-45',
+                  )}
+                >
+                  {option.name}
+                </li>
+              ))}
+            </ul>
           </>
         )}
 

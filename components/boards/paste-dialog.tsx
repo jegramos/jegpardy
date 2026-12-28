@@ -24,38 +24,41 @@ export function PasteDialog({ open, onClose }: Props) {
           In Google Sheets or Excel, put one question on each row like this. Then copy the cells and
           paste them below.
         </DialogDescription>
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b">
-              {SHEET_COLUMNS.map((name) => (
-                <th key={name} className="py-1 pr-3">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              [
-                'Kain na!',
-                'Anong ulam ang…',
-                'Adobo',
-                '100',
-                'May toyo at suka',
-                'Paborito ng marami',
-              ],
-              [FINAL_ROW, 'Anong taon…', '1898', '', '', ''],
-            ].map((row) => (
-              <tr key={row[0]}>
-                {row.map((cell, index) => (
-                  <td key={index} className="py-1 pr-3">
-                    {cell}
-                  </td>
+        {/* Six columns don’t fit a phone, so the example scrolls on its own. */}
+        <div className="min-w-0 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b">
+                {SHEET_COLUMNS.map((name) => (
+                  <th key={name} className="py-1 pr-3">
+                    {name}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {[
+                [
+                  'Kain na!',
+                  'Anong ulam ang…',
+                  'Adobo',
+                  '100',
+                  'May toyo at suka',
+                  'Paborito ng marami',
+                ],
+                [FINAL_ROW, 'Anong taon…', '1898', '', '', ''],
+              ].map((row) => (
+                <tr key={row[0]}>
+                  {row.map((cell, index) => (
+                    <td key={index} className="py-1 pr-3">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p className="text-sm text-muted-foreground">
           Points, hints and fun facts are optional. For a final question, write “{FINAL_ROW}” as the
           category.
