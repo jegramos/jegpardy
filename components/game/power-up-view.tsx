@@ -6,6 +6,7 @@ import {
   Hand,
   HandCoins,
   Lightbulb,
+  Play,
   Scissors,
   Zap,
   type LucideIcon,
@@ -64,14 +65,23 @@ export function PowerUpView({ game }: { game: Game }) {
   const contenders = state.teams.filter((team) => state.marked.includes(team.id))
 
   const root = useRef<HTMLElement>(null)
+  const reel = useRef<HTMLUListElement>(null)
   const show = useRef<gsap.core.Timeline>(null)
   const [stage, setStage] = useState<Stage>(
     // A picked team means everyone has seen it already.
     finishedFor === state.used || power.targetId ? 'shown' : 'title',
   )
-  const [drawn, setDrawn] = useState<Team | null>(null)
   const [lit, setLit] = useState(0)
   const [decided, setDecided] = useState(false)
+
+  // At least sixteen cards go by. One more follows the winner, so the reel never ends on a gap.
+  const stopAt =
+    contenders.length * Math.ceil(16 / Math.max(contenders.length, 1)) +
+    contenders.findIndex((team) => team.id === winner.id)
+  const cards = Array.from(
+    { length: stopAt + 2 },
+    (_, index) => contenders[index % contenders.length],
+  )
 
   // Games saved by an older version can still be waiting for a die roll.
   useEffect(() => {
@@ -91,26 +101,33 @@ export function PowerUpView({ game }: { game: Game }) {
       if (stage === 'shown' || roll === null) return
       if (reducedMotion()) return finish()
       playSound('charge')
-      const wheel = { turn: 0 }
       const light = { turn: 0 }
       let last = 0
       const timeline = gsap.timeline({ onComplete: finish })
       show.current = timeline
       timeline.to({}, { duration: 1.4 }).call(() => setStage('team'))
       if (contenders.length > 1) {
-        // Step through the teams that were right, slowing down on the winner. Only their name
-        // tags light up: flashing the whole screen in each colour hurts to watch.
-        const stop = contenders.length + contenders.findIndex((team) => team.id === winner.id)
+        // Roll the reel of team cards, slowing down until the winner sits in the middle.
+        const wheel = { at: 1 }
+        let passed = 1
         timeline.to(wheel, {
-          turn: stop + 0.01,
-          duration: 2,
-          ease: 'power1.out',
-          onUpdate: () => setDrawn(contenders[Math.floor(wheel.turn) % contenders.length]),
+          at: stopAt,
+          duration: 3,
+          ease: 'power3.out',
+          onUpdate: () => {
+            if (reel.current) {
+              reel.current.style.transform = `translateY(calc(var(--card) * ${1 - wheel.at}))`
+            }
+            if (Math.round(wheel.at) === passed) return
+            passed = Math.round(wheel.at)
+            playSound('tick')
+          },
         })
+        // Long enough to read the card it stopped on.
+        timeline.to({}, { duration: 0.8 })
       }
       timeline
         .call(() => {
-          setDrawn(winner)
           setDecided(true)
           playSound('step')
         })
@@ -199,21 +216,32 @@ export function PowerUpView({ game }: { game: Game }) {
             <p data-slam className="text-[clamp(1.25rem,2.6vw,2.75rem)] font-bold">
               Who gets it?
             </p>
-            <ul aria-hidden className="flex max-w-5xl flex-wrap justify-center gap-3">
-              {contenders.map((option) => (
-                <li
-                  key={option.id}
-                  data-slam
-                  style={teamColor(option.color)}
-                  className={cn(
-                    'rounded-xl border-4 bg-(--team) px-4 py-2 text-[clamp(1.1rem,3vw,2.5rem)] font-extrabold wrap-anywhere text-(--team-ink)',
-                    drawn?.id === option.id ? 'border-white' : 'border-transparent opacity-45',
-                  )}
-                >
-                  {option.name}
-                </li>
-              ))}
-            </ul>
+            <div
+              data-slam
+              aria-hidden
+              className="relative w-[calc(100%-3.5rem)] max-w-2xl shrink-0 [--card:clamp(4.5rem,15vh,9rem)] sm:w-[calc(100%-7rem)]"
+            >
+              <div className="h-[calc(var(--card)*3)] overflow-hidden rounded-2xl bg-white">
+                <ul ref={reel}>
+                  {cards.map((option, index) => (
+                    <li key={index} className="h-(--card) p-1.5">
+                      <div
+                        style={teamColor(option.color)}
+                        className="grid h-full place-items-center rounded-xl bg-(--team) px-6 text-(--team-ink)"
+                      >
+                        <span className="line-clamp-2 max-w-full font-sign text-[clamp(1.25rem,5vw,4rem)] leading-tight wrap-anywhere">
+                          {option.name}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {/* The window that the reel stops in. */}
+              <span className="absolute -inset-x-2 top-(--card) h-(--card) rounded-2xl border-[6px] border-(--route-2) shadow-[0_0_0_3px_#141c4d]" />
+              <Play className="absolute top-1/2 -left-7 size-9 -translate-y-1/2 fill-(--route-2) text-[#141c4d] sm:-left-12 sm:size-14" />
+              <Play className="absolute top-1/2 -right-7 size-9 -translate-y-1/2 rotate-180 fill-(--route-2) text-[#141c4d] sm:-right-12 sm:size-14" />
+            </div>
           </>
         )}
 
