@@ -25,7 +25,9 @@ export function SaveFileDialog() {
   return (
     <Dialog open={pending !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent className="gap-4 p-6 text-base">
-        <DialogTitle className="text-xl font-bold">Save your backup</DialogTitle>
+        <DialogTitle className="font-sign text-xl leading-tight font-normal">
+          Save your backup
+        </DialogTitle>
         <DialogDescription className="text-base">
           This app’s built-in browser can’t download files. Share the file to save it, or copy it
           and paste it into Jegpardy later.

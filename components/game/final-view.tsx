@@ -133,7 +133,7 @@ export function FinalMarks({ game }: { game: Game }) {
                     onFocus={(event) => event.target.select()}
                     onChange={(event) => bet(team.id, event.target.value)}
                     className={cn(
-                      'h-10 w-full min-w-0 rounded-lg border-2 border-[#141c4d] bg-white px-2 text-center font-sign text-xl text-[#141c4d] outline-none placeholder:text-[#66729f] focus-visible:ring-4 focus-visible:ring-(--team-ink) aria-invalid:bg-[#ffd3cd]',
+                      'h-10 w-full min-w-0 whiteboard px-2 text-center font-sign text-xl font-normal [--frame:#141c4d] [--ring:var(--team-ink)] focus:placeholder:opacity-0',
                       compact && 'sm:h-9 sm:w-22 sm:text-base',
                     )}
                   />

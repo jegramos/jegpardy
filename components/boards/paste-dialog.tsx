@@ -20,7 +20,9 @@ export function PasteDialog({ open, onClose }: Props) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[92dvh] gap-4 overflow-y-auto p-6 text-base sm:max-w-2xl">
-        <DialogTitle className="text-2xl font-bold">Paste from a spreadsheet</DialogTitle>
+        <DialogTitle className="font-sign text-xl leading-tight font-normal sm:text-2xl">
+          Paste from a spreadsheet
+        </DialogTitle>
         <DialogDescription className="text-base">
           In Google Sheets or Excel, put one question on each row like this. Then copy the cells and
           paste them below.
@@ -107,7 +109,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
         router.push(`/boards/${result.board.id}`)
       }}
     >
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="paste-name">Board name</Label>
         <Input
           id="paste-name"
@@ -117,7 +119,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
           onChange={(event) => setName(event.target.value)}
         />
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="paste-cells">Cells</Label>
         <Textarea
           id="paste-cells"
