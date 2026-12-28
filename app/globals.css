@@ -50,13 +50,17 @@
 
 :root {
   --dot: rgb(31 79 224 / 0.09);
-  --dot-warm: rgb(255 179 0 / 0.2);
+  --dot-warm: rgb(31 79 224 / 0.06);
   --light: rgb(255 255 255 / 0.85);
   --depth: rgb(31 79 224 / 0.08);
   --spot-middle: #ffffff;
   --spot-glow: rgb(255 255 255 / 0.4);
   --spot-edge: rgb(31 79 224 / 0.14);
   --sparkle: #e6a800;
+  /* The dark backdrop of a power-up, and the cards on it. */
+  --stage: #141c4d;
+  --stage-card: #29346f;
+  --stage-edge: #4a579c;
   --background: #e4edff;
   --hero: #ffc91f;
   --hero-ray: #ffb300;
@@ -127,6 +131,10 @@
   --spot-glow: rgb(60 150 110 / 0.18);
   --spot-edge: rgb(0 0 0 / 0.4);
   --sparkle: #ffd766;
+  /* The dark backdrop of a power-up, and the cards on it. */
+  --stage: #0a2a1d;
+  --stage-card: #1a5640;
+  --stage-edge: #3f8267;
   --background: #0e3325;
   --hero: #97161d;
   --hero-ray: #a51e25;
@@ -165,6 +173,10 @@
   --spot-glow: rgb(107 90 230 / 0.16);
   --spot-edge: rgb(0 0 0 / 0.42);
   --sparkle: #ffcf3f;
+  /* The dark backdrop of a power-up, and the cards on it. */
+  --stage: #1c1752;
+  --stage-card: #342a7c;
+  --stage-edge: #5d50b8;
   --background: #14123f;
   --hero: #0d0b2e;
   --hero-ray: #1d1a57;

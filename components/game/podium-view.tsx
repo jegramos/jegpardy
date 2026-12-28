@@ -44,7 +44,12 @@ export function PodiumView({ game }: { game: Game }) {
 
   useGSAP(
     () => {
-      if (reducedMotion()) return
+      // So Space or Enter opens the awards, once the winner has had their moment.
+      const offerAwards = () =>
+        root.current
+          ?.querySelector<HTMLButtonElement>('[data-awards]')
+          ?.focus({ preventScroll: true })
+      if (reducedMotion()) return offerAwards()
       const timeline = gsap.timeline({ delay: 0.3 })
       for (let index = steps.length - 1; index >= 0; index--) {
         const block = `[data-step="${index}"]`
@@ -67,7 +72,9 @@ export function PodiumView({ game }: { game: Game }) {
           })
           .to({}, { duration: index === 0 ? 0 : 0.6 })
       }
-      timeline.from('[data-after]', { opacity: 0, y: 12, duration: 0.4, stagger: 0.1 })
+      timeline
+        .from('[data-after]', { opacity: 0, y: 12, duration: 0.4, stagger: 0.1 })
+        .call(offerAwards)
     },
     { scope: root },
   )
@@ -167,7 +174,7 @@ export function PodiumView({ game }: { game: Game }) {
       )}
       <div data-after className="flex flex-wrap justify-center gap-3 pb-1">
         {awards.length > 0 && (
-          <Button size="lg" className="px-4" onClick={() => setShowAwards(true)}>
+          <Button data-awards size="lg" className="px-4" onClick={() => setShowAwards(true)}>
             <Medal /> See the awards
           </Button>
         )}
