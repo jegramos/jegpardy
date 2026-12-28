@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { BoardStorage } from '@/components/boards/board-storage'
+import { OpenInBrowser } from '@/components/boards/open-in-browser'
 import { SaveFileDialog } from '@/components/boards/save-file-dialog'
 import { Celebration } from '@/components/game/celebration'
 import { Toaster } from '@/components/ui/sonner'
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
       {/* Browser extensions such as ColorZilla add attributes to <body> before React starts. */}
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        <OpenInBrowser />
         <BoardStorage />
         {children}
         <Celebration />

@@ -13,6 +13,19 @@ export function isInAppBrowser() {
   return typeof navigator !== 'undefined' && IN_APP_BROWSER.test(navigator.userAgent)
 }
 
+/** A link that leaves the built-in browser for the phone's own, or null where none is known. */
+export function systemBrowserLink(href: string): string | null {
+  if (typeof navigator === 'undefined') return null
+  const url = new URL(href)
+  // iOS 17 and later open these in Safari.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return `x-safari-${url.href}`
+  if (/Android/.test(navigator.userAgent)) {
+    const scheme = url.protocol.replace(':', '')
+    return `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=${scheme};end`
+  }
+  return null
+}
+
 export type PendingSave = { text: string; fileName: string; onSaved?: () => void }
 
 /** A file waiting for the host to share or copy it, where downloading doesn't work. */

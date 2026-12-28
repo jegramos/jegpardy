@@ -5,7 +5,13 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { copyText, shareableFile, usePendingSave, type PendingSave } from './download'
+import {
+  copyText,
+  shareableFile,
+  systemBrowserLink,
+  usePendingSave,
+  type PendingSave,
+} from './download'
 
 const close = () => usePendingSave.setState({ pending: null })
 
@@ -25,10 +31,7 @@ export function SaveFileDialog() {
           and paste it into Jegpardy later.
         </DialogDescription>
         {shown && <SaveButtons save={shown} />}
-        <p className="text-sm text-muted-foreground">
-          To download files normally, open this page in Safari or Chrome from the browser’s menu.
-          Boards saved here don’t move across on their own, so bring them with Share or Copy first.
-        </p>
+        <OpenElsewhere />
       </DialogContent>
     </Dialog>
   )
@@ -74,5 +77,22 @@ function SaveButtons({ save }: { save: PendingSave }) {
         <Copy /> Copy as text
       </Button>
     </div>
+  )
+}
+
+function OpenElsewhere() {
+  const link = typeof window === 'undefined' ? null : systemBrowserLink(window.location.href)
+  return (
+    <p className="text-sm text-muted-foreground">
+      To download files normally,{' '}
+      {link ? (
+        <a href={link} className="font-medium text-foreground underline underline-offset-3">
+          open this page in your phone’s browser
+        </a>
+      ) : (
+        'open this page in Safari or Chrome from the browser’s menu'
+      )}
+      . Boards saved here don’t move across on their own, so bring them with Share or Copy first.
+    </p>
   )
 }
