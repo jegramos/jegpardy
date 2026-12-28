@@ -111,7 +111,7 @@ export function BoardList() {
       {ready && boards.length === 0 && (
         <div className="flex flex-col items-start gap-5 rounded-xl border-2 border-dashed border-input p-8 sm:p-12">
           <div className="flex max-w-md flex-col gap-2">
-            <h2 className="text-2xl font-bold">Make your first board</h2>
+            <h2 className="font-sign text-2xl leading-tight">Make your first board</h2>
             <p className="text-muted-foreground">
               Start with 5 categories and 5 questions each, then change the size to suit your game.
             </p>
@@ -128,7 +128,7 @@ export function BoardList() {
       {ready && boards.length > 0 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-2xl font-bold">Your boards</h2>
+            <h2 className="font-sign text-2xl leading-tight">Your boards</h2>
             <div className="flex flex-wrap gap-2">
               {pasteButton}
               {importButton}

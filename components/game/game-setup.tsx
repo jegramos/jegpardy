@@ -86,7 +86,7 @@ function Setup({ board }: { board: Board }) {
         >
           <ArrowLeft />
         </Link>
-        <h1 className="text-3xl font-bold wrap-anywhere">
+        <h1 className="font-sign text-2xl leading-tight wrap-anywhere sm:text-3xl">
           Play {board.name.trim() || 'Untitled board'}
         </h1>
       </header>
@@ -94,7 +94,7 @@ function Setup({ board }: { board: Board }) {
       <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
         <section aria-labelledby="teams-title" className="flex flex-col gap-4">
           <div>
-            <h2 id="teams-title" className="text-xl font-bold">
+            <h2 id="teams-title" className="font-sign text-xl leading-tight">
               Who’s playing?
             </h2>
             <p className="text-muted-foreground">
@@ -106,7 +106,7 @@ function Setup({ board }: { board: Board }) {
 
         <section aria-labelledby="rules-title" className="flex flex-col gap-5">
           <div>
-            <h2 id="rules-title" className="text-xl font-bold">
+            <h2 id="rules-title" className="font-sign text-xl leading-tight">
               How will you play?
             </h2>
             <p className="text-muted-foreground">These work well as they are.</p>
@@ -167,7 +167,7 @@ function Setup({ board }: { board: Board }) {
             />
           </div>
           <div className="flex flex-col items-start gap-2">
-            <h3 className="font-bold">Theme</h3>
+            <h3 className="font-sign text-sm">Theme</h3>
             <ThemePicker />
           </div>
         </section>
@@ -222,12 +222,12 @@ function Choice<T extends string | number>({ label, value, options, onChange }: 
   const name = useId()
   return (
     <fieldset>
-      <legend className="mb-2 font-bold">{label}</legend>
-      <div className="flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1">
+      <legend className="mb-2 font-sign text-sm">{label}</legend>
+      <div className="flex w-fit flex-wrap gap-1 rounded-xl bg-muted p-1.5">
         {options.map(([option, text]) => (
           <label
             key={option}
-            className="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring"
+            className="cursor-pointer rounded-lg px-3 py-1.5 text-sm font-bold has-checked:bg-primary has-checked:text-primary-foreground has-checked:shadow-[0_3px_0_var(--primary-lip)] has-focus-visible:ring-3 has-focus-visible:ring-ring"
           >
             <input
               type="radio"
@@ -262,7 +262,6 @@ function Toggle({ checked, disabled, label, note, onChange }: ToggleProps) {
         disabled={disabled}
         onCheckedChange={onChange}
         aria-describedby={`${id}-note`}
-        className="mt-1"
       />
       <div>
         <label htmlFor={id} className={disabled ? 'font-bold' : 'cursor-pointer font-bold'}>
