@@ -55,6 +55,8 @@ export function QuestionView(props: Props) {
   const root = useRef<HTMLElement>(null)
   const [showHint, setShowHint] = useState(false)
   const body = useRef<HTMLDivElement>(null)
+  // The final question has no points. Its bets below need more room than a row of teams.
+  const isFinal = points === undefined
   const image = imageUrlSchema.safeParse(card.image)
   const writers = teams.filter((team) => team.twoGuesses).map((team) => team.name)
 
@@ -141,8 +143,14 @@ export function QuestionView(props: Props) {
         {answered && (
           <p
             data-answer
-            className="max-w-[28ch] rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-(--route-2)"
-            style={fitText(card.answer, crowded ? 0.5 : card.question.length > 160 ? 0.6 : 0.85)}
+            className={cn(
+              'rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-(--route-2)',
+              isFinal ? 'max-w-[44ch]' : 'max-w-[28ch]',
+            )}
+            style={fitText(
+              card.answer,
+              crowded ? 0.5 : isFinal || card.question.length > 160 ? 0.6 : 0.85,
+            )}
           >
             {card.answer}
           </p>
