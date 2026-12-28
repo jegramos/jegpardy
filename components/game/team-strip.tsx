@@ -17,8 +17,13 @@ export function TeamStrip({ game }: { game: Game }) {
   return (
     <ul
       aria-label="Scores"
-      className="grid grid-cols-3 gap-2 sm:grid-cols-(--columns)"
-      style={{ '--columns': `repeat(${perRow}, minmax(0, 1fr))` } as CSSProperties}
+      className="grid grid-cols-3 gap-2 sm:grid-cols-(--columns) short:grid-cols-(--one-row) short:gap-1"
+      style={
+        {
+          '--columns': `repeat(${perRow}, minmax(0, 1fr))`,
+          '--one-row': `repeat(${teams.length}, minmax(0, 1fr))`,
+        } as CSSProperties
+      }
     >
       {teams.map((team) => {
         const rank = ranks.get(team.id)!
@@ -36,16 +41,16 @@ export function TeamStrip({ game }: { game: Game }) {
             )}
           >
             {/* Sizes follow the tile's width (cqw), which depends on how many teams there are. */}
-            <div className="flex flex-1 flex-col justify-center gap-1 px-2 py-1.5 @min-[9rem]:px-3">
+            <div className="flex flex-1 flex-col justify-center gap-1 px-2 py-1.5 @min-[9rem]:px-3 short:gap-0 short:px-1 short:py-1">
               <p className="flex items-center justify-between gap-2 @max-[11rem]:flex-col @max-[11rem]:gap-0.5">
-                <span className="line-clamp-2 max-w-full text-[clamp(1.125rem,7.5cqw,1.75rem)] leading-tight font-bold wrap-anywhere @max-[11rem]:text-center">
+                <span className="line-clamp-2 max-w-full text-[clamp(1.125rem,7.5cqw,1.75rem)] leading-tight font-bold wrap-anywhere @max-[11rem]:text-center short:line-clamp-1 short:text-xs">
                   {team.name}
                 </span>
-                <span className="font-sign text-[clamp(1.25rem,10cqw,2.5rem)] leading-none tabular-nums">
+                <span className="font-sign text-[clamp(1.25rem,10cqw,2.5rem)] leading-none tabular-nums short:text-base">
                   {team.score}
                 </span>
               </p>
-              <p className="flex flex-wrap items-center gap-x-[2.5cqw] gap-y-1 text-[clamp(0.7rem,6cqw,1.4rem)] leading-tight font-extrabold">
+              <p className="flex flex-wrap items-center gap-x-[2.5cqw] gap-y-1 text-[clamp(0.7rem,6cqw,1.4rem)] leading-tight font-extrabold short:hidden">
                 {leading && (
                   <Crown
                     aria-label="Leading"
@@ -77,7 +82,7 @@ export function TeamStrip({ game }: { game: Game }) {
               </p>
             </div>
             {(team.double || team.twoGuesses) && (
-              <p className="flex items-center justify-center gap-x-2 overflow-hidden rounded-b-xl border-t-3 border-[#141c4d] bg-(--route-2) px-1 py-1 text-[clamp(0.75rem,6.5cqw,1.4rem)] leading-tight font-extrabold whitespace-nowrap text-[#141c4d] @min-[9rem]:gap-x-3">
+              <p className="flex items-center justify-center gap-x-2 overflow-hidden rounded-b-xl border-t-3 border-[#141c4d] bg-(--route-2) px-1 py-1 text-[clamp(0.75rem,6.5cqw,1.4rem)] leading-tight font-extrabold whitespace-nowrap text-[#141c4d] @min-[9rem]:gap-x-3 short:py-0 short:text-[0.65rem]">
                 {team.double && (
                   <span className="flex items-center gap-1">
                     <ChevronsUp

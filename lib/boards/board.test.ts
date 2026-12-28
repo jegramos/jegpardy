@@ -23,9 +23,9 @@ describe('board size', () => {
     expect(board.columns[0].cards.map((card) => card.points)).toEqual([100, 200, 300, 400, 500])
   })
 
-  test('stays between 1 and 8 columns and rows', () => {
+  test('stays between 1 and 6 columns and rows', () => {
     const big = repeat(10, createBoard(), (board) => addRow(addColumn(board)))
-    expect([big.columns.length, rowCount(big)]).toEqual([8, 8])
+    expect([big.columns.length, rowCount(big)]).toEqual([6, 6])
 
     const small = repeat(10, big, (board) =>
       removeLastRow(removeColumn(board, board.columns[0].id)),

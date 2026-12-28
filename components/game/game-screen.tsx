@@ -200,18 +200,18 @@ function GameTable({ game }: { game: Game }) {
   return (
     <div className="flex h-dvh flex-col gap-[clamp(0.5rem,1.2vh,1rem)] p-[clamp(0.5rem,1.2vw,1.25rem)]">
       {theme === 'christmas' && (
-        <StringLights className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-2 shrink-0" />
+        <StringLights className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-2 shrink-0 short:hidden" />
       )}
       {theme === 'regular' && (
-        <Bunting className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-1 shrink-0" />
+        <Bunting className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-1 shrink-0 short:hidden" />
       )}
       {theme === 'newYear' && (
-        <NewYearGarland className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-2 shrink-0" />
+        <NewYearGarland className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-2 shrink-0 short:hidden" />
       )}
       {phase === 'podium' && <PodiumDecor theme={theme} />}
       <header className="flex items-center justify-between gap-x-4 gap-y-2 max-sm:flex-wrap">
         <div className="min-w-0">
-          <h1 className="line-clamp-2 text-sm leading-snug text-muted-foreground sm:line-clamp-1">
+          <h1 className="line-clamp-2 text-sm leading-snug text-muted-foreground sm:line-clamp-1 short:hidden">
             {board.name}
             {left > 0 &&
               phase !== 'podium' &&

@@ -111,13 +111,19 @@ export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult
       final = { question, answer, ...extra }
       continue
     }
-    const cards = categories.get(category) ?? []
     const value = Number(points.replace(/,/g, ''))
-    const usable = points !== '' && Number.isInteger(value) && value >= 0 && value <= 100_000
+    const usable = Number.isInteger(value) && value >= 0 && value <= 100_000
+    if (points !== '' && !usable) {
+      return {
+        ok: false,
+        error: `Row ${index + 1}: points must be a whole number from 0 to 100,000, or left empty.`,
+      }
+    }
+    const cards = categories.get(category) ?? []
     cards.push({
       question,
       answer,
-      points: usable ? value : pointsForRow(cards.length),
+      points: points === '' ? pointsForRow(cards.length) : value,
       ...extra,
     })
     categories.set(category, cards)

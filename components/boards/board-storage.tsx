@@ -60,8 +60,8 @@ export function BoardStorage() {
     <div role="alert" className="flex flex-col gap-2 bg-(--route-1) px-5 py-3 text-(--route-1-ink)">
       {saveFailed && (
         <p>
-          Your latest changes aren’t saved because this browser’s storage is full or blocked. Export
-          your boards before closing this tab.
+          Your latest changes aren’t saved because this browser’s storage is full or blocked.
+          Download a backup of your boards before closing this tab.
         </p>
       )}
       {foundUnreadable && (

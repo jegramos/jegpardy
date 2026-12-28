@@ -1,7 +1,10 @@
 import { z } from 'zod'
 
-export const MAX_COLUMNS = 8
-export const MAX_ROWS = 8
+/** The most a host can add. Bigger boards can’t be read on a phone. */
+export const MAX_COLUMNS = 6
+export const MAX_ROWS = 6
+/** Boards saved or exported under the old limit must still open. */
+export const LARGEST_SAVED = 8
 
 export const imageUrlSchema = z.url({
   protocol: /^https$/,
@@ -29,7 +32,7 @@ export const finalSchema = cardSchema.omit({ points: true, powerUp: true })
 export const columnSchema = z.object({
   id: z.string().min(1),
   category: z.string().max(200),
-  cards: z.array(cardSchema).min(1).max(MAX_ROWS),
+  cards: z.array(cardSchema).min(1).max(LARGEST_SAVED),
 })
 
 export function hasEvenColumns(columns: { cards: unknown[] }[]) {
@@ -44,7 +47,7 @@ export const boardSchema = z.object({
   columns: z
     .array(columnSchema)
     .min(1)
-    .max(MAX_COLUMNS)
+    .max(LARGEST_SAVED)
     .refine(hasEvenColumns, 'Every column needs the same number of cards'),
 })
 

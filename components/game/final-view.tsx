@@ -26,7 +26,7 @@ export function FinalIntro({ game }: { game: Game }) {
           <li
             key={team.id}
             style={teamColor(team.color)}
-            className="flex items-center gap-3 rounded-xl bg-(--team) px-4 py-2 text-[clamp(1rem,1.6vw,1.6rem)] font-bold text-(--team-ink)"
+            className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-2 text-[clamp(1rem,1.6vw,1.6rem)] font-bold text-(--team-ink)"
           >
             {team.name} <span className="font-sign">{team.score}</span>
           </li>
@@ -83,7 +83,7 @@ export function FinalMarks({ game }: { game: Game }) {
 
   return (
     <form
-      className="flex min-h-0 flex-col items-center gap-3"
+      className="flex min-h-0 flex-col items-center gap-3 short:gap-1"
       onSubmit={(event) => {
         event.preventDefault()
         if (!tooHigh.length) finish()
@@ -91,7 +91,7 @@ export function FinalMarks({ game }: { game: Game }) {
     >
       <ul
         className={cn(
-          'grid max-h-[38vh] w-full grid-cols-1 gap-2 overflow-y-auto p-1',
+          'grid max-h-[38vh] w-full grid-cols-1 gap-2 overflow-y-auto p-1 short:max-h-[27vh] short:gap-1',
           teams.length > 4 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
         )}
       >
@@ -173,7 +173,7 @@ export function FinalMarks({ game }: { game: Game }) {
           )
         })}
       </ul>
-      <p role="status" className="min-h-6 font-bold">
+      <p role="status" className="min-h-6 font-bold short:min-h-0 short:text-sm">
         {tooHigh.length > 0 &&
           `${tooHigh.map((team) => team.name).join(' and ')} can’t bet more than their score.`}
       </p>
@@ -182,7 +182,7 @@ export function FinalMarks({ game }: { game: Game }) {
         type="submit"
         disabled={tooHigh.length > 0}
         variant="panel"
-        className="h-11 px-8 text-base"
+        className="h-11 px-8 text-base short:h-9"
       >
         Show the winners
       </Button>
