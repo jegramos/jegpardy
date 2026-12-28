@@ -29,6 +29,12 @@ export const teamSchema = z.object({
   correct: z.number(),
   attacked: z.number(),
   worstRank: z.number(),
+  // Games saved before these awards existed don't have them.
+  streak: z.number().default(0),
+  bestStreak: z.number().default(0),
+  topCards: z.number().default(0),
+  powerUps: z.number().default(0),
+  bestBet: z.number().default(0),
 })
 
 const powerUpSchema = z.object({

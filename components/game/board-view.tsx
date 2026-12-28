@@ -1,18 +1,32 @@
 'use client'
 
-import { useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { routeColor } from '@/components/boards/route-color'
+import { ARROWS, closestSpot, nextSpot, type Spot } from '@/lib/game/board-nav'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { gsap, reducedMotion, useGSAP } from './motion'
 import { zoomFrom } from './question-view'
 
-const ARROWS: Record<string, [column: number, row: number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
+let lastOpened: Spot = { column: 0, row: 0 }
+
+/** Moves the focus around the board. It works even before any card has focus. */
+export function moveOnBoard(key: string) {
+  const buttons = new Map(
+    [...document.querySelectorAll<HTMLButtonElement>('button[data-card]')].map((button) => [
+      button.dataset.card!,
+      button,
+    ]),
+  )
+  const spot = (card: string) => {
+    const [column, row] = card.split('-').map(Number)
+    return { column, row }
+  }
+  const open = [...buttons.keys()].map(spot)
+  const focused = (document.activeElement as HTMLElement | null)?.dataset.card
+  const next = focused ? nextSpot(open, spot(focused), ARROWS[key]) : closestSpot(open, lastOpened)
+  if (next) buttons.get(`${next.column}-${next.row}`)?.focus()
 }
 
 /** Fits the number inside its card, whatever the board's size. */
@@ -45,22 +59,6 @@ export function BoardView({ game }: { game: Game }) {
     },
     { scope: root },
   )
-
-  function moveWithArrows(event: KeyboardEvent<HTMLButtonElement>, column: number, row: number) {
-    const step = ARROWS[event.key]
-    if (!step) return
-    event.preventDefault()
-    // Skip over used cards, which can't be focused.
-    let [nextColumn, nextRow] = [column + step[0], row + step[1]]
-    while (columns[nextColumn]?.cards[nextRow]) {
-      const cell = root.current?.querySelector<HTMLButtonElement>(
-        `button[data-card="${nextColumn}-${nextRow}"]`,
-      )
-      if (cell) return cell.focus()
-      nextColumn += step[0]
-      nextRow += step[1]
-    }
-  }
 
   return (
     <div
@@ -97,8 +95,8 @@ export function BoardView({ game }: { game: Game }) {
               data-pop
               style={routeColor(columnIndex)}
               aria-label={`${column.category.trim() || `Category ${columnIndex + 1}`} for ${card.points}`}
-              onKeyDown={(event) => moveWithArrows(event, columnIndex, row)}
               onClick={(event) => {
+                lastOpened = { column: columnIndex, row }
                 zoomFrom(event.currentTarget.getBoundingClientRect())
                 playSound('open')
                 act({ type: 'open', column: columnIndex, row })

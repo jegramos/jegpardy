@@ -1,6 +1,16 @@
 'use client'
 
-import { Brain, Hourglass, Rocket, Target, type LucideIcon } from 'lucide-react'
+import {
+  Brain,
+  Coins,
+  Flame,
+  Gem,
+  Hourglass,
+  Rocket,
+  Target,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import type { Award, AwardId } from '@/lib/game/awards'
 import { playSound } from '@/lib/sound'
@@ -14,6 +24,10 @@ const LOOKS: Record<AwardId, { icon: LucideIcon; color: string }> = {
   close: { icon: Hourglass, color: '#7fdce9' },
   comeback: { icon: Rocket, color: '#b9e36b' },
   correct: { icon: Brain, color: '#ffc91f' },
+  streak: { icon: Flame, color: '#ffa64d' },
+  bet: { icon: Coins, color: '#c9a6ff' },
+  topCards: { icon: Gem, color: '#8fb8ff' },
+  powerUps: { icon: Zap, color: '#ff9fd0' },
 }
 
 const FACE = 'h-full rounded-3xl border-4 border-[#141c4d] backface-hidden max-sm:rounded-2xl'
@@ -63,7 +77,7 @@ export function AwardsView({ awards, children }: { awards: Award[]; children: Re
     >
       <h2
         data-title
-        className="rounded-2xl bg-background px-4 font-sign text-[clamp(2rem,6vw,6rem)] leading-none"
+        className="rounded-2xl px-4 font-sign text-[clamp(2rem,6vw,6rem)] leading-none"
       >
         Awards
       </h2>

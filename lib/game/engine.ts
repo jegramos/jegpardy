@@ -45,6 +45,11 @@ function newTeam(name: string, color: number, score = 0): Team {
     correct: 0,
     attacked: 0,
     worstRank: 1,
+    streak: 0,
+    bestStreak: 0,
+    topCards: 0,
+    powerUps: 0,
+    bestBet: 0,
   }
 }
 
@@ -191,6 +196,9 @@ function scoreCard(game: Game, rng: Rng): GameState | null {
   if (state.phase !== 'answer' || !card || !state.current) return null
 
   const cardKey = key(state.current.column, state.current.row)
+  const highest = Math.max(
+    ...game.board.columns.flatMap((column) => column.cards.map((c) => c.points)),
+  )
   const teams = state.teams.map((team) => {
     const right = state.marked.includes(team.id)
     const change = right
@@ -202,6 +210,9 @@ function scoreCard(game: Game, rng: Rng): GameState | null {
       ...team,
       score: Math.max(0, team.score + change),
       correct: team.correct + (right ? 1 : 0),
+      streak: right ? team.streak + 1 : 0,
+      bestStreak: Math.max(team.bestStreak, right ? team.streak + 1 : 0),
+      topCards: team.topCards + (right && card.points === highest ? 1 : 0),
       double: team.double && !right,
       twoGuesses: false,
     }
@@ -220,7 +231,8 @@ function scoreCard(game: Game, rng: Rng): GameState | null {
       amount: 0,
       done: false,
     }
-    return drawPowerUp({ ...game, state: { ...scored, phase: 'powerUp', powerUp } }, rng)
+    const landed = patchTeam(scored, powerUp.winnerId, (team) => ({ powerUps: team.powerUps + 1 }))
+    return drawPowerUp({ ...game, state: { ...landed, phase: 'powerUp', powerUp } }, rng)
   }
   return finishCard(game, scored, rng)
 }
@@ -337,6 +349,7 @@ function step(game: Game, action: Action, rng: Rng): GameState | null {
           ...team,
           score: team.score + (result.right ? wager : -wager),
           correct: team.correct + (result.right ? 1 : 0),
+          bestBet: result.right ? wager : 0,
         }
       })
       return { ...state, teams, phase: 'podium' }

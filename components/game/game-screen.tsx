@@ -3,7 +3,7 @@
 import { Crown, EllipsisVertical, Maximize, Undo2, Users, Volume2, VolumeX } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, useSyncExternalStore, type ComponentProps } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ComponentProps, useRef } from 'react'
 import { ConfirmDialog, type Confirmation } from '@/components/boards/confirm-dialog'
 import { routeColor } from '@/components/boards/route-color'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -15,14 +15,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { cardsLeft, currentCard } from '@/lib/game/engine'
+import { ARROWS } from '@/lib/game/board-nav'
 import { overtook } from '@/lib/game/ranks'
 import type { Game, Phase } from '@/lib/game/schema'
 import { useStorageStatus } from '@/lib/storage'
 import { useGameStore, type Theme } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
-import { BoardView } from './board-view'
+import { BoardView, moveOnBoard } from './board-view'
 import { celebrate } from './celebration'
-import { Bunting, Burst, NewYearGarland, StringLights } from './decor'
+import { Bunting, Burst, NewYearGarland, Sparkles, StringLights } from './decor'
 import { FinalIntro, FinalMarks } from './final-view'
 import { Guide } from './guide'
 import { MarkTeams } from './mark-teams'
@@ -35,13 +36,17 @@ import { TeamsDialog } from './teams-dialog'
 
 /** Fireworks in the empty corners above the second and third steps. */
 function PodiumDecor({ theme }: { theme: Theme }) {
-  if (theme !== 'newYear') return null
-  const size = 'fixed top-[22%] -z-10 size-28 sm:size-60'
+  const size = 'fixed top-[22%] size-28 sm:size-60'
   return (
-    <>
-      <Burst color="#ffcf3f" className={`${size} left-2 sm:left-[6%]`} />
-      <Burst color="#ff5a4d" delay={900} className={`${size} right-2 sm:right-[6%]`} />
-    </>
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 spotlight">
+      <Sparkles />
+      {theme === 'newYear' && (
+        <>
+          <Burst color="#ffcf3f" className={`${size} left-2 sm:left-[6%]`} />
+          <Burst color="#ff5a4d" delay={900} className={`${size} right-2 sm:right-[6%]`} />
+        </>
+      )}
+    </div>
   )
 }
 
@@ -120,6 +125,16 @@ function GameTable({ game }: { game: Game }) {
     act({ type: 'reveal' })
   }
 
+  // A button keeps the focus after a mouse click, so keys would press it again.
+  const clicked = useRef<Element | null>(null)
+  useEffect(() => {
+    const remember = (event: PointerEvent) => {
+      clicked.current = (event.target as HTMLElement).closest('button, a')
+    }
+    window.addEventListener('pointerdown', remember, true)
+    return () => window.removeEventListener('pointerdown', remember, true)
+  }, [])
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement
@@ -129,8 +144,22 @@ function GameTable({ game }: { game: Game }) {
         return undo()
       }
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
-      const onButton = target.closest('button, a') !== null
+      if (event.key === 'Tab') clicked.current = null
+      const button = target.closest('button, a')
+      // Only a button reached with the keyboard gets to use Space, Enter and the arrows.
+      const onButton = button !== null && button !== clicked.current
+      const leftOver = button !== null && button === clicked.current
+      if (leftOver && (event.key === ' ' || event.key === 'Enter' || event.key in ARROWS)) {
+        event.preventDefault()
+        event.stopPropagation()
+        ;(button as HTMLElement).blur()
+      }
 
+      if (phase === 'board' && event.key in ARROWS) {
+        if (onButton && button.hasAttribute('aria-haspopup')) return
+        event.preventDefault()
+        return moveOnBoard(event.key)
+      }
       if (phase === 'question' || phase === 'finalQuestion') {
         if (event.key.toLowerCase() === 'p') toggleClock()
         if (event.key === ' ' && !onButton) {
@@ -152,7 +181,7 @@ function GameTable({ game }: { game: Game }) {
         }
       }
       if (!onButton && (event.key === ' ' || event.key === 'Enter')) {
-        if (phase === 'standings') {
+        if (phase === 'standings' || phase === 'finalIntro') {
           event.preventDefault()
           act({ type: 'continue' })
         }
@@ -163,8 +192,9 @@ function GameTable({ game }: { game: Game }) {
         }
       }
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    // Before the buttons see it, so a leftover focus can be dropped first.
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
   })
 
   return (
