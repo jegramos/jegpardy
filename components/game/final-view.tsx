@@ -7,13 +7,8 @@ import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import { FINAL_RULES, FinalExample } from './final-rules'
 import { teamColor } from './team-color'
-
-const RULES = [
-  { title: 'Bet', text: 'Secretly write how many points you bet, before you see the question.' },
-  { title: 'Answer', text: 'When the question shows, write your answer under your bet.' },
-  { title: 'Boards up!', text: 'Right? You win what you bet. Wrong? You lose what you bet.' },
-]
 
 export function FinalIntro({ game }: { game: Game }) {
   const act = useGameStore((state) => state.act)
@@ -28,7 +23,7 @@ export function FinalIntro({ game }: { game: Game }) {
           Final question
         </h2>
         <ol className="grid w-full max-w-7xl gap-[clamp(0.5rem,1.2vw,1.25rem)] sm:grid-cols-3">
-          {RULES.map(({ title, text }, index) => (
+          {FINAL_RULES.map(({ title, text }, index) => (
             <li
               key={title}
               className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.5rem,1.6vh,1.25rem)] text-white"
@@ -43,13 +38,7 @@ export function FinalIntro({ game }: { game: Game }) {
           ))}
         </ol>
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold">
-          Say you have 1000 and bet 400.
-          <span className="flex items-center gap-2 rounded-xl bg-[#08794a] px-3 py-1 text-white">
-            <Check aria-hidden className="size-[1.1em]" strokeWidth={4} /> Right: 1400
-          </span>
-          <span className="flex items-center gap-2 rounded-xl bg-[#c4210f] px-3 py-1 text-white">
-            <X aria-hidden className="size-[1.1em]" strokeWidth={4} /> Wrong: 600
-          </span>
+          <FinalExample />
         </p>
         <div className="flex flex-col items-center gap-2">
           <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold text-balance">

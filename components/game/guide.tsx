@@ -2,6 +2,7 @@
 
 import {
   Check,
+  Coins,
   Crown,
   Keyboard,
   Play,
@@ -19,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { POWER_UPS } from '@/lib/game/power-ups'
 import { useGameStore } from '@/lib/game/store'
 import { cn } from '@/lib/utils'
+import { FINAL_RULES, FinalExample } from './final-rules'
 import { POWER_ICONS } from './power-up-view'
 import { teamColor } from './team-color'
 
@@ -199,6 +201,26 @@ function PicturePowerUps() {
   )
 }
 
+function PictureFinal() {
+  return (
+    <div className="flex w-full flex-col gap-1.5">
+      <ol className="flex flex-col gap-1.5 text-left">
+        {FINAL_RULES.map(({ title, text }, index) => (
+          <li key={title} className="rounded-lg bg-(--stage) polka-dots px-3 py-2 text-white">
+            <strong className="block font-sign leading-tight font-normal text-(--route-2)">
+              {index + 1}. {title}
+            </strong>
+            <span className="block text-sm leading-snug font-semibold">{text}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 pt-1.5 text-sm font-bold">
+        <FinalExample />
+      </p>
+    </div>
+  )
+}
+
 function PictureFinish() {
   return (
     <div className="flex items-end gap-2">
@@ -258,9 +280,15 @@ const STEPS: Step[] = [
     picture: <PicturePowerUps />,
   },
   {
+    icon: Coins,
+    title: 'Bet on the final question',
+    text: 'It comes after the last card, if the board has one. Teams can bet from 0 up to their score. Don’t want it? Switch it off when you set up the game.',
+    picture: <PictureFinal />,
+  },
+  {
     icon: Crown,
     title: 'Finish big',
-    text: 'If the board has a final question, teams secretly bet points before they see it. Right wins the bet, wrong loses it. Then the podium crowns the winner.',
+    text: 'When the questions are done, the podium crowns the winner. Short on time? Pick Finish early in the game’s menu to skip the cards that are left.',
     picture: <PictureFinish />,
   },
 ]
@@ -305,14 +333,14 @@ export function Guide({ open, onClose }: Props) {
         <ol className="mt-5 flex justify-center gap-1.5">
           {[...STEPS, { icon: Keyboard, title: 'Handy keys for the host' }].map(
             ({ icon: Icon, title }, at) => (
-              <li key={title}>
+              <li key={title} className="max-w-9 min-w-0 flex-1">
                 <button
                   type="button"
                   aria-label={title}
                   aria-current={at === index ? 'step' : undefined}
                   onClick={() => setIndex(at)}
                   className={cn(
-                    'grid size-9 place-items-center rounded-full',
+                    'grid aspect-square w-full place-items-center rounded-full',
                     at === index ? 'bg-primary text-primary-foreground' : 'bg-foreground/10',
                   )}
                 >
