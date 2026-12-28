@@ -35,9 +35,28 @@ function pointsSize(points: number): CSSProperties {
 }
 
 /** Shrinks to fit the longest word, so words don't break in the middle. */
+
+/** Shrinks a category name until its longest word fits, so no word breaks in the middle. */
+function fitWords(element: HTMLElement | null) {
+  if (!element?.parentElement) return
+  const preferred = element.style.fontSize
+  const observer = new ResizeObserver(() => {
+    element.style.fontSize = preferred
+    element.style.overflowWrap = 'normal'
+    const { scrollWidth, clientWidth } = element
+    if (scrollWidth <= clientWidth) return
+    const size = (parseFloat(getComputedStyle(element).fontSize) * clientWidth) / scrollWidth
+    element.style.fontSize = `${Math.max(size * 0.97, 7)}px`
+    // A word too long even at the smallest size has to break.
+    element.style.overflowWrap = 'anywhere'
+  })
+  observer.observe(element.parentElement)
+  return () => observer.disconnect()
+}
+
 function categorySize(category: string): CSSProperties {
   const longest = Math.max(5, ...category.split(/\s+/).map((word) => word.length))
-  return { fontSize: `max(0.7rem, min(27cqh, ${145 / longest}cqw, 3rem))` }
+  return { fontSize: `max(0.55rem, min(27cqh, ${145 / longest}cqw, 3rem))` }
 }
 
 export function BoardView({ game }: { game: Game }) {
@@ -73,10 +92,12 @@ export function BoardView({ game }: { game: Game }) {
         <h2
           key={column.id}
           style={routeColor(columnIndex)}
-          className="@container-size grid place-items-center overflow-hidden rounded-xl bg-(--route) polka-dots p-0.5 text-center text-(--route-ink) sm:p-1.5"
+          className="@container-size grid place-items-center overflow-hidden rounded-xl bg-(--route) polka-dots px-px py-0.5 text-center text-(--route-ink) sm:p-1.5"
         >
           <span
-            className="line-clamp-3 leading-tight font-extrabold wrap-anywhere"
+            key={column.category}
+            ref={fitWords}
+            className="line-clamp-3 w-full leading-tight font-extrabold tracking-tight"
             style={categorySize(column.category)}
           >
             {column.category.trim() || `Category ${columnIndex + 1}`}

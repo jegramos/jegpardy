@@ -185,8 +185,7 @@ export function PowerUpView({ game }: { game: Game }) {
   )
 
   const drawing = stage === 'team' && contenders.length > 1 && !decided
-  // The background takes the team’s colour to announce it. The power-ups themselves are on
-  // dark blue, so the highlight stands out whichever colour the team is.
+  // The backdrop stays put from start to end, and the team’s colour is on its name.
   const team = stage === 'team' && !drawing ? winner : null
   const powerUp = roll !== null && stage === 'shown' ? powerUpFor(roll) : null
   const targets = powerUp?.target ? targetsFor(state, powerUp.target) : []
@@ -196,15 +195,8 @@ export function PowerUpView({ game }: { game: Game }) {
     <section
       ref={root}
       aria-label="Power-up"
-      style={
-        {
-          ...(team
-            ? teamColor(team.color)
-            : ({ '--team': 'var(--stage)', '--team-ink': '#ffffff' } as CSSProperties)),
-          '--hero-ray': 'rgb(255 255 255 / 0.12)',
-        } as CSSProperties
-      }
-      className="relative isolate flex min-h-0 flex-1 overflow-hidden rounded-2xl bg-(--team) text-(--team-ink) transition-colors duration-700"
+      style={{ '--hero-ray': 'rgb(255 255 255 / 0.12)' } as CSSProperties}
+      className="relative isolate flex min-h-0 flex-1 overflow-hidden rounded-2xl bg-(--stage) text-white"
     >
       <div aria-hidden className="sunburst absolute inset-0 -z-10" />
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2.5vh] overflow-x-hidden overflow-y-auto p-6 text-center">
@@ -267,7 +259,7 @@ export function PowerUpView({ game }: { game: Game }) {
               data-slam
               className="font-sign text-[clamp(2.5rem,9vw,10rem)] leading-none text-balance wrap-anywhere"
             >
-              {team.name}
+              <TeamName team={team} />
             </h2>
           </>
         )}
@@ -365,7 +357,7 @@ export function PowerUpView({ game }: { game: Game }) {
             autoFocus
             data-continue
             variant="panel"
-            className="h-12 border-(--route-2) bg-(--route-2) px-8 text-lg text-[#141c4d] hover:bg-(--route-2) hover:brightness-110"
+            className="h-12 border-[#8a6100] bg-[#d69a00] px-8 text-lg text-[#141c4d] [--lip:#8a6100] hover:bg-[#d69a00] hover:brightness-110 focus-visible:border-[#8a6100] focus-visible:ring-[#ffc91f]/50"
             onClick={() => act({ type: 'continue' })}
           >
             Continue
