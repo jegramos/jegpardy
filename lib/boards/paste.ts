@@ -99,12 +99,8 @@ export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult
   // Only a column named Topic counts, so the host's own notes in a spare column never show.
   let topicAt = -1
   if (/^categor(y|ies)$/i.test(rows[0]?.[0] ?? '')) {
-    topicAt = rows
-      .shift()!
-      .findIndex(
-        (name, index) =>
-          index >= SHEET_COLUMNS.length && name.toLowerCase() === TOPIC_COLUMN.toLowerCase(),
-      )
+    const header = rows.shift()!.map((name) => name.toLowerCase())
+    topicAt = header.indexOf(TOPIC_COLUMN.toLowerCase(), SHEET_COLUMNS.length)
   }
   if (!rows.length) return { ok: false, error: 'Paste at least one row.' }
 
