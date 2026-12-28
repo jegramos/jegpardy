@@ -80,7 +80,8 @@ function PictureHost() {
         <MiniBoard />
       </div>
       <span className="h-2 w-16 rounded-b bg-foreground" />
-      <div className="flex justify-center gap-4">
+      {/* Room for the whiteboards to bob without reaching the stand. */}
+      <div className="mt-4 flex justify-center gap-4">
         <Holder team={0} written="✎" />
         <Holder team={1} written="✎" />
         <Holder team={2} written="✎" />
