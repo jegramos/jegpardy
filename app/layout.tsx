@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { BoardStorage } from '@/components/boards/board-storage'
+import { SaveFileDialog } from '@/components/boards/save-file-dialog'
 import { Celebration } from '@/components/game/celebration'
 import { Toaster } from '@/components/ui/sonner'
 import { fontVariables } from './fonts'
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <BoardStorage />
         {children}
         <Celebration />
+        <SaveFileDialog />
         <Toaster />
       </body>
     </html>

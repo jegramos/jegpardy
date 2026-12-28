@@ -66,8 +66,7 @@ export function BoardList() {
   }
 
   function exportAll() {
-    downloadBoards(boards, 'all-boards')
-    markExported()
+    downloadBoards(boards, 'all-boards', markExported)
   }
 
   const newBoard = (
@@ -96,7 +95,7 @@ export function BoardList() {
       <input
         ref={fileInput}
         type="file"
-        accept=".json,application/json"
+        accept=".json,.txt,application/json,text/plain"
         aria-label="Board file to import"
         className="hidden"
         onChange={importFile}

@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { countCards } from '@/lib/boards/board'
 import { boardFromPaste, FINAL_ROW, SHEET_COLUMNS } from '@/lib/boards/paste'
 import { useBoardStore } from '@/lib/boards/store'
+import { importBoards } from '@/lib/boards/transfer'
 import { useStorageStatus } from '@/lib/storage'
 
 type Props = { open: boolean; onClose: () => void }
@@ -61,26 +62,43 @@ export function PasteDialog({ open, onClose }: Props) {
         </div>
         <p className="text-sm text-muted-foreground">
           Points, hints and fun facts are optional. For a final question, write “{FINAL_ROW}” as the
-          category.
+          category. You can also paste boards copied with Export.
         </p>
-        {open && <PasteForm />}
+        {open && <PasteForm onClose={onClose} />}
       </DialogContent>
     </Dialog>
   )
 }
 
-function PasteForm() {
+function PasteForm({ onClose }: { onClose: () => void }) {
   const addImported = useBoardStore((state) => state.addImported)
   const router = useRouter()
   const [name, setName] = useState('')
   const [text, setText] = useState('')
-  const result = text.trim() ? boardFromPaste(text, name.trim() || 'Pasted board') : null
+  // Text copied with Export is a whole backup, not spreadsheet cells.
+  const backup = text.trim().startsWith('{') ? importBoards(text) : null
+  const result = backup
+    ? null
+    : text.trim()
+      ? boardFromPaste(text, name.trim() || 'Pasted board')
+      : null
+
+  function addBackup() {
+    if (!backup?.ok) return
+    addImported(backup.boards)
+    const count = backup.boards.length
+    const what = count === 1 ? `“${backup.boards[0].name}”` : `${count} boards`
+    if (!useStorageStatus.getState().saveFailed) toast.success(`Imported and saved ${what}`)
+    if (count === 1) router.push(`/boards/${backup.boards[0].id}`)
+    else onClose()
+  }
 
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault()
+        if (backup) return addBackup()
         if (!result?.ok) return
         addImported([result.board])
         if (!useStorageStatus.getState().saveFailed) {
@@ -110,14 +128,21 @@ function PasteForm() {
         />
       </div>
       <div className="flex items-center justify-between gap-4">
-        <p role="status" className={result && !result.ok ? 'text-destructive' : undefined}>
+        <p
+          role="status"
+          className={(result ?? backup)?.ok === false ? 'text-destructive' : undefined}
+        >
+          {backup &&
+            (backup.ok
+              ? `Found ${backup.boards.length} ${backup.boards.length === 1 ? 'board' : 'boards'} from an export.`
+              : backup.error)}
           {result &&
             (result.ok
               ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}${result.board.final ? ', and a final question' : ''}.`
               : result.error)}
         </p>
-        <Button size="lg" type="submit" disabled={!result?.ok}>
-          Create board
+        <Button size="lg" type="submit" disabled={!(backup ?? result)?.ok}>
+          {backup ? 'Add boards' : 'Create board'}
         </Button>
       </div>
     </form>

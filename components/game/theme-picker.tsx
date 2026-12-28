@@ -18,13 +18,13 @@ export function ThemePicker() {
   const theme = useGameStore((state) => state.theme)
   const setTheme = useGameStore((state) => state.setTheme)
   return (
-    <fieldset className="flex items-center gap-1 rounded-lg bg-muted p-1 text-foreground">
+    <fieldset className="flex max-w-full flex-wrap items-center justify-center gap-0.5 rounded-lg bg-muted p-1 text-foreground min-[400px]:gap-1">
       <legend className="sr-only">Theme</legend>
       {THEMES.map(({ id, name, swatch }) => (
         <label
           key={id}
           className={cn(
-            'flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium has-focus-visible:ring-3 has-focus-visible:ring-ring',
+            'flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1.5 text-sm font-medium whitespace-nowrap has-focus-visible:ring-3 has-focus-visible:ring-ring min-[400px]:gap-2 min-[400px]:px-3',
             theme === id && 'bg-card',
           )}
         >

@@ -74,12 +74,13 @@ export function Hero() {
           ))}
         </div>
       )}
+      {/* On phones the buttons wrap, so the bottom padding keeps them above the pictures. */}
       <HeroDecor theme={theme} />
       <Kids
         scene={({ regular: 'play', christmas: 'carol', newYear: 'fireworks' } as const)[theme]}
         className="absolute right-1 bottom-1 h-20 w-28 sm:right-[3%] sm:h-44 sm:w-64"
       />
-      <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 pt-16 pb-9 text-center sm:px-8 sm:pb-12">
+      <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 pt-16 pb-24 text-center sm:px-8 sm:pb-12">
         <h1>
           <span className="sr-only">Jegpardy</span>
           <LetterTiles text="JEGPARDY" />
