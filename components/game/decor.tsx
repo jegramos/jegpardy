@@ -157,6 +157,38 @@ export function Trophy({ className }: { className?: string }) {
   )
 }
 
+/** Where the sparkles sit, as shares of the screen, kept to the sides of the winners. */
+const SPARKLES = [
+  [7, 30, 1.6],
+  [15, 56, 0.9],
+  [23, 24, 1],
+  [6, 76, 1.1],
+  [93, 34, 1.5],
+  [84, 60, 1],
+  [76, 22, 0.9],
+  [95, 78, 1.2],
+]
+
+/** A few sparkles, like the ones around the trophy. */
+export function Sparkles() {
+  return SPARKLES.map(([x, y, size], index) => (
+    <svg
+      key={index}
+      viewBox="-10 -10 20 20"
+      className="absolute motion-safe:animate-[sparkle_3s_ease-in-out_infinite]"
+      style={{
+        left: `${x}%`,
+        top: `${y}%`,
+        width: `${size}rem`,
+        height: `${size}rem`,
+        animationDelay: `${index * -370}ms`,
+      }}
+    >
+      <path d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10 Z" fill="var(--sparkle)" />
+    </svg>
+  ))
+}
+
 export function ChristmasTree({ className }: { className?: string }) {
   return (
     <svg

@@ -126,7 +126,7 @@ export function PodiumView({ game }: { game: Game }) {
               {steps[index].map((team) => (
                 <p
                   key={team.id}
-                  className="line-clamp-2 rounded-xl bg-background px-1 leading-tight font-extrabold wrap-anywhere sm:px-3"
+                  className="line-clamp-2 px-1 leading-tight font-extrabold wrap-anywhere sm:px-3"
                   style={nameSize(steps[index], index === 0)}
                 >
                   {team.name}
@@ -156,7 +156,7 @@ export function PodiumView({ game }: { game: Game }) {
       {others.length > 0 && (
         <ol
           data-after
-          className="flex flex-wrap justify-center gap-x-6 gap-y-1 rounded-xl bg-background px-2 text-sm sm:px-3 sm:text-lg"
+          className="flex flex-wrap justify-center gap-x-6 gap-y-1 px-2 text-sm sm:px-3 sm:text-lg"
         >
           {others.map((team) => (
             <li key={team.id}>

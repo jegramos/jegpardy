@@ -273,6 +273,11 @@ export function Guide({ open, onClose }: Props) {
   const shortcuts = index === STEPS.length
   const step = STEPS[index]
 
+  function turnPage(key: string) {
+    if (key === 'ArrowLeft') setIndex(Math.max(0, index - 1))
+    if (key === 'ArrowRight') setIndex(Math.min(STEPS.length, index + 1))
+  }
+
   function close() {
     closeGuide()
     onClose()
@@ -284,7 +289,10 @@ export function Guide({ open, onClose }: Props) {
       onOpenChange={(next) => !next && close()}
       onOpenChangeComplete={(next) => !next && setIndex(0)}
     >
-      <DialogContent className="max-h-[94dvh] gap-4 overflow-y-auto p-6 text-base sm:max-w-xl">
+      <DialogContent
+        onKeyDown={(event) => turnPage(event.key)}
+        className="max-h-[94dvh] gap-4 overflow-y-auto p-6 text-base sm:max-w-xl"
+      >
         <ol className="mt-5 flex justify-center gap-1.5">
           {[...STEPS, { icon: Keyboard, title: 'Handy keys for the host' }].map(
             ({ icon: Icon, title }, at) => (

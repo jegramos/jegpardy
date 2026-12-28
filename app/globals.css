@@ -49,6 +49,14 @@
 }
 
 :root {
+  --dot: rgb(31 79 224 / 0.09);
+  --dot-warm: rgb(255 179 0 / 0.2);
+  --light: rgb(255 255 255 / 0.85);
+  --depth: rgb(31 79 224 / 0.08);
+  --spot-middle: #ffffff;
+  --spot-glow: rgb(255 255 255 / 0.4);
+  --spot-edge: rgb(31 79 224 / 0.14);
+  --sparkle: #e6a800;
   --background: #e4edff;
   --hero: #ffc91f;
   --hero-ray: #ffb300;
@@ -111,6 +119,14 @@
 /* A red header over deep pine, red to act and gold for edges and lines. */
 [data-theme='christmas'] {
   color-scheme: dark;
+  --dot: rgb(255 255 255 / 0.07);
+  --dot-warm: rgb(255 207 63 / 0.12);
+  --light: rgb(60 150 110 / 0.35);
+  --depth: rgb(0 0 0 / 0.3);
+  --spot-middle: rgb(92 184 140 / 0.45);
+  --spot-glow: rgb(60 150 110 / 0.18);
+  --spot-edge: rgb(0 0 0 / 0.4);
+  --sparkle: #ffd766;
   --background: #0e3325;
   --hero: #97161d;
   --hero-ray: #a51e25;
@@ -141,6 +157,14 @@
 
 [data-theme='newYear'] {
   color-scheme: dark;
+  --dot: rgb(201 195 242 / 0.09);
+  --dot-warm: rgb(255 207 63 / 0.13);
+  --light: rgb(107 90 230 / 0.35);
+  --depth: rgb(0 0 0 / 0.35);
+  --spot-middle: rgb(125 108 255 / 0.4);
+  --spot-glow: rgb(107 90 230 / 0.16);
+  --spot-edge: rgb(0 0 0 / 0.42);
+  --sparkle: #ffcf3f;
   --background: #14123f;
   --hero: #0d0b2e;
   --hero-ray: #1d1a57;
@@ -210,6 +234,20 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* A soft light from above and a faint pattern, so no screen is a flat sheet of color. */
+  body {
+    background-image:
+      radial-gradient(circle at 25% 25%, var(--dot) 3px, transparent 4px),
+      radial-gradient(circle at 75% 75%, var(--dot-warm) 3px, transparent 4px),
+      radial-gradient(ellipse 90% 60% at 50% 0, var(--light), transparent),
+      linear-gradient(transparent 40%, var(--depth));
+    background-size:
+      3.5rem 3.5rem,
+      3.5rem 3.5rem,
+      100% 100%,
+      100% 100%;
+    background-attachment: scroll, scroll, fixed, fixed;
+  }
   html {
     @apply font-sans;
   }
@@ -223,6 +261,16 @@
 }
 
 /* Round shapes are said to bring luck at New Year in the Philippines. */
+/* A soft light on the winners, in each theme's own colors. */
+@utility spotlight {
+  background-image: radial-gradient(
+    ellipse 75% 70% at 50% 45%,
+    var(--spot-middle),
+    var(--spot-glow) 40%,
+    var(--spot-edge)
+  );
+}
+
 @utility polka-dots {
   background-image: repeating-linear-gradient(
     115deg,
