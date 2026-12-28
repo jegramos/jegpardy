@@ -57,9 +57,9 @@
   --dot-warm: rgb(31 79 224 / 0.06);
   --light: rgb(255 255 255 / 0.85);
   --depth: rgb(31 79 224 / 0.08);
-  --spot-middle: #ffffff;
-  --spot-glow: rgb(255 255 255 / 0.4);
-  --spot-edge: rgb(31 79 224 / 0.14);
+  --spot-middle: #d3e0ff;
+  --spot-glow: rgb(211 224 255 / 0.5);
+  --spot-edge: rgb(31 79 224 / 0.24);
   --sparkle: #e6a800;
   /* The dark backdrop of a power-up, and the cards on it. */
   --stage: #141c4d;
