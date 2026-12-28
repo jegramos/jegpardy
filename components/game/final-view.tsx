@@ -7,12 +7,14 @@ import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
-import { FINAL_RULES, FinalExample } from './final-rules'
+import { finalRules, FinalExample } from './final-rules'
 import { teamColor } from './team-color'
 
 export function FinalIntro({ game }: { game: Game }) {
   const act = useGameStore((state) => state.act)
   const { teams } = game.state
+  // Boards made before topics existed, and hosts who skip it, go straight to the rules.
+  const topic = game.board.final?.topic?.trim()
   return (
     <section
       aria-label="Final question"
@@ -22,8 +24,18 @@ export function FinalIntro({ game }: { game: Game }) {
         <h2 className="font-sign text-[clamp(1.75rem,min(6vw,10vh),6rem)] leading-none">
           Final question
         </h2>
+        {topic && (
+          <p className="flex max-w-full flex-col items-center gap-1 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,3vw,3rem)] py-[clamp(0.5rem,1.4vh,1rem)] text-(--route-1-ink)">
+            <span className="text-[clamp(1rem,min(1.6vw,2.8vh),1.75rem)] leading-tight font-bold">
+              The topic is
+            </span>
+            <span className="max-w-full font-sign text-[clamp(1.35rem,min(3.6vw,6vh),4rem)] leading-tight text-balance wrap-anywhere">
+              {topic}
+            </span>
+          </p>
+        )}
         <ol className="grid w-full max-w-7xl gap-[clamp(0.5rem,1.2vw,1.25rem)] sm:grid-cols-3">
-          {FINAL_RULES.map(({ title, text }, index) => (
+          {finalRules(!!topic).map(({ title, text }, index) => (
             <li
               key={title}
               className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.5rem,1.6vh,1.25rem)] text-white"
