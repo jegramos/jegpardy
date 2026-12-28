@@ -5,7 +5,7 @@ export const finalRules = (hasTopic: boolean) => [
   {
     title: 'Bet',
     text: hasTopic
-      ? 'You only know the topic. Secretly write how many points you bet.'
+      ? 'Look at the topic, then secretly write how many points you bet.'
       : 'Secretly write how many points you bet, before you see the question.',
   },
   { title: 'Answer', text: 'When the question shows, write your answer under your bet.' },
