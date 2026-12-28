@@ -282,7 +282,7 @@ function applyPowerUp(state: GameState, targetId: string): GameState | null {
 }
 
 function editTeams(state: GameState, edits: TeamEdit[]): GameState | null {
-  if (edits.length < 1 || edits.length > MAX_TEAMS) return null
+  if (edits.length < 1 || edits.length > Math.max(MAX_TEAMS, state.teams.length)) return null
   const teams = edits.map(({ id, name, color, score }) => {
     const existing = state.teams.find((team) => team.id === id)
     return existing ? { ...existing, name: name.trim(), color, score } : newTeam(name, color, score)

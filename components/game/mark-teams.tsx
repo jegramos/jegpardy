@@ -21,7 +21,7 @@ export function MarkTeams({ game, points, onScore }: Props) {
   const { teams, marked } = game.state
 
   return (
-    <footer className="flex flex-col items-center gap-3">
+    <footer className="flex flex-col items-center gap-3 short:gap-1.5">
       <div
         role="group"
         aria-label="Teams that got it right"
@@ -46,7 +46,7 @@ export function MarkTeams({ game, points, onScore }: Props) {
                 act({ type: 'mark', teamId: team.id })
               }}
               className={cn(
-                'flex min-h-14 items-center gap-2 rounded-xl border-4 px-3 text-left text-[clamp(0.9rem,1.5vw,1.5rem)] font-bold outline-none focus-visible:ring-4 focus-visible:ring-[#141c4d]',
+                'flex min-h-14 items-center gap-2 rounded-xl border-4 px-3 text-left text-[clamp(0.9rem,1.5vw,1.5rem)] font-bold outline-none focus-visible:ring-4 focus-visible:ring-[#141c4d] short:min-h-10',
                 right
                   ? 'border-white bg-(--team) text-(--team-ink) motion-safe:animate-[pop_0.35s_ease-out]'
                   : 'border-(--team) bg-white text-[#141c4d]',
@@ -71,7 +71,7 @@ export function MarkTeams({ game, points, onScore }: Props) {
         size="lg"
         data-score
         variant="panel"
-        className="h-11 px-6 text-base"
+        className="h-11 px-6 text-base short:h-9"
         onClick={onScore}
       >
         {markLabel(marked.length, points)}

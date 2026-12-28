@@ -34,6 +34,9 @@ import { PasteDialog } from './paste-dialog'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
+const WHICH_BUTTON =
+  'Writing questions in Sheets or Excel? Use Paste from a spreadsheet. Bringing back a saved file? Use Restore backup.'
+
 export function BoardList() {
   const { boards, ready, lastExportedAt, addBoard, addImported, markExported } = useBoardStore()
   const router = useRouter()
@@ -56,7 +59,7 @@ export function BoardList() {
         const count = result.boards.length
         const what = count === 1 ? `“${result.boards[0].name}”` : `${count} boards`
         // A failed save has its own warning, so don't claim success over it.
-        if (!useStorageStatus.getState().saveFailed) toast.success(`Imported and saved ${what}`)
+        if (!useStorageStatus.getState().saveFailed) toast.success(`Restored and saved ${what}`)
       } else {
         toast.error(result.error)
       }
@@ -86,7 +89,7 @@ export function BoardList() {
       disabled={!ready}
       onClick={() => fileInput.current?.click()}
     >
-      <Upload /> Import file
+      <Upload /> Restore backup
     </Button>
   )
 
@@ -96,7 +99,7 @@ export function BoardList() {
         ref={fileInput}
         type="file"
         accept=".json,.txt,application/json,text/plain"
-        aria-label="Board file to import"
+        aria-label="Backup file to restore"
         className="hidden"
         onChange={importFile}
       />
@@ -111,8 +114,8 @@ export function BoardList() {
             <h2 className="text-2xl font-bold">Make your first board</h2>
             <p className="text-muted-foreground">
               Start with 5 categories and 5 questions each, then change the size to suit your game.
-              If you have a board file, import it instead.
             </p>
+            <p className="text-muted-foreground">{WHICH_BUTTON}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {newBoard}
@@ -132,6 +135,7 @@ export function BoardList() {
               {newBoard}
             </div>
           </div>
+          <p className="-mt-3 text-sm text-muted-foreground">{WHICH_BUTTON}</p>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {boards.map((board, index) => (
               <BoardTile key={board.id} board={board} index={index} />
@@ -139,12 +143,12 @@ export function BoardList() {
           </ul>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <Button variant="outline" onClick={exportAll}>
-              <Download /> Export all
+              <Download /> Back up all boards
             </Button>
             <p>
               Boards save automatically, in this browser only.{' '}
               {lastExportedAt === null
-                ? 'You haven’t exported a backup yet.'
+                ? 'You haven’t downloaded a backup yet.'
                 : needsBackup(boards, lastExportedAt)
                   ? `You’ve made changes since your last backup on ${dateFormat.format(lastExportedAt)}.`
                   : `Everything is backed up as of ${dateFormat.format(lastExportedAt)}.`}
@@ -169,7 +173,7 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
       await copyText(boardToCells(board))
       toast.success(`Copied “${name}”. Paste it into Excel or Google Sheets.`, {
         description: hasExtras(board)
-          ? 'Pictures, card timers and power-up cards aren’t included. Use Export to keep them.'
+          ? 'Pictures, card timers and power-up cards aren’t included. Use Download backup to keep them.'
           : undefined,
       })
     } catch {
@@ -199,7 +203,7 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
           <DropdownMenuContent align="end" className="w-52">
             <DropdownMenuItem onClick={() => copyBoard(board.id)}>Duplicate</DropdownMenuItem>
             <DropdownMenuItem onClick={() => downloadBoards([board], name)}>
-              Export
+              Download backup
             </DropdownMenuItem>
             <DropdownMenuItem onClick={copyCells}>Copy for spreadsheet</DropdownMenuItem>
             <DropdownMenuItem onClick={() => router.push(`/boards/${board.id}/print`)}>

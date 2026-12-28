@@ -35,6 +35,7 @@ import {
   updateCard,
   updateFinal,
 } from '@/lib/boards/board'
+import { PhoneNote } from '@/components/ui/phone-note'
 import { MAX_COLUMNS, MAX_ROWS, type Board, type Card, type Column } from '@/lib/boards/schema'
 import { useBoardStore } from '@/lib/boards/store'
 import { useStorageStatus } from '@/lib/storage'
@@ -177,7 +178,7 @@ function Editor({ board }: { board: Board }) {
           variant="outline"
           onClick={() => downloadBoards([board], board.name.trim() || 'board')}
         >
-          <Download /> Export
+          <Download /> Download backup
         </Button>
         <Link href={`/boards/${board.id}/play`} className={buttonVariants({ size: 'lg' })}>
           <Play /> Play
@@ -315,6 +316,12 @@ function Editor({ board }: { board: Board }) {
               onRemove={deleteLastRow}
             />
           </div>
+          {(columns > 5 || rows > 5) && (
+            <PhoneNote>
+              A board this big is hard to read on a phone. Play it on a laptop or TV, or keep it to
+              5 × 5.
+            </PhoneNote>
+          )}
         </section>
 
         {onFinal ? (

@@ -5,7 +5,7 @@ import {
   finalSchema,
   hasEvenColumns,
   imageUrlSchema,
-  MAX_COLUMNS,
+  LARGEST_SAVED,
   type Board,
 } from './schema'
 import { newId } from '@/lib/id'
@@ -31,11 +31,11 @@ const fileSchema = z.object({
               cards: z
                 .array(cardSchema.extend({ image: importedImage }))
                 .min(1)
-                .max(8),
+                .max(LARGEST_SAVED),
             }),
           )
           .min(1)
-          .max(MAX_COLUMNS)
+          .max(LARGEST_SAVED)
           .refine(hasEvenColumns, 'Every column needs the same number of cards'),
       }),
     )
