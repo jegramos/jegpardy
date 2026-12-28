@@ -50,7 +50,7 @@ export function TeamStrip({ game }: { game: Game }) {
                   {team.score}
                 </span>
               </p>
-              <p className="flex flex-wrap items-center gap-x-[2.5cqw] gap-y-1 text-[clamp(0.7rem,6cqw,1.4rem)] leading-tight font-extrabold short:hidden">
+              <p className="flex flex-wrap items-center gap-x-[2.5cqw] gap-y-1 text-[clamp(0.7rem,6cqw,1.4rem)] leading-tight font-extrabold @max-[11rem]:justify-center short:hidden">
                 {leading && (
                   <Crown
                     aria-label="Leading"
