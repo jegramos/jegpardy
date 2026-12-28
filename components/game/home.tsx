@@ -35,7 +35,7 @@ export function ResumeGame() {
       className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-(--route-3) polka-dots p-5 text-(--route-3-ink)"
     >
       <div>
-        <h2 className="text-xl font-bold">You have a game in progress</h2>
+        <h2 className="font-sign text-xl leading-tight">You have a game in progress</h2>
         <p>
           {game.board.name}, {left} {left === 1 ? 'card' : 'cards'} left.{' '}
           {leaders.length === 1 && `${leaders[0].name} is leading with ${leaders[0].score}.`}

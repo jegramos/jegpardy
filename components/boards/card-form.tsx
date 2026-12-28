@@ -63,31 +63,32 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
         )}
       </p>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="question">Question</Label>
         <Textarea
           id="question"
           ref={questionRef}
           value={card.question}
           maxLength={2000}
-          className="min-h-28 text-base md:text-base"
+          className="min-h-28"
           onChange={(event) => onChange({ question: event.target.value })}
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="answer">Answer</Label>
         <Textarea
           id="answer"
           value={card.answer}
           maxLength={1000}
-          className="min-h-16 text-base md:text-base"
           onChange={(event) => onChange({ answer: event.target.value })}
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="hint">Hint (optional)</Label>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="hint">
+          Hint <span className="font-sans font-medium text-muted-foreground">(optional)</span>
+        </Label>
         <Input
           id="hint"
           value={card.hint ?? ''}
@@ -96,13 +97,14 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="fact">Fun fact (optional)</Label>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="fact">
+          Fun fact <span className="font-sans font-medium text-muted-foreground">(optional)</span>
+        </Label>
         <Textarea
           id="fact"
           value={card.fact ?? ''}
           maxLength={1000}
-          className="min-h-16 text-base md:text-base"
           aria-describedby="fact-note"
           onChange={(event) => onChange({ fact: event.target.value || undefined })}
         />
@@ -113,7 +115,7 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
 
       <div className="grid grid-cols-2 gap-3">
         {card.points !== undefined && (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor="points">Points</Label>
             <NumberInput
               key={`points-${cardKey}`}
@@ -125,8 +127,10 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
             />
           </div>
         )}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="seconds">Seconds (optional)</Label>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="seconds">
+            Seconds <span className="font-sans font-medium text-muted-foreground">(optional)</span>
+          </Label>
           <NumberInput
             key={`seconds-${cardKey}`}
             id="seconds"
@@ -140,8 +144,10 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="image">Image link (optional)</Label>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="image">
+          Image link <span className="font-sans font-medium text-muted-foreground">(optional)</span>
+        </Label>
         <Input
           id="image"
           type="url"
@@ -165,13 +171,13 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
 
       {card.points !== undefined && (
         <>
-          <Label className="gap-2.5">
+          <label className="flex items-center gap-2.5 font-bold">
             <Checkbox
               checked={card.powerUp ?? false}
               onCheckedChange={(checked) => onChange({ powerUp: checked || undefined })}
             />
             Always hide a power-up here
-          </Label>
+          </label>
 
           <Button size="lg" disabled={!onNext} onClick={onNext}>
             Next card
@@ -218,6 +224,7 @@ function NumberInput({ value, min, max, optional, onChange, ...props }: NumberIn
   return (
     <Input
       {...props}
+      className="text-center font-sign text-lg font-normal"
       inputMode="numeric"
       value={draft ?? value ?? ''}
       onChange={(event) => {

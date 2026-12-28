@@ -13,7 +13,9 @@ export function TeamsDialog({ open, teams, onClose }: Props) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90dvh] gap-4 overflow-y-auto p-6 text-base sm:max-w-lg">
-        <DialogTitle className="text-2xl font-bold">Teams and scores</DialogTitle>
+        <DialogTitle className="font-sign text-xl leading-tight font-normal sm:text-2xl">
+          Teams and scores
+        </DialogTitle>
         <DialogDescription>
           Fix a score, rename a team, or add one that arrived late. You can undo this.
         </DialogDescription>

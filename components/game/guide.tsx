@@ -341,7 +341,7 @@ export function Guide({ open, onClose }: Props) {
           )}
         </div>
         <div className="flex min-h-28 flex-col gap-2">
-          <DialogTitle className="text-2xl font-bold">
+          <DialogTitle className="font-sign text-xl leading-tight font-normal sm:text-2xl">
             {shortcuts ? 'Handy keys for the host' : step.title}
           </DialogTitle>
           <DialogDescription className="text-base">

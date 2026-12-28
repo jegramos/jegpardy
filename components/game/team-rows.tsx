@@ -57,10 +57,9 @@ export function TeamRows({ rows, onChange, withScores = false }: Props) {
     <div className="flex flex-col items-start gap-3">
       <ul ref={list} className="flex w-full flex-col gap-2">
         {rows.map((row, index) => (
-          <li key={row.key} className="flex items-center gap-2">
+          <li key={row.key} style={teamColor(row.color)} className="flex items-center gap-2">
             <button
               type="button"
-              style={teamColor(row.color)}
               aria-label={`Change the colour of ${row.name.trim() || `team ${index + 1}`}`}
               title="Change colour"
               onClick={() =>
@@ -78,7 +77,7 @@ export function TeamRows({ rows, onChange, withScores = false }: Props) {
               maxLength={40}
               placeholder={`Team ${index + 1} name`}
               aria-label={`Team ${index + 1} name`}
-              className="h-10 bg-card text-base md:text-base"
+              className="h-11 text-lg font-bold [--frame:var(--team)]"
               // Typing replaces the old name, so filling in teams needs no deleting.
               onFocus={(event) => event.target.select()}
               onChange={(event) => edit(row.key, { name: event.target.value })}
@@ -97,7 +96,7 @@ export function TeamRows({ rows, onChange, withScores = false }: Props) {
                 inputMode="numeric"
                 value={row.score}
                 aria-label={`Score for team ${index + 1}`}
-                className="h-10 w-28 bg-card text-base md:text-base"
+                className="h-11 w-28 text-center font-sign font-normal [--frame:var(--team)]"
                 onFocus={(event) => event.target.select()}
                 onChange={(event) =>
                   edit(row.key, {
