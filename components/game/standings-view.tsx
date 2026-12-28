@@ -1,12 +1,11 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import { cardsLeft } from '@/lib/game/engine'
 import { ordinal, rankedByHistory } from '@/lib/game/ranks'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
-import { cn } from '@/lib/utils'
 import { gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
@@ -28,7 +27,8 @@ export function StandingsView({ game }: { game: Game }) {
     Object.fromEntries(teams.map((team) => [team.id, team.score])),
   ])
   const top = Math.max(1, ...now.map((team) => team.score), ...was.map((team) => team.score))
-  const width = (score: number) => `${(score / top) * 100}%`
+  // How far a team is towards the leader, which sets the length of its block.
+  const share = (score: number) => score / top
 
   // Points count up first, then teams race to their new places.
   useGSAP(
@@ -47,8 +47,8 @@ export function StandingsView({ game }: { game: Game }) {
         timeline
           .fromTo(
             row.querySelector('[data-bar]'),
-            { width: width(was[old].score) },
-            { width: width(team.score), duration: 0.8, ease: 'power2.out' },
+            { '--share': share(was[old].score) },
+            { '--share': share(team.score), duration: 0.8, ease: 'power2.out' },
             0,
           )
           .to(
@@ -76,8 +76,13 @@ export function StandingsView({ game }: { game: Game }) {
     <section ref={root} aria-label="Standings" className="flex min-h-0 flex-1 flex-col gap-[2vh]">
       <h2 className="font-sign text-[clamp(1.5rem,3.5vw,3.5rem)] leading-none">Standings</h2>
       <ol
-        className="grid min-h-0 flex-1 gap-[0.8vh]"
-        style={{ gridTemplateRows: `repeat(${Math.max(now.length, 5)}, minmax(0, 1fr))` }}
+        className="mx-auto grid max-h-[calc(var(--places)*clamp(4.5rem,13vh,9rem))] min-h-0 w-full max-w-6xl flex-1 gap-[min(0.5rem,1vh)] short:gap-0.5"
+        style={
+          {
+            '--places': now.length,
+            gridTemplateRows: `repeat(${now.length}, minmax(0, 1fr))`,
+          } as CSSProperties
+        }
       >
         {now.map((team) => {
           const change = team.score - (before[team.id] ?? team.score)
@@ -86,34 +91,25 @@ export function StandingsView({ game }: { game: Game }) {
               key={team.id}
               data-row
               style={teamColor(team.color)}
-              className="grid grid-cols-[3em_minmax(0,14em)_minmax(0,1fr)_4em] items-center gap-3 text-[clamp(0.85rem,min(2.2vw,3.4vh),2.25rem)] max-sm:grid-cols-[3em_minmax(0,1fr)_4em]"
+              className="grid grid-cols-[2.5em_minmax(0,1fr)] items-center gap-2 text-[clamp(1.05rem,min(5vw,2.6vh),2.25rem)] short:text-sm"
             >
               <span className="font-sign">{ordinal(team.rank)}</span>
-              <span className="flex h-full min-w-0 items-center rounded-xl bg-(--team) px-[0.6em] font-bold text-(--team-ink)">
-                <span className="truncate">{team.name}</span>
-              </span>
-              {/* No minimum width: a sliver of colour would read as a stripe down the edge. */}
-              <div className="h-full rounded-xl bg-card p-1 max-sm:hidden">
-                <div
-                  data-bar
-                  className={cn('h-full rounded-lg bg-(--team)', team.score > 0 && 'min-w-8')}
-                  style={{ width: width(team.score) }}
-                />
+              {/* Never shorter than what it holds, so a low score still reads as a block. */}
+              <div
+                data-bar
+                className="flex h-full w-[calc(var(--floor)+(100%-var(--floor))*var(--share))] min-w-0 items-center justify-between gap-3 rounded-2xl bg-(--team) polka-dots px-[0.8em] text-(--team-ink) [--floor:62%] sm:[--floor:34%] short:rounded-lg"
+                style={{ '--share': share(team.score) } as CSSProperties}
+              >
+                <span className="truncate font-bold">{team.name}</span>
+                <span className="flex flex-row-reverse items-baseline gap-[0.3em] font-sign text-[1.75em] leading-none tabular-nums short:text-[1.35em]">
+                  <span data-score>{team.score}</span>
+                  {change !== 0 && (
+                    <span data-change className="text-[0.5em]">
+                      {change > 0 ? `+${change}` : `−${-change}`}
+                    </span>
+                  )}
+                </span>
               </div>
-              <span className="text-right font-sign leading-none tabular-nums">
-                <span data-score>{team.score}</span>
-                {change !== 0 && (
-                  <span
-                    data-change
-                    className={cn(
-                      'block text-[0.55em]',
-                      change > 0 ? 'text-(--gain)' : 'text-destructive',
-                    )}
-                  >
-                    {change > 0 ? `+${change}` : `−${-change}`}
-                  </span>
-                )}
-              </span>
             </li>
           )
         })}
