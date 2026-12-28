@@ -7,6 +7,7 @@ import {
   Keyboard,
   Play,
   Pointer,
+  Sheet,
   Timer,
   Tv,
   Users,
@@ -15,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { SheetExample } from '@/components/boards/sheet-example'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { POWER_UPS } from '@/lib/game/power-ups'
@@ -256,6 +258,12 @@ const STEPS: Step[] = [
     picture: <PictureHost />,
   },
   {
+    icon: Sheet,
+    title: 'Write your questions',
+    text: 'Type them in New board, or list them in Google Sheets or Excel like this, then copy the cells and press Paste from a spreadsheet. The yellow row is the final question. Teams see its topic before they bet.',
+    picture: <SheetExample />,
+  },
+  {
     icon: Users,
     title: 'Pick a board and add teams',
     text: 'Press Play on any board. Type the team names, then check the timer and rules. A team can be one person or a whole table.',
@@ -282,7 +290,7 @@ const STEPS: Step[] = [
   {
     icon: Coins,
     title: 'Bet on the final question',
-    text: 'It comes after the last card, if the board has one. Add a topic in the editor and teams see it before they bet, from 0 up to their score. You can switch it off when you set up the game.',
+    text: 'It comes after the last card, if the board has one. Teams see its topic, if you wrote one, then bet from 0 up to their score. You can switch it off when you set up the game.',
     picture: <PictureFinal />,
   },
   {
