@@ -161,7 +161,7 @@ function Setup({ board }: { board: Board }) {
               label="Final question"
               note={
                 final
-                  ? 'Teams bet points before they see one last question. Right wins the bet, wrong loses it.'
+                  ? 'Teams bet points on one last question. Win the bet or lose it.'
                   : 'This board doesn’t have one. Add it in the editor.'
               }
             />

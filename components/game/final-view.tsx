@@ -10,10 +10,7 @@ import { cn } from '@/lib/utils'
 import { teamColor } from './team-color'
 
 const RULES = [
-  {
-    title: 'Bet',
-    text: 'Before you see the question, secretly write how many points you’ll bet.',
-  },
+  { title: 'Bet', text: 'Secretly write how many points you bet, before you see the question.' },
   { title: 'Answer', text: 'When the question shows, write your answer under your bet.' },
   { title: 'Boards up!', text: 'Right? You win what you bet. Wrong? You lose what you bet.' },
 ]
@@ -218,9 +215,8 @@ export function FinalMarks({ game }: { game: Game }) {
           `${tooHigh.map((team) => team.name).join(' and ')} can’t bet more than their score.`
         ) : (
           <span className="text-balance short:hidden">
-            <Check aria-hidden className="inline size-5" strokeWidth={4} /> Right wins the bet.{' '}
-            <X aria-hidden className="inline size-5" strokeWidth={4} /> Wrong loses it. Press to
-            switch. An empty bet is 0.
+            Every team starts as <X aria-hidden className="inline size-5" strokeWidth={4} /> Wrong.
+            Press it for each team that was right. An empty bet is 0.
           </span>
         )}
       </p>
