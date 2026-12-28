@@ -18,16 +18,18 @@ export function zoomFrom(rect: DOMRect) {
 
 /** Long questions get smaller type, so they fit without scrolling. */
 export function fitText(text: string, scale = 1): CSSProperties {
-  const steps: [length: number, vw: number, vh: number][] = [
-    [40, 6.2, 12],
-    [90, 4.8, 9],
-    [160, 3.8, 7],
-    [280, 3, 5.4],
-    [500, 2.3, 4],
-    [Infinity, 1.7, 2.9],
+  // The smallest size in rem is what a phone gets, where a share of the screen is too little.
+  const steps: [length: number, vw: number, vh: number, rem: number][] = [
+    [40, 6.2, 12, 2],
+    [90, 4.8, 9, 1.65],
+    [160, 3.8, 7, 1.35],
+    [280, 3, 5.4, 1.15],
+    [500, 2.3, 4, 1.05],
+    [Infinity, 1.7, 2.9, 1],
   ]
-  const [, vw, vh] = steps.find(([length]) => text.length <= length)!
-  return { fontSize: `max(1.05rem, min(${vw * scale}vw, ${vh * scale}vh))` }
+  const [, vw, vh, rem] = steps.find(([length]) => text.length <= length)!
+  const smallest = Math.max(1.05, (rem * (1 + scale)) / 2)
+  return { fontSize: `max(${smallest}rem, min(${vw * scale}vw, ${vh * scale}vh))` }
 }
 
 type Props = {
@@ -140,7 +142,7 @@ export function QuestionView(props: Props) {
           </p>
         )}
         {showHint && !answered && card.hint && (
-          <p className="text-[clamp(1.1rem,2.4vw,2.5rem)]">Hint: {card.hint}</p>
+          <p className="text-[clamp(1.25rem,2.4vw,2.5rem)]">Hint: {card.hint}</p>
         )}
       </div>
 

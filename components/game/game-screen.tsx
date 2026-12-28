@@ -3,7 +3,7 @@
 import { Crown, EllipsisVertical, Maximize, Undo2, Users, Volume2, VolumeX } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, type ComponentProps } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ComponentProps } from 'react'
 import { ConfirmDialog, type Confirmation } from '@/components/boards/confirm-dialog'
 import { routeColor } from '@/components/boards/route-color'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -15,12 +15,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useAfterMenu } from '@/components/ui/use-after-menu'
 import { cardsLeft, currentCard } from '@/lib/game/engine'
-import type { Game, Phase } from '@/lib/game/schema'
+import { ranked } from '@/lib/game/ranks'
+import type { Game, Phase, Team } from '@/lib/game/schema'
 import { useStorageStatus } from '@/lib/storage'
 import { useGameStore, type Theme } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { BoardView } from './board-view'
 import { celebrate } from './celebration'
+import { Bunting, Burst, NewYearGarland, StringLights } from './decor'
 import { FinalIntro, FinalMarks } from './final-view'
 import { Guide } from './guide'
 import { MarkTeams } from './mark-teams'
@@ -30,6 +32,31 @@ import { QuestionView } from './question-view'
 import { StandingsView } from './standings-view'
 import { TeamStrip } from './team-strip'
 import { TeamsDialog } from './teams-dialog'
+
+/** Fireworks in the empty corners above the second and third steps. */
+function PodiumDecor({ theme }: { theme: Theme }) {
+  if (theme !== 'newYear') return null
+  const size = 'fixed top-[22%] -z-10 size-28 sm:size-60'
+  return (
+    <>
+      <Burst color="#ffcf3f" className={`${size} left-2 sm:left-[6%]`} />
+      <Burst color="#ff5a4d" delay={900} className={`${size} right-2 sm:right-[6%]`} />
+    </>
+  )
+}
+
+/** Whether a team climbed a rank, or broke a tie to take the lead. */
+function movedUp(before: Team[], after: Team[]) {
+  const was = new Map(ranked(before).map((team) => [team.id, team.rank]))
+  const now = ranked(after)
+  if (now.some((team) => team.rank < was.get(team.id)!)) return true
+  const tied = ranked(before).filter((team) => team.rank === 1)
+  const alone = now.filter((team) => team.rank === 1)
+  // The first points of the game don’t count: nobody was ahead yet.
+  return tied.length > 1 && tied[0].score > 0 && alone.length === 1
+}
+
+const neverChanges = () => () => {}
 
 export function GameScreen() {
   const ready = useGameStore((state) => state.ready)
@@ -62,7 +89,11 @@ function hostTip(game: Game, theme: Theme): string {
     finalIntro: 'Give teams a minute to write their bets.',
     finalQuestion: 'Read it out. Teams write their answers under their bets.',
     finalAnswer: 'Type each team’s bet and mark who was right.',
-    podium: theme === 'newYear' ? 'Happy New Year!' : 'That’s the game!',
+    podium: {
+      regular: 'That’s the game!',
+      christmas: 'Merry Christmas!',
+      newYear: 'Happy New Year!',
+    }[theme],
   }
   return tips[state.phase]
 }
@@ -71,6 +102,12 @@ function GameTable({ game }: { game: Game }) {
   const { act, undo, quit, toggleMuted, toggleClock, muted, theme } = useGameStore()
   const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const router = useRouter()
+  // iPhone browsers can’t put a page in full screen, so the button is left out there.
+  const canFullScreen = useSyncExternalStore(
+    neverChanges,
+    () => document.fullscreenEnabled,
+    () => false,
+  )
   const [dialog, setDialog] = useState<'guide' | 'teams' | null>(null)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const saveFailed = useStorageStatus((status) => status.saveFailed)
@@ -82,8 +119,11 @@ function GameTable({ game }: { game: Game }) {
 
   function score() {
     playSound(state.marked.length ? 'score' : 'miss')
-    if (state.marked.length) celebrate('small')
+    const before = state.teams
     act({ type: 'score' })
+    const after = useGameStore.getState().game?.state.teams ?? []
+    // Confetti is for news, not for every point: someone overtaking.
+    if (movedUp(before, after)) celebrate('small')
   }
 
   function reveal() {
@@ -140,9 +180,19 @@ function GameTable({ game }: { game: Game }) {
 
   return (
     <div className="flex h-dvh flex-col gap-[clamp(0.5rem,1.2vh,1rem)] p-[clamp(0.5rem,1.2vw,1.25rem)]">
+      {theme === 'christmas' && (
+        <StringLights className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-2 shrink-0" />
+      )}
+      {theme === 'regular' && (
+        <Bunting className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-1 shrink-0" />
+      )}
+      {theme === 'newYear' && (
+        <NewYearGarland className="-mx-[clamp(0.5rem,1.2vw,1.25rem)] -mt-[clamp(0.5rem,1.2vw,1.25rem)] -mb-2 shrink-0" />
+      )}
+      {phase === 'podium' && <PodiumDecor theme={theme} />}
       <header className="flex items-center justify-between gap-x-4 gap-y-2 max-sm:flex-wrap">
         <div className="min-w-0">
-          <h1 className="truncate text-sm text-muted-foreground">
+          <h1 className="line-clamp-2 text-sm leading-snug text-muted-foreground sm:line-clamp-1">
             {board.name}
             {left > 0 &&
               phase !== 'podium' &&
@@ -150,7 +200,10 @@ function GameTable({ game }: { game: Game }) {
               `, ${left} ${left === 1 ? 'card' : 'cards'} left`}
             {!saveFailed && '. Scores save automatically.'}
           </h1>
-          <p role="status" className="truncate text-[clamp(0.95rem,1.5vw,1.4rem)] font-bold">
+          <p
+            role="status"
+            className="line-clamp-2 text-[clamp(0.95rem,1.5vw,1.4rem)] leading-snug font-bold sm:line-clamp-1"
+          >
             {hostTip(game, theme)}
           </p>
         </div>
@@ -181,21 +234,23 @@ function GameTable({ game }: { game: Game }) {
           >
             {muted ? <VolumeX /> : <Volume2 />}
           </Button>
-          <Button
-            size="icon-lg"
-            variant="outline"
-            aria-label="Full screen"
-            title="Full screen"
-            onClick={() => {
-              // Not every browser allows full screen; the game works without it.
-              const change = document.fullscreenElement
-                ? document.exitFullscreen()
-                : document.documentElement.requestFullscreen()
-              change.catch(() => {})
-            }}
-          >
-            <Maximize />
-          </Button>
+          {canFullScreen && (
+            <Button
+              size="icon-lg"
+              variant="outline"
+              aria-label="Full screen"
+              title="Full screen"
+              onClick={() => {
+                // Not every browser allows full screen; the game works without it.
+                const change = document.fullscreenElement
+                  ? document.exitFullscreen()
+                  : document.documentElement.requestFullscreen()
+                change.catch(() => {})
+              }}
+            >
+              <Maximize />
+            </Button>
+          )}
           <DropdownMenu onOpenChangeComplete={onOpenChangeComplete}>
             <DropdownMenuTrigger
               render={<Button size="icon-lg" variant="outline" aria-label="Game menu" />}

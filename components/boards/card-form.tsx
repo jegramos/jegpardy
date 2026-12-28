@@ -134,7 +134,7 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
             min={5}
             max={600}
             optional
-            placeholder="45"
+            placeholder="30"
             onChange={(seconds) => onChange({ seconds })}
           />
         </div>

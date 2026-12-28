@@ -16,7 +16,7 @@ export function HomeTools() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <ThemePicker />
-      <Button size="lg" variant="outline" onClick={() => setOpen(true)}>
+      <Button size="lg" variant="outline" className="text-foreground" onClick={() => setOpen(true)}>
         <CircleHelp /> How to play
       </Button>
       <Guide open={open || (ready && !seenGuide)} onClose={() => setOpen(false)} />

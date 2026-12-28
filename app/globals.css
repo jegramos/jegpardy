@@ -108,6 +108,37 @@
   --route-8-ink: #ffffff;
 }
 
+/* A red header over deep pine, red to act and gold for edges and lines. */
+[data-theme='christmas'] {
+  color-scheme: dark;
+  --background: #0e3325;
+  --hero: #97161d;
+  --hero-ray: #a51e25;
+  --hero-ink: #fff8e9;
+  --primary-lip: #7a0c10;
+  --primary-hover: #b51d18;
+  --outline-lip: #c9a24b;
+  --foreground: #fff8e9;
+  --card: #174a37;
+  --card-foreground: #fff8e9;
+  --popover: #174a37;
+  --popover-foreground: #fff8e9;
+  --primary: #cd241d;
+  --primary-foreground: #ffffff;
+  --secondary: #23604a;
+  --secondary-foreground: #fff8e9;
+  --muted: #23604a;
+  --muted-foreground: #c6e3d4;
+  --accent: #23604a;
+  --accent-foreground: #fff8e9;
+  --destructive: #ffab9e;
+  --border: #8a7a3d;
+  --input: #c9a24b;
+  --ring: #ffcf3f;
+  --gain: #9df0be;
+  --route-4: #12874f;
+}
+
 [data-theme='newYear'] {
   color-scheme: dark;
   --background: #14123f;
@@ -135,7 +166,7 @@
   --input: #7670c9;
   --ring: #ffcf3f;
   --gain: #7be0a0;
-  --route-8: #7a5cff;
+  --route-8: #6b4be8;
 }
 
 .dark {
@@ -212,6 +243,132 @@
   &:active:not([aria-haspopup]) {
     translate: 0 3px;
     box-shadow: var(--tw-ring-shadow, 0 0 #0000);
+  }
+}
+
+/* Two layers of flakes that drift down. Each layer repeats, so the loop has no seam. */
+@utility snow {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.9) 3px, transparent 4px),
+    radial-gradient(circle at 70% 75%, rgb(255 255 255 / 0.7) 2px, transparent 3px);
+  background-size:
+    15rem 15rem,
+    11rem 11rem;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: snowfall 16s linear infinite;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes hop {
+  to {
+    translate: 0 -9px;
+  }
+}
+
+@keyframes sparkle {
+  50% {
+    scale: 0.65;
+    rotate: 20deg;
+  }
+}
+
+@keyframes float {
+  from {
+    translate: 0 8px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    translate: 6px -18px;
+    opacity: 0;
+  }
+}
+
+@keyframes drain {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes glint {
+  to {
+    opacity: 0.7;
+  }
+}
+
+@keyframes burst {
+  0% {
+    scale: 0.1;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.15;
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+
+@keyframes toot {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  70% {
+    rotate: -10deg;
+    scale: 1.12;
+  }
+  85% {
+    rotate: 6deg;
+    scale: 1.08;
+  }
+}
+
+@keyframes pop {
+  0%,
+  60% {
+    scale: 0.4;
+    opacity: 0;
+  }
+  75% {
+    scale: 1;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.15;
+    opacity: 0;
+  }
+}
+
+@keyframes snowfall {
+  to {
+    background-position:
+      0 15rem,
+      0 11rem;
   }
 }
 

@@ -13,6 +13,8 @@ type Particle = {
   gravity: number
   /** Confetti turns as it falls. */
   spin?: number
+  /** Drawn instead of a paper strip, for snowfall. */
+  shape?: 'flake' | 'star'
   /** Recent positions, newest last, drawn as a glowing tail. */
   trail?: [number, number][]
   /** A flash of light this wide, where a rocket burst. */
@@ -144,6 +146,35 @@ export function createShow(canvas: HTMLCanvasElement, onBurst?: (big: boolean) =
     pen.restore()
   }
 
+  function drawShape(p: Particle, spin: number) {
+    pen.save()
+    pen.translate(p.x, p.y)
+    pen.rotate(spin * 0.4)
+    pen.beginPath()
+    if (p.shape === 'flake') {
+      pen.strokeStyle = p.color
+      pen.lineWidth = Math.max(1.5, p.size / 7)
+      for (let arm = 0; arm < 6; arm++) {
+        pen.rotate(Math.PI / 3)
+        pen.moveTo(0, 0)
+        pen.lineTo(0, -p.size)
+        pen.moveTo(-p.size * 0.3, -p.size * 0.85)
+        pen.lineTo(0, -p.size * 0.55)
+        pen.lineTo(p.size * 0.3, -p.size * 0.85)
+      }
+      pen.stroke()
+    } else {
+      for (let point = 0; point < 10; point++) {
+        const reach = point % 2 ? p.size * 0.45 : p.size
+        const angle = (point * Math.PI) / 5
+        pen.lineTo(Math.sin(angle) * reach, -Math.cos(angle) * reach)
+      }
+      pen.fillStyle = p.color
+      pen.fill()
+    }
+    pen.restore()
+  }
+
   function draw(time: number) {
     // Same speed on 60 Hz and 120 Hz screens.
     const step = Math.min((time - last) / FRAME, 3)
@@ -183,8 +214,9 @@ export function createShow(canvas: HTMLCanvasElement, onBurst?: (big: boolean) =
       if (p.life <= 0 || p.y > height + 40) continue
       pen.globalAlpha = Math.min(1, p.life * 1.8)
       if (p.spin !== undefined) {
-        p.spin += 0.12 * step
-        drawConfetti(p, p.spin)
+        p.spin += (p.shape ? 0.05 : 0.12) * step
+        if (p.shape) drawShape(p, p.spin)
+        else drawConfetti(p, p.spin)
       } else if (p.glow) {
         drawGlow(p, p.glow)
       } else {
@@ -232,6 +264,28 @@ export function createShow(canvas: HTMLCanvasElement, onBurst?: (big: boolean) =
           rocket: { to, shell, big },
         },
       ])
+    },
+
+    /** Snowflakes and stars drifting down, for Christmas. */
+    snow(count: number) {
+      add(
+        Array.from({ length: count }, (_, index) => {
+          const star = index % 5 === 0
+          return {
+            ...paper(),
+            x: between(0, width),
+            y: between(-height * 0.6, -10),
+            vx: between(-0.8, 0.8),
+            vy: between(1.5, 4),
+            drag: 0.98,
+            gravity: 0.06,
+            fade: 0.0028,
+            size: star ? between(9, 15) : between(6, 13),
+            color: star ? any(['#ffcf3f', '#ff4b3e']) : '#ffffff',
+            shape: star ? ('star' as const) : ('flake' as const),
+          }
+        }),
+      )
     },
 
     /** Paper falling from the top. */

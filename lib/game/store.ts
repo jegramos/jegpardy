@@ -9,7 +9,7 @@ import { gameSchema, settingsSchema, type Game, type Settings } from './schema'
 export const GAME_KEY = 'jegpardy:game'
 
 export const DEFAULT_SETTINGS: Settings = {
-  seconds: 45,
+  seconds: 30,
   powerUps: true,
   wrongLosesPoints: false,
   picker: 'last',
@@ -28,7 +28,7 @@ const savedSchema = z.object({
   lastSettings: settingsSchema,
   muted: z.boolean(),
   seenGuide: z.boolean(),
-  theme: z.enum(['regular', 'newYear']),
+  theme: z.enum(['regular', 'christmas', 'newYear']),
 })
 
 export type Theme = z.infer<typeof savedSchema>['theme']
@@ -110,7 +110,16 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: GAME_KEY,
-      version: 1,
+      version: 2,
+      // 45 seconds was the old default, so a saved 45 moves to the new one.
+      migrate: (saved) => {
+        const parsed = savedSchema.safeParse(saved)
+        if (!parsed.success) return saved as GameStore
+        const { lastSettings } = parsed.data
+        const seconds =
+          lastSettings.seconds === 45 ? DEFAULT_SETTINGS.seconds : lastSettings.seconds
+        return { ...parsed.data, lastSettings: { ...lastSettings, seconds } } as GameStore
+      },
       skipHydration: true,
       storage: createJSONStorage(() => browserStorage),
       partialize: ({ game, clock, lastTeams, lastSettings, muted, seenGuide, theme }) => ({
