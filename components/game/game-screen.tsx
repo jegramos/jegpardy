@@ -32,6 +32,7 @@ import { PowerUpView } from './power-up-view'
 import { QuestionView } from './question-view'
 import { StandingsView } from './standings-view'
 import { TeamStrip } from './team-strip'
+import { useWakeLock } from './use-wake-lock'
 import { TeamsDialog } from './teams-dialog'
 
 /** Fireworks in the empty corners above the second and third steps. */
@@ -93,6 +94,7 @@ function hostTip(game: Game, theme: Theme): string {
 }
 
 function GameTable({ game }: { game: Game }) {
+  useWakeLock()
   const { act, undo, quit, toggleMuted, toggleClock, muted, theme } = useGameStore()
   const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const router = useRouter()

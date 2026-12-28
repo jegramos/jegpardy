@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { BoardStorage } from '@/components/boards/board-storage'
 import { OpenInBrowser } from '@/components/boards/open-in-browser'
 import { SaveFileDialog } from '@/components/boards/save-file-dialog'
+import { OfflineSupport } from '@/components/offline-support'
 import { Celebration } from '@/components/game/celebration'
 import { Toaster } from '@/components/ui/sonner'
 import { fontVariables } from './fonts'
@@ -27,6 +29,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Celebration />
         <SaveFileDialog />
         <Toaster />
+        <Suspense>
+          <OfflineSupport />
+        </Suspense>
       </body>
     </html>
   )

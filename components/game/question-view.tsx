@@ -1,7 +1,7 @@
 'use client'
 
 import { Lightbulb } from 'lucide-react'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { imageUrlSchema, type FinalQuestion } from '@/lib/boards/schema'
 import type { Team } from '@/lib/game/schema'
@@ -52,8 +52,15 @@ export function QuestionView(props: Props) {
     props
   const root = useRef<HTMLElement>(null)
   const [showHint, setShowHint] = useState(false)
+  const body = useRef<HTMLDivElement>(null)
   const image = imageUrlSchema.safeParse(card.image)
   const writers = teams.filter((team) => team.twoGuesses).map((team) => team.name)
+
+  // A very long question would leave the answer below the fold.
+  useEffect(() => {
+    const answer = body.current?.querySelector<HTMLElement>('p[data-answer]')
+    if (answered && answer) body.current!.scrollTop = answer.offsetTop - 8
+  }, [answered])
 
   useGSAP(
     () => {
@@ -99,8 +106,9 @@ export function QuestionView(props: Props) {
       </header>
 
       <div
+        ref={body}
         data-inside
-        className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-y-auto text-center"
+        className="relative flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-y-auto text-center"
       >
         <p
           className={cn(
