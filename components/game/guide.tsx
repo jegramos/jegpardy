@@ -90,15 +90,24 @@ function PictureHost() {
   )
 }
 
+/** The icon’s lines don’t close up, so filling them leaves holes. A solid shape goes behind. */
+function TapHand({ className }: { className: string }) {
+  return (
+    <span aria-hidden className={className}>
+      <svg viewBox="0 0 24 24" className="absolute inset-0 size-full fill-white">
+        <path d="M6 4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14Z" />
+      </svg>
+      <Pointer className="relative size-full" />
+    </span>
+  )
+}
+
 function PictureSetup() {
   return (
     <div className="flex w-full max-w-80 flex-col items-center gap-3">
       <span className="relative flex items-center gap-2 rounded-lg bg-primary px-6 py-2 font-bold text-primary-foreground">
         <Play aria-hidden className="size-5" /> Play
-        <Pointer
-          aria-hidden
-          className="absolute -right-4 -bottom-5 size-9 fill-white text-[#141c4d] motion-safe:animate-[pointer-tap_0.7s_ease-in-out_infinite_alternate]"
-        />
+        <TapHand className="absolute -right-4 -bottom-5 size-9 text-[#141c4d] motion-safe:animate-[pointer-tap_0.7s_ease-in-out_infinite_alternate]" />
       </span>
       {['Team Tito', 'Team Tita', 'Mga Pinsan'].map((name, index) => (
         <span
