@@ -39,7 +39,7 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
     <section
       aria-label="Card"
       onKeyDown={onKeyDown}
-      className="flex flex-col gap-4 rounded-xl bg-card p-5 lg:sticky lg:top-5"
+      className="flex flex-col gap-4 rounded-xl bg-card card-lines p-5 lg:sticky lg:top-5"
     >
       <h2
         style={color}

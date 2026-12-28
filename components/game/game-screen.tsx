@@ -81,9 +81,9 @@ function hostTip(game: Game, theme: Theme): string {
     answer: 'Click every team that got it right, then give the points.',
     powerUp: 'Read it out, then pick a team if it asks.',
     standings: 'See who moved up.',
-    finalIntro: 'Give teams a minute to write their bets.',
+    finalIntro: 'Read the rules out loud. Show the question once every bet is in.',
     finalQuestion: 'Read it out. Teams write their answers under their bets.',
-    finalAnswer: 'Type each team’s bet and mark who was right.',
+    finalAnswer: 'Boards up! Type each team’s bet, then mark who was right.',
     podium: {
       regular: 'That’s the game!',
       christmas: 'Merry Christmas!',
@@ -350,6 +350,7 @@ function GameTable({ game }: { game: Game }) {
             card={board.final}
             color={routeColor(2)}
             answered={phase === 'finalAnswer'}
+            note="Write your answer under your bet."
             crowded={state.teams.length > 6}
             teams={[]}
             onReveal={reveal}

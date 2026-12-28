@@ -41,6 +41,8 @@ type Props = {
   answered: boolean
   /** Leaves more room for the teams under the answer. */
   crowded?: boolean
+  /** A reminder for the teams while they write. */
+  note?: string
   teams: Team[]
   onReveal: () => void
   onPutBack?: () => void
@@ -48,11 +50,13 @@ type Props = {
 }
 
 export function QuestionView(props: Props) {
-  const { title, points, card, color, answered, crowded, teams, onReveal, onPutBack, children } =
-    props
+  const { title, points, card, color, answered, crowded, note, teams, children } = props
+  const { onReveal, onPutBack } = props
   const root = useRef<HTMLElement>(null)
   const [showHint, setShowHint] = useState(false)
   const body = useRef<HTMLDivElement>(null)
+  // The final question has no points. Its bets below need more room than a row of teams.
+  const isFinal = points === undefined
   const image = imageUrlSchema.safeParse(card.image)
   const writers = teams.filter((team) => team.twoGuesses).map((team) => team.name)
 
@@ -108,7 +112,7 @@ export function QuestionView(props: Props) {
       <div
         ref={body}
         data-inside
-        className="relative flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-y-auto text-center"
+        className="relative flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-x-hidden overflow-y-auto text-center"
       >
         <p
           className={cn(
@@ -139,8 +143,14 @@ export function QuestionView(props: Props) {
         {answered && (
           <p
             data-answer
-            className="max-w-[28ch] rounded-2xl bg-white px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-[#141c4d]"
-            style={fitText(card.answer, crowded ? 0.5 : card.question.length > 160 ? 0.6 : 0.85)}
+            className={cn(
+              'rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-(--route-2)',
+              isFinal ? 'max-w-[44ch]' : 'max-w-[28ch]',
+            )}
+            style={fitText(
+              card.answer,
+              crowded ? 0.5 : isFinal || card.question.length > 160 ? 0.6 : 0.85,
+            )}
           >
             {card.answer}
           </p>
@@ -162,6 +172,11 @@ export function QuestionView(props: Props) {
         children
       ) : (
         <footer data-inside className="flex flex-col items-center gap-3">
+          {note && (
+            <p className="text-[clamp(1.1rem,min(2.2vw,4vh),2.25rem)] leading-tight font-bold text-balance">
+              {note}
+            </p>
+          )}
           {writers.length > 0 && (
             <p className="text-lg font-bold">
               Two Guesses: {writers.join(' and ')} can write two answers.

@@ -38,6 +38,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
+  --color-control: var(--control);
   --color-card: var(--card);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -56,9 +57,9 @@
   --dot-warm: rgb(31 79 224 / 0.06);
   --light: rgb(255 255 255 / 0.85);
   --depth: rgb(31 79 224 / 0.08);
-  --spot-middle: #ffffff;
-  --spot-glow: rgb(255 255 255 / 0.4);
-  --spot-edge: rgb(31 79 224 / 0.14);
+  --spot-middle: #e2eaff;
+  --spot-glow: rgb(211 224 255 / 0.5);
+  --spot-edge: rgb(31 79 224 / 0.24);
   --sparkle: #e6a800;
   /* The dark backdrop of a power-up, and the cards on it. */
   --stage: #141c4d;
@@ -72,23 +73,26 @@
   --primary-hover: #1a43c4;
   --outline-lip: #5f6896;
   --foreground: #141c4d;
-  --card: oklch(1 0 0);
+  --card: #b9ccff;
+  /* The pattern on cards and dialogs, and the buttons that sit on them. */
+  --card-line: rgb(255 255 255 / 0.12);
+  --control: #ffffff;
   --card-foreground: #141c4d;
-  --popover: oklch(1 0 0);
+  --popover: #b9ccff;
   --popover-foreground: #141c4d;
   --primary: #1f4fe0;
   --primary-foreground: #ffffff;
   --secondary: #dbe4f7;
   --secondary-foreground: #141c4d;
   --muted: #dfe7f7;
-  --muted-foreground: #4d578a;
+  --muted-foreground: #3a4478;
   --accent: #dfe7f7;
   --accent-foreground: #141c4d;
-  --destructive: #c4210f;
-  --border: #c3cfea;
-  --input: #a9b8de;
+  --destructive: #a51605;
+  --border: #89a2e6;
+  --input: #7389d0;
   --ring: #1f4fe0;
-  --gain: #08794a;
+  --gain: #056339;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -147,6 +151,8 @@
   --outline-lip: #c9a24b;
   --foreground: #fff8e9;
   --card: #174a37;
+  --card-line: rgb(255 255 255 / 0.035);
+  --control: #174a37;
   --card-foreground: #fff8e9;
   --popover: #174a37;
   --popover-foreground: #fff8e9;
@@ -189,6 +195,8 @@
   --outline-lip: #a29bd6;
   --foreground: #fff6dc;
   --card: #221f5c;
+  --card-line: rgb(201 195 242 / 0.07);
+  --control: #221f5c;
   --card-foreground: #fff6dc;
   --popover: #221f5c;
   --popover-foreground: #fff6dc;
@@ -294,6 +302,19 @@
   );
   [data-theme='newYear'] & {
     background-image: radial-gradient(circle, rgb(255 255 255 / 0.13) 28%, transparent 30%);
+    background-size: 1.75rem 1.75rem;
+  }
+}
+
+/* The same pattern for cards and dialogs, soft enough to read long text on. */
+@utility card-lines {
+  background-image: repeating-linear-gradient(
+    115deg,
+    var(--card-line) 0 1.5rem,
+    transparent 1.5rem 3rem
+  );
+  [data-theme='newYear'] & {
+    background-image: radial-gradient(circle, var(--card-line) 28%, transparent 30%);
     background-size: 1.75rem 1.75rem;
   }
 }

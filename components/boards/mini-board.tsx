@@ -18,7 +18,7 @@ export function MiniBoard({ board }: { board: Board }) {
             style={{ ...routeColor(index), animationDelay: `${(index + row) * 45}ms` }}
             className={cn(
               'rounded-xs motion-safe:group-hover/tile:animate-[card-hop_0.45s_ease-out]',
-              cardStatus(card) === 'ready' ? 'bg-(--route)' : 'bg-muted',
+              cardStatus(card) === 'ready' ? 'bg-(--route)' : 'bg-foreground/10',
             )}
           />
         )),

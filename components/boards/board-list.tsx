@@ -184,7 +184,7 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
   return (
     <li
       style={{ animationDelay: `${Math.min(index, 8) * 80}ms` }}
-      className="group/tile flex flex-col gap-4 rounded-2xl border-2 border-border bg-card p-4 shadow-[0_5px_0_var(--border)] motion-safe:animate-[tile-in_0.5s_cubic-bezier(0.34,1.56,0.64,1)_backwards]"
+      className="group/tile flex flex-col gap-4 rounded-2xl border-2 border-border bg-card card-lines p-4 shadow-[0_5px_0_var(--border)] motion-safe:animate-[tile-in_0.5s_cubic-bezier(0.34,1.56,0.64,1)_backwards]"
     >
       <MiniBoard board={board} />
       <div className="flex items-start justify-between gap-2">

@@ -10,13 +10,13 @@ const variants = cva(
         default:
           'border-(--lip) bg-primary text-primary-foreground [--lip:var(--primary-lip)] hover:bg-(--primary-hover)',
         outline:
-          'border-(--lip) bg-card [--lip:var(--outline-lip)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+          'border-(--lip) bg-control [--lip:var(--outline-lip)] hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         ghost:
           'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
         destructive:
-          'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
+          'border-(--lip) bg-control text-destructive [--lip:var(--destructive)] hover:bg-muted focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         // For coloured panels. The edge keeps them visible on every team and category colour.
         panel:
           'border-2 border-white bg-[#141c4d] text-white [--lip:#ffffff] hover:bg-[#33409a] focus-visible:border-white focus-visible:ring-white/70',
