@@ -16,7 +16,7 @@ const variants = cva(
         ghost:
           'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
         destructive:
-          'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
+          'border-(--lip) bg-control text-destructive [--lip:var(--destructive)] hover:bg-muted focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
         // For coloured panels. The edge keeps them visible on every team and category colour.
         panel:
           'border-2 border-white bg-[#141c4d] text-white [--lip:#ffffff] hover:bg-[#33409a] focus-visible:border-white focus-visible:ring-white/70',
