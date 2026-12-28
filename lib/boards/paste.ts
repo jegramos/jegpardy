@@ -96,8 +96,8 @@ export function hasExtras(board: Board) {
 /** Builds a board from rows of: category, question, answer, and optionally points, hint and fun fact. */
 export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult {
   const rows = parseCells(text.replace(/\r\n?/g, '\n'))
-  // Only a column named Topic counts, so the host's own notes in a spare column never show.
-  let topicAt = -1
+  // A sheet that names its columns must name this one, so notes in a spare column never show.
+  let topicAt = SHEET_COLUMNS.length
   if (/^categor(y|ies)$/i.test(rows[0]?.[0] ?? '')) {
     const header = rows.shift()!.map((name) => name.toLowerCase())
     topicAt = header.indexOf(TOPIC_COLUMN.toLowerCase(), SHEET_COLUMNS.length)

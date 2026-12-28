@@ -27,12 +27,12 @@ export function PasteDialog({ open, onClose }: Props) {
           In Google Sheets or Excel, put one question on each row like this. Then copy the cells and
           paste them below.
         </DialogDescription>
-        {/* Six columns don’t fit a phone, so the example scrolls on its own. */}
+        {/* Seven columns don’t fit a phone, so the example scrolls on its own. */}
         <div className="min-w-0 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b">
-                {SHEET_COLUMNS.map((name) => (
+                {[...SHEET_COLUMNS, TOPIC_COLUMN].map((name) => (
                   <th key={name} className="py-1 pr-3">
                     {name}
                   </th>
@@ -48,8 +48,9 @@ export function PasteDialog({ open, onClose }: Props) {
                   '100',
                   'May toyo at suka',
                   'Paborito ng marami',
+                  '',
                 ],
-                [FINAL_ROW, 'Anong taon…', '1898', '', '', ''],
+                [FINAL_ROW, 'Anong taon…', '1898', '', '', '', 'Kasaysayan'],
               ].map((row) => (
                 <tr key={row[0]}>
                   {row.map((cell, index) => (
@@ -64,8 +65,8 @@ export function PasteDialog({ open, onClose }: Props) {
         </div>
         <p className="text-sm text-muted-foreground">
           Points, hints and fun facts are optional. For a final question, write “{FINAL_ROW}” as the
-          category. To show its topic before teams bet, add a seventh column named “{TOPIC_COLUMN}”.
-          If you copied a backup as text, you can paste that here too.
+          category. Teams see its {TOPIC_COLUMN.toLowerCase()} before they bet, and you can leave
+          that column out. If you copied a backup as text, you can paste that here too.
         </p>
         {open && <PasteForm onClose={onClose} />}
       </DialogContent>
