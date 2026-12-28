@@ -24,7 +24,7 @@ export function FinalIntro({ game }: { game: Game }) {
       <div
         className={cn(
           'flex min-h-0 flex-1 flex-col items-center justify-center-safe overflow-y-auto',
-          topic ? 'gap-[1.6vh]' : 'gap-[2.4vh]',
+          topic ? 'gap-[1.3vh]' : 'gap-[2.4vh]',
         )}
       >
         <h2
@@ -51,22 +51,22 @@ export function FinalIntro({ game }: { game: Game }) {
           {finalRules(!!topic).map(({ title, text }, index) => (
             <li
               key={title}
-              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.5rem,1.6vh,1.25rem)] text-white"
+              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.4rem,1.1vh,1.25rem)] text-white"
             >
               <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight text-(--route-2)">
                 {index + 1}. {title}
               </h3>
-              <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] leading-snug font-semibold text-balance">
+              <p className="text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] leading-snug font-semibold text-balance">
                 {text}
               </p>
             </li>
           ))}
         </ol>
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold">
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] font-bold">
           <FinalExample />
         </p>
         <div className="flex flex-col items-center gap-2">
-          <p className="text-[clamp(1rem,min(1.8vw,3.2vh),2rem)] font-bold text-balance">
+          <p className="text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] font-bold text-balance">
             You can bet from 0 up to your score.
             {teams.some((team) => team.score === 0) && ' With 0 points, bet 0 and still answer.'}
           </p>
@@ -75,7 +75,7 @@ export function FinalIntro({ game }: { game: Game }) {
               <li
                 key={team.id}
                 style={teamColor(team.color)}
-                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.25rem,0.8vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.8vh),1.6rem)] font-bold text-(--team-ink) max-sm:px-3"
+                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.2rem,0.6vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.4vh),1.6rem)] font-bold text-(--team-ink) max-sm:px-3"
               >
                 {team.name} <span className="font-sign">{team.score}</span>
               </li>
