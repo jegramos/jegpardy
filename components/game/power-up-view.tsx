@@ -49,6 +49,18 @@ function resultText(roll: number, amount: number, winner: Team, target?: Team) {
   }
 }
 
+/** A team’s name on a tag in its own colour. */
+function TeamName({ team }: { team: Team }) {
+  return (
+    <span
+      style={teamColor(team.color)}
+      className="inline-block rounded-xl bg-(--team) px-[0.4em] py-[0.1em] text-(--team-ink) ring-2 ring-white/70"
+    >
+      {team.name}
+    </span>
+  )
+}
+
 /** The title slams in, a team is drawn, a light runs over the power-ups, and one is shown. */
 type Stage = 'title' | 'team' | 'spin' | 'shown'
 
@@ -173,8 +185,9 @@ export function PowerUpView({ game }: { game: Game }) {
   )
 
   const drawing = stage === 'team' && contenders.length > 1 && !decided
-  // The background takes a team’s colour once, when the draw is over.
-  const team = stage === 'title' || drawing ? null : winner
+  // The background takes the team’s colour to announce it. The power-ups themselves are on
+  // dark blue, so the highlight stands out whichever colour the team is.
+  const team = stage === 'team' && !drawing ? winner : null
   const powerUp = roll !== null && stage === 'shown' ? powerUpFor(roll) : null
   const targets = powerUp?.target ? targetsFor(state, powerUp.target) : []
   const Icon = POWER_ICONS[powerUp?.roll ?? 1]
@@ -187,7 +200,7 @@ export function PowerUpView({ game }: { game: Game }) {
         {
           ...(team
             ? teamColor(team.color)
-            : ({ '--team': '#141c4d', '--team-ink': '#ffffff' } as CSSProperties)),
+            : ({ '--team': 'var(--stage)', '--team-ink': '#ffffff' } as CSSProperties)),
           '--hero-ray': 'rgb(255 255 255 / 0.12)',
         } as CSSProperties
       }
@@ -221,7 +234,7 @@ export function PowerUpView({ game }: { game: Game }) {
               aria-hidden
               className="relative w-[calc(100%-3.5rem)] max-w-2xl shrink-0 [--card:clamp(4.5rem,15vh,9rem)] sm:w-[calc(100%-7rem)]"
             >
-              <div className="h-[calc(var(--card)*3)] overflow-hidden rounded-2xl bg-white">
+              <div className="h-[calc(var(--card)*3)] overflow-hidden rounded-2xl bg-(--stage-card)">
                 <ul ref={reel}>
                   {cards.map((option, index) => (
                     <li key={index} className="h-(--card) p-1.5">
@@ -238,7 +251,7 @@ export function PowerUpView({ game }: { game: Game }) {
                 </ul>
               </div>
               {/* The window that the reel stops in. */}
-              <span className="absolute -inset-x-2 top-(--card) h-(--card) rounded-2xl border-[6px] border-(--route-2) shadow-[0_0_0_3px_#141c4d]" />
+              <span className="absolute inset-x-0 top-(--card) h-(--card) rounded-[calc(var(--radius-xl)+6px)] border-[6px] border-(--stage) shadow-[0_0_0_4px_#ffffff]" />
               <Play className="absolute top-1/2 -left-7 size-9 -translate-y-1/2 fill-(--route-2) text-[#141c4d] sm:-left-12 sm:size-14" />
               <Play className="absolute top-1/2 -right-7 size-9 -translate-y-1/2 rotate-180 fill-(--route-2) text-[#141c4d] sm:-right-12 sm:size-14" />
             </div>
@@ -262,7 +275,7 @@ export function PowerUpView({ game }: { game: Game }) {
         {stage === 'spin' && (
           <>
             <h2 className="font-sign text-[clamp(1.5rem,4vw,4rem)] leading-none wrap-anywhere">
-              {winner.name} gets…
+              <TeamName team={winner} /> gets…
             </h2>
             <ul
               aria-hidden
@@ -274,10 +287,10 @@ export function PowerUpView({ game }: { game: Game }) {
                   <li key={side} data-slam>
                     <div
                       className={cn(
-                        'flex h-[clamp(5rem,20vh,12rem)] flex-col items-center justify-center gap-2 rounded-2xl border-4 border-[#141c4d] font-sign text-[clamp(0.9rem,2vw,2rem)] leading-none',
+                        'flex h-[clamp(5rem,20vh,12rem)] flex-col items-center justify-center gap-2 rounded-2xl border-4 font-sign text-[clamp(0.9rem,2vw,2rem)] leading-none',
                         lit === index
-                          ? 'scale-108 bg-(--route-2) text-[#141c4d]'
-                          : 'bg-white text-[#141c4d]',
+                          ? 'scale-108 border-(--route-2) bg-(--route-2) text-[#141c4d]'
+                          : 'border-(--stage-edge) bg-(--stage-card) text-white',
                       )}
                     >
                       <TileIcon className="size-[clamp(1.75rem,6vh,4rem)]" strokeWidth={2.5} />
@@ -293,7 +306,7 @@ export function PowerUpView({ game }: { game: Game }) {
         {powerUp && (
           <>
             <p data-slam className="text-[clamp(1.1rem,2.2vw,2.25rem)] font-bold wrap-anywhere">
-              {winner.name} gets
+              <TeamName team={winner} /> gets
             </p>
             <div
               data-slam
@@ -352,7 +365,7 @@ export function PowerUpView({ game }: { game: Game }) {
             autoFocus
             data-continue
             variant="panel"
-            className="h-12 px-8 text-lg"
+            className="h-12 border-(--route-2) bg-(--route-2) px-8 text-lg text-[#141c4d] hover:bg-(--route-2) hover:brightness-110"
             onClick={() => act({ type: 'continue' })}
           >
             Continue
@@ -363,7 +376,7 @@ export function PowerUpView({ game }: { game: Game }) {
       {stage !== 'shown' && (
         <Button
           variant="panel-secondary"
-          className="absolute right-4 bottom-4"
+          className="absolute right-4 bottom-4 border-(--stage-edge) bg-(--stage-card) text-white hover:bg-(--stage-card) hover:text-white hover:brightness-125"
           onClick={() => {
             show.current?.kill()
             finish()
