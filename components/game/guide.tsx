@@ -20,7 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { POWER_UPS } from '@/lib/game/power-ups'
 import { useGameStore } from '@/lib/game/store'
 import { cn } from '@/lib/utils'
-import { FINAL_RULES, FinalExample } from './final-rules'
+import { finalRules, FinalExample } from './final-rules'
 import { POWER_ICONS } from './power-up-view'
 import { teamColor } from './team-color'
 
@@ -205,7 +205,7 @@ function PictureFinal() {
   return (
     <div className="flex w-full flex-col gap-1.5">
       <ol className="flex flex-col gap-1.5 text-left">
-        {FINAL_RULES.map(({ title, text }, index) => (
+        {finalRules(true).map(({ title, text }, index) => (
           <li key={title} className="rounded-lg bg-(--stage) polka-dots px-3 py-2 text-white">
             <strong className="block font-sign leading-tight font-normal text-(--route-2)">
               {index + 1}. {title}
@@ -282,7 +282,7 @@ const STEPS: Step[] = [
   {
     icon: Coins,
     title: 'Bet on the final question',
-    text: 'It comes after the last card, if the board has one. Teams can bet from 0 up to their score. Don’t want it? Switch it off when you set up the game.',
+    text: 'It comes after the last card, if the board has one. Add a topic in the editor and teams see it before they bet, from 0 up to their score. You can switch it off when you set up the game.',
     picture: <PictureFinal />,
   },
   {

@@ -1,10 +1,19 @@
 import { newId } from '@/lib/id'
 import { pointsForRow } from './board'
-import { MAX_COLUMNS, MAX_ROWS, type Board, type Card, type FinalQuestion } from './schema'
+import {
+  LONGEST_TOPIC,
+  MAX_COLUMNS,
+  MAX_ROWS,
+  type Board,
+  type Card,
+  type FinalQuestion,
+} from './schema'
 
 export const SHEET_COLUMNS = ['Category', 'Question', 'Answer', 'Points', 'Hint', 'Fun fact']
 /** A row with this category is the board's final question. */
 export const FINAL_ROW = 'Final question'
+/** An extra last column that only the final question's row uses. */
+export const TOPIC_COLUMN = 'Topic'
 
 export type PasteResult = { ok: true; board: Board } | { ok: false; error: string }
 
@@ -64,10 +73,17 @@ export function boardToCells(board: Board): string {
     ]),
   )
   const { final } = board
+  const header = [...SHEET_COLUMNS]
   if (final && (final.question.trim() || final.answer.trim())) {
-    rows.push([FINAL_ROW, final.question, final.answer, '', final.hint ?? '', final.fact ?? ''])
+    const row = [FINAL_ROW, final.question, final.answer, '', final.hint ?? '', final.fact ?? '']
+    // Boards without a topic copy exactly as they did before topics existed.
+    if (final.topic) {
+      header.push(TOPIC_COLUMN)
+      row.push(final.topic)
+    }
+    rows.push(row)
   }
-  return [SHEET_COLUMNS, ...rows].map((row) => row.map(toCell).join('\t')).join('\n')
+  return [header, ...rows].map((row) => row.map(toCell).join('\t')).join('\n')
 }
 
 /** Whether the board has parts that don't fit in the spreadsheet columns. */
@@ -80,7 +96,16 @@ export function hasExtras(board: Board) {
 /** Builds a board from rows of: category, question, answer, and optionally points, hint and fun fact. */
 export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult {
   const rows = parseCells(text.replace(/\r\n?/g, '\n'))
-  if (/^categor(y|ies)$/i.test(rows[0]?.[0] ?? '')) rows.shift()
+  // Only a column named Topic counts, so the host's own notes in a spare column never show.
+  let topicAt = -1
+  if (/^categor(y|ies)$/i.test(rows[0]?.[0] ?? '')) {
+    topicAt = rows
+      .shift()!
+      .findIndex(
+        (name, index) =>
+          index >= SHEET_COLUMNS.length && name.toLowerCase() === TOPIC_COLUMN.toLowerCase(),
+      )
+  }
   if (!rows.length) return { ok: false, error: 'Paste at least one row.' }
 
   const categories = new Map<string, Card[]>()
@@ -108,7 +133,11 @@ export function boardFromPaste(text: string, name = 'Pasted board'): PasteResult
     const extra = { ...(hint && { hint }), ...(fact && { fact }) }
     if (isFinal) {
       if (final) return { ok: false, error: `Row ${index + 1} is a second final question.` }
-      final = { question, answer, ...extra }
+      const topic = row[topicAt] ?? ''
+      if (topic.length > LONGEST_TOPIC) {
+        return { ok: false, error: `The topic can be up to ${LONGEST_TOPIC} characters long.` }
+      }
+      final = { ...(topic && { topic }), question, answer, ...extra }
       continue
     }
     const value = Number(points.replace(/,/g, ''))

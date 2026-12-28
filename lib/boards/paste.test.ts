@@ -1,6 +1,6 @@
 import { exportBoards, importBoards } from './transfer'
 import { createBoard } from './board'
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { boardFromPaste, boardToCells } from './paste'
 import { boardSchema, type Board } from './schema'
 
@@ -130,4 +130,41 @@ test('new boards stop at 6 by 6, and bigger backups still restore', () => {
 
   const big = createBoard('Old', 8, 8)
   expect(importBoards(exportBoards([big])).ok).toBe(true)
+})
+
+describe('the final question’s topic', () => {
+  const oldHeader = line('Category', 'Question', 'Answer', 'Points', 'Hint', 'Fun fact')
+  const withTopic = [
+    line('Category', 'Question', 'Answer', 'Points', 'Hint', 'Fun fact', 'Topic'),
+    line('Food', 'Q1', 'A1'),
+    line('Final question', 'FQ', 'FA', '', '', '', 'Animals'),
+  ].join('\n')
+
+  test('comes from its own column and copies back', () => {
+    const result = boardFromPaste(withTopic)
+    if (!result.ok) throw new Error(result.error)
+    expect(result.board.final).toEqual({ topic: 'Animals', question: 'FQ', answer: 'FA' })
+    const copied = boardFromPaste(boardToCells(result.board))
+    if (!copied.ok) throw new Error(copied.error)
+    expect(copied.board.final).toEqual(result.board.final)
+  })
+
+  test('is missing from sheets made before, even with notes in a spare column', () => {
+    for (const header of [[oldHeader], []]) {
+      const result = boardFromPaste(
+        [
+          ...header,
+          line('Food', 'Q1', 'A1'),
+          line('Final question', 'FQ', 'FA', '500', '', '', 'my note'),
+        ].join('\n'),
+      )
+      if (!result.ok) throw new Error(result.error)
+      expect(result.board.final).toEqual({ question: 'FQ', answer: 'FA' })
+      expect(boardToCells(result.board).split('\n')[0]).toBe(oldHeader)
+    }
+  })
+
+  test('can’t be too long for the big screen', () => {
+    expect(boardFromPaste(withTopic.replace('Animals', 'a'.repeat(101))).ok).toBe(false)
+  })
 })

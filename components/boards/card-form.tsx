@@ -7,18 +7,18 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { imageUrlSchema, type Card } from '@/lib/boards/schema'
+import { imageUrlSchema, LONGEST_TOPIC, type Card } from '@/lib/boards/schema'
 import { useStorageStatus } from '@/lib/storage'
 
 type Props = {
   /** The final question has no points: teams bet their own. */
-  card: Omit<Card, 'points'> & { points?: number }
+  card: Omit<Card, 'points'> & { points?: number; topic?: string }
   /** Changes with the selected card, so half-typed numbers don't carry over. */
   cardKey: string
   category: string
   color: CSSProperties
   questionRef: RefObject<HTMLTextAreaElement | null>
-  onChange: (changes: Partial<Card>) => void
+  onChange: (changes: Partial<Card & { topic: string }>) => void
   /** Missing on the last card. */
   onNext?: () => void
 }
@@ -62,6 +62,25 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
           </>
         )}
       </p>
+
+      {card.points === undefined && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="topic">
+            Topic <span className="font-sans font-medium text-muted-foreground">(optional)</span>
+          </Label>
+          <Input
+            id="topic"
+            value={card.topic ?? ''}
+            maxLength={LONGEST_TOPIC}
+            placeholder="Animals, 90s songs, our family"
+            aria-describedby="topic-note"
+            onChange={(event) => onChange({ topic: event.target.value || undefined })}
+          />
+          <p id="topic-note" className="text-sm text-muted-foreground">
+            Teams see this before they bet, so don’t give the answer away.
+          </p>
+        </div>
+      )}
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="question">Question</Label>

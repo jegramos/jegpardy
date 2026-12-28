@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { countCards } from '@/lib/boards/board'
-import { boardFromPaste, FINAL_ROW, SHEET_COLUMNS } from '@/lib/boards/paste'
+import { boardFromPaste, FINAL_ROW, SHEET_COLUMNS, TOPIC_COLUMN } from '@/lib/boards/paste'
 import { useBoardStore } from '@/lib/boards/store'
 import { importBoards } from '@/lib/boards/transfer'
 import { useStorageStatus } from '@/lib/storage'
@@ -64,7 +64,8 @@ export function PasteDialog({ open, onClose }: Props) {
         </div>
         <p className="text-sm text-muted-foreground">
           Points, hints and fun facts are optional. For a final question, write “{FINAL_ROW}” as the
-          category. If you copied a backup as text, you can paste that here too.
+          category. To show its topic before teams bet, add a seventh column named “{TOPIC_COLUMN}”.
+          If you copied a backup as text, you can paste that here too.
         </p>
         {open && <PasteForm onClose={onClose} />}
       </DialogContent>
@@ -140,7 +141,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
               : backup.error)}
           {result &&
             (result.ok
-              ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}${result.board.final ? ', and a final question' : ''}.`
+              ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}${result.board.final ? ', and a final question' : ''}${result.board.final?.topic ? ` about “${result.board.final.topic}”` : ''}.`
               : result.error)}
         </p>
         <Button size="lg" type="submit" disabled={!(backup ?? result)?.ok}>

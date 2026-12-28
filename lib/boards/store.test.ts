@@ -27,6 +27,18 @@ test('boards survive a reload', async () => {
   })
 })
 
+test('boards saved before topics existed open unchanged', async () => {
+  const board = {
+    ...createBoard('New Year 2027'),
+    final: { question: 'FQ', answer: 'FA', seconds: 60 },
+  }
+  const saved = { boards: [board], lastExportedAt: 1, seeded: [] }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: saved, version: 1 }))
+  await useBoardStore.persist.rehydrate()
+  expect(useBoardStore.getState().boards).toEqual([board])
+  expect(useBoardStore.getState().foundUnreadable).toBe(false)
+})
+
 test.each(['{broken', '{"state":{"boards":[{"id":"x"}]},"version":1}'])(
   'unreadable data is kept aside: %s',
   async (raw) => {
