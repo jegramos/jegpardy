@@ -73,12 +73,12 @@
   --primary-hover: #1a43c4;
   --outline-lip: #5f6896;
   --foreground: #141c4d;
-  --card: #c3d4ff;
+  --card: #b9ccff;
   /* The pattern on cards and dialogs, and the buttons that sit on them. */
-  --card-line: rgb(255 255 255 / 0.2);
+  --card-line: rgb(255 255 255 / 0.12);
   --control: #ffffff;
   --card-foreground: #141c4d;
-  --popover: #c3d4ff;
+  --popover: #b9ccff;
   --popover-foreground: #141c4d;
   --primary: #1f4fe0;
   --primary-foreground: #ffffff;
@@ -88,9 +88,9 @@
   --muted-foreground: #3a4478;
   --accent: #dfe7f7;
   --accent-foreground: #141c4d;
-  --destructive: #b01a0a;
-  --border: #93abe8;
-  --input: #7d93d6;
+  --destructive: #a51605;
+  --border: #89a2e6;
+  --input: #7389d0;
   --ring: #1f4fe0;
   --gain: #056339;
   --chart-1: oklch(0.87 0 0);
