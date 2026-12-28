@@ -357,7 +357,7 @@ export function PowerUpView({ game }: { game: Game }) {
             autoFocus
             data-continue
             variant="panel"
-            className="h-12 border-[#8a6100] bg-[#d69a00] px-8 text-lg text-[#141c4d] [--lip:#8a6100] hover:bg-[#d69a00] hover:brightness-110 focus-visible:border-[#8a6100] focus-visible:ring-[#ffc91f]/50"
+            className="h-12 border-[#b86e00] bg-[#ffb300] px-8 text-lg font-extrabold text-[#141c4d] [--lip:#b86e00] hover:bg-[#ffb300] hover:brightness-110 focus-visible:border-[#b86e00] focus-visible:ring-[#ffc91f]/50"
             onClick={() => act({ type: 'continue' })}
           >
             Continue
