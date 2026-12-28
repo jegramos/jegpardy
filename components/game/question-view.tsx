@@ -110,7 +110,7 @@ export function QuestionView(props: Props) {
       <div
         ref={body}
         data-inside
-        className="relative flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-y-auto text-center"
+        className="relative flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2vh] overflow-x-hidden overflow-y-auto text-center"
       >
         <p
           className={cn(
