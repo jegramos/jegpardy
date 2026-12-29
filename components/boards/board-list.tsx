@@ -31,6 +31,7 @@ import { ConfirmDialog, type Confirmation } from './confirm-dialog'
 import { copyText, downloadBoards } from './download'
 import { MiniBoard } from './mini-board'
 import { PasteDialog } from './paste-dialog'
+import { useOpenBoard } from './use-open-board'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -39,7 +40,7 @@ const WHICH_BUTTON =
 
 export function BoardList() {
   const { boards, ready, lastExportedAt, addBoard, addImported, markExported } = useBoardStore()
-  const router = useRouter()
+  const { opening, openBoard } = useOpenBoard()
   const [pasting, setPasting] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -73,8 +74,8 @@ export function BoardList() {
   }
 
   const newBoard = (
-    <Button size="lg" disabled={!ready} onClick={() => router.push(`/boards/${addBoard()}`)}>
-      <Plus /> New board
+    <Button size="lg" disabled={!ready || opening} onClick={() => openBoard(addBoard())}>
+      <Plus /> {opening ? 'Opening…' : 'New board'}
     </Button>
   )
   const pasteButton = (

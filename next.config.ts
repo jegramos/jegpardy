@@ -28,6 +28,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ownAddresses,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Pages hold no data from the server, so one that is loaded early stays good for a day.
+    // The default is 5 minutes, after which opening a board waits for the server again.
+    staleTimes: { static: 24 * 60 * 60 },
+  },
   // The build would otherwise carry a copy of the private boards, answers included.
   outputFileTracingExcludes: { '/*': ['./seeds/**/*'] },
   poweredByHeader: false,
