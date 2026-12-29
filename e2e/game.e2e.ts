@@ -140,3 +140,34 @@ test('survives a refresh without a connection', async ({ page, context }) => {
   await page.locator('button[data-card="0-0"]').click()
   await expect(page.getByRole('button', { name: 'Show answer' })).toBeVisible()
 })
+
+test.describe('opening the editor', () => {
+  // Playwright can't hold back requests that pass through a service worker.
+  // On a screen this low, no link to a board is in view to load the editor early.
+  test.use({ viewport: sizes.sideways, serviceWorkers: 'block' })
+
+  test('opens a new board without the server, even after a long wait', async ({ page }) => {
+    await page.clock.install()
+    await openHome(page)
+    await page.waitForLoadState('networkidle')
+    await page.route('**/boards/**', () => {})
+    await page.clock.fastForward('01:00:00')
+    await page.getByRole('button', { name: 'New board', exact: true }).click()
+    await expect(page.getByLabel('Board name')).toHaveValue('New board')
+  })
+
+  test('shows that a board is opening and makes only one', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/boards/**', async (route) => {
+      await held
+      await route.continue()
+    })
+    await openHome(page)
+    await page.getByRole('button', { name: 'New board', exact: true }).dblclick()
+    await expect(page.getByRole('button', { name: 'Opening…' })).toBeDisabled()
+    await expect(page.getByRole('link', { name: 'Edit New board' })).toHaveCount(1)
+    release()
+    await expect(page.getByLabel('Board name')).toHaveValue('New board')
+  })
+})

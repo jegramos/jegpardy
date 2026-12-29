@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -14,6 +13,7 @@ import { useBoardStore } from '@/lib/boards/store'
 import { importBoards } from '@/lib/boards/transfer'
 import { useStorageStatus } from '@/lib/storage'
 import { SheetExample } from './sheet-example'
+import { useOpenBoard } from './use-open-board'
 
 type Props = { open: boolean; onClose: () => void }
 
@@ -45,7 +45,7 @@ export function PasteDialog({ open, onClose }: Props) {
 
 function PasteForm({ onClose }: { onClose: () => void }) {
   const addImported = useBoardStore((state) => state.addImported)
-  const router = useRouter()
+  const { opening, openBoard } = useOpenBoard()
   const [name, setName] = useState('')
   const [text, setText] = useState('')
   // A backup copied as text is a whole file, not spreadsheet cells.
@@ -62,7 +62,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
     const count = backup.boards.length
     const what = count === 1 ? `“${backup.boards[0].name}”` : `${count} boards`
     if (!useStorageStatus.getState().saveFailed) toast.success(`Restored and saved ${what}`)
-    if (count === 1) router.push(`/boards/${backup.boards[0].id}`)
+    if (count === 1) openBoard(backup.boards[0].id)
     else onClose()
   }
 
@@ -77,7 +77,7 @@ function PasteForm({ onClose }: { onClose: () => void }) {
         if (!useStorageStatus.getState().saveFailed) {
           toast.success(`Created and saved “${result.board.name}”`)
         }
-        router.push(`/boards/${result.board.id}`)
+        openBoard(result.board.id)
       }}
     >
       <div className="flex flex-col gap-2">
@@ -114,8 +114,8 @@ function PasteForm({ onClose }: { onClose: () => void }) {
               ? `Found ${countCards(result.board).ready} questions in ${result.board.columns.length} ${result.board.columns.length === 1 ? 'category' : 'categories'}${result.board.final ? ', and a final question' : ''}${result.board.final?.topic ? ` about “${result.board.final.topic}”` : ''}.`
               : result.error)}
         </p>
-        <Button size="lg" type="submit" disabled={!(backup ?? result)?.ok}>
-          {backup ? 'Add boards' : 'Create board'}
+        <Button size="lg" type="submit" disabled={!(backup ?? result)?.ok || opening}>
+          {opening ? 'Opening…' : backup ? 'Add boards' : 'Create board'}
         </Button>
       </div>
     </form>
