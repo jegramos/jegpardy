@@ -16,6 +16,7 @@ import { hasFinal } from '@/lib/game/engine'
 import type { Settings } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { newId } from '@/lib/id'
+import { prepareSound } from '@/lib/sound'
 import { MAX_TEAMS, MIN_TEAMS } from '@/lib/game/schema'
 import { nameProblem, newRow, TeamRows, type TeamRow } from './team-rows'
 import { ThemePicker } from './theme-picker'
@@ -67,6 +68,8 @@ function Setup({ board }: { board: Board }) {
 
   function begin() {
     const go = () => {
+      // Starting the sound system stalls the screen, so do it before the cards are dealt.
+      prepareSound()
       start(board, rows, settings)
       startStarting(() => router.push('/play'))
     }
