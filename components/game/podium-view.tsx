@@ -19,10 +19,13 @@ import { teamColor } from './team-color'
 
 const names = (teams: Team[]) => teams.map((team) => team.name).join(' and ')
 
-/** Long names and big ties get smaller type, so everyone fits above the step. */
-/** All steps go by the longest name, so a short one in 3rd never outgrows the winner. */
-function nameSize(tied: Team[], first: boolean, longest: number): CSSProperties {
-  const scale = (first ? 1 : 0.86) * Math.min(1, 18 / longest) * Math.min(1, 3 / tied.length)
+/**
+ * Long names and big ties get smaller type. All steps go by the longest name, so a short one in
+ * 3rd never outgrows the winner. A step on its own has the whole width.
+ */
+function nameSize(tied: Team[], first: boolean, longest: number, alone: boolean): CSSProperties {
+  const scale =
+    (first ? 1 : 0.86) * Math.min(1, 18 / longest) * Math.min(1, (alone ? 6 : 3) / tied.length)
   // The rem term keeps names readable on a phone, where vw alone is tiny.
   return { fontSize: `max(1rem, ${1.7 * scale}rem, min(${3.8 * scale}vw, ${7 * scale}vh))` }
 }
@@ -119,7 +122,7 @@ export function PodiumView({ game }: { game: Game }) {
       <h2 className="sr-only">
         {names(steps[0])} {steps[0].length > 1 ? 'win' : 'wins'}
       </h2>
-      <ol className="relative flex min-h-[40vh] w-full max-w-5xl flex-1 items-end justify-center gap-3">
+      <ol className="relative flex w-full max-w-5xl shrink-0 grow basis-[40vh] justify-center gap-3">
         {/* One tree on the same ground as the steps, only where there is room beside them. */}
         {theme === 'christmas' && (
           <li aria-hidden className="absolute right-full bottom-0 mr-3 hidden xl:block">
@@ -130,23 +133,29 @@ export function PodiumView({ game }: { game: Game }) {
           <li
             key={index}
             data-step={index}
-            className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2"
+            className="flex min-w-0 flex-1 flex-col justify-end gap-2"
           >
-            <div data-name className="flex flex-col items-center gap-1 text-center">
+            <div
+              data-name
+              className="flex shrink-0 flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center"
+            >
               {index === 0 && (
-                <Crown className="size-[clamp(3.5rem,min(11vw,17vh),11rem)] motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
+                // A row of its own, above tied names that sit side by side.
+                <div className="flex w-full justify-center">
+                  <Crown className="size-[clamp(3.5rem,min(11vw,17vh),11rem)] motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
+                </div>
               )}
               {steps[index].map((team) => (
                 <p
                   key={team.id}
                   className="line-clamp-3 px-1 leading-tight font-extrabold wrap-anywhere sm:px-3"
-                  style={nameSize(steps[index], index === 0, longest)}
+                  style={nameSize(steps[index], index === 0, longest, steps.length === 1)}
                 >
                   {team.name}
                 </p>
               ))}
             </div>
-            <div className="flex h-[55%] shrink-0 items-end">
+            <div className="flex min-h-24 shrink basis-[55%] items-end short:min-h-16">
               <div
                 data-block
                 style={teamColor(steps[index][0].color)}
