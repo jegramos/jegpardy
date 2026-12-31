@@ -90,7 +90,15 @@ export function QuestionView(props: Props) {
   useGSAP(
     () => {
       if (!answered || reducedMotion()) return
-      gsap.from('[data-answer]', { scale: 0.6, opacity: 0, duration: 0.5, ease: 'back.out(2)' })
+      // The answer flips up like a card on the board.
+      gsap.from('[data-answer]', {
+        rotationX: -90,
+        transformPerspective: 700,
+        opacity: 0,
+        duration: 0.6,
+        ease: 'back.out(1.7)',
+        stagger: 0.2,
+      })
     },
     { scope: root, dependencies: [answered] },
   )
