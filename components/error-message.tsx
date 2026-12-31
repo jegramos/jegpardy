@@ -44,6 +44,12 @@ export function ErrorMessage({ error, retry }: { error: unknown; retry: () => vo
       <Button size="lg" variant="outline" onClick={reloadAtHome}>
         Go to your boards
       </Button>
+      {/* What broke, so a screenshot of this page is enough to find it. */}
+      {error instanceof Error && (
+        <p className="w-full text-xs wrap-anywhere text-muted-foreground">
+          Details: {`${error.name}: ${error.message}`.slice(0, 200)}
+        </p>
+      )}
     </FullPageMessage>
   )
 }
