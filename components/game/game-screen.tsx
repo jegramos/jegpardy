@@ -57,7 +57,8 @@ import { TeamsDialog } from './teams-dialog'
 
 /** Fireworks in the empty corners above the second and third steps. */
 function PodiumDecor({ theme }: { theme: Theme }) {
-  const size = 'fixed top-[11%] size-28 sm:size-48'
+  // Lower on a phone, where the buttons wrap onto their own line.
+  const size = 'fixed top-[17%] size-28 sm:top-[11%] sm:size-48'
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 spotlight">
       <Sparkles />
@@ -275,6 +276,7 @@ function GameTable({ game }: { game: Game }) {
             <Button
               size="icon-lg"
               variant="outline"
+              className="max-sm:size-11"
               aria-label="Full screen"
               title="Full screen"
               onClick={() => {
@@ -291,7 +293,14 @@ function GameTable({ game }: { game: Game }) {
           {leaving && <Leaving />}
           <DropdownMenu onOpenChangeComplete={onOpenChangeComplete}>
             <DropdownMenuTrigger
-              render={<Button size="icon-lg" variant="outline" aria-label="Game menu" />}
+              render={
+                <Button
+                  size="icon-lg"
+                  variant="outline"
+                  className="max-sm:size-11"
+                  aria-label="Game menu"
+                />
+              }
             >
               <EllipsisVertical />
             </DropdownMenuTrigger>
@@ -401,7 +410,13 @@ function SoundMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button size="icon-lg" variant="outline" aria-label={`Sound: ${label}`} title={label} />
+          <Button
+            size="icon-lg"
+            variant="outline"
+            className="max-sm:size-11"
+            aria-label={`Sound: ${label}`}
+            title={label}
+          />
         }
       >
         <Icon />
@@ -425,7 +440,14 @@ function ToolButton({
   ...props
 }: ComponentProps<typeof Button> & { label: string }) {
   return (
-    <Button size="lg" variant="outline" aria-label={label} title={label} {...props}>
+    <Button
+      size="lg"
+      variant="outline"
+      className="max-sm:size-11"
+      aria-label={label}
+      title={label}
+      {...props}
+    >
       {children}
       <span className="hidden lg:inline">{label}</span>
     </Button>

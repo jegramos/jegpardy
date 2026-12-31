@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
@@ -114,8 +114,10 @@ export function FinalIntro({ game }: { game: Game }) {
 export function FinalMarks({ game }: { game: Game }) {
   const act = useGameStore((state) => state.act)
   const { teams } = game.state
-  const [bets, setBets] = useState<Record<string, string>>({})
-  const [right, setRight] = useState<string[]>([])
+  // Saved with the game, so undo or a refresh doesn't mean typing every bet again.
+  const { bets, right } = useGameStore((state) => state.finalDraft)
+  const setFinalDraft = useGameStore((state) => state.setFinalDraft)
+  const setRight = (next: string[]) => setFinalDraft({ bets, right: next })
 
   // One line per team, so many teams still leave room for the answer.
   const compact = teams.length > 6
@@ -125,7 +127,7 @@ export function FinalMarks({ game }: { game: Game }) {
   const tooHigh = teams.filter((team) => Number(bets[team.id] ?? 0) > team.score)
 
   function bet(teamId: string, points: string) {
-    setBets({ ...bets, [teamId]: points.replace(/\D/g, '').slice(0, 7) })
+    setFinalDraft({ bets: { ...bets, [teamId]: points.replace(/\D/g, '').slice(0, 7) }, right })
   }
 
   function finish() {
