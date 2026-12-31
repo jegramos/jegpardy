@@ -10,9 +10,26 @@ function reloadAtHome() {
   window.location.assign('/')
 }
 
+const RELOADED_KEY = 'jegpardy:reloaded-at'
+
+/** Part of the app didn't download, on weak Wi-Fi or just after an update. A reload fetches it. */
+function reloadIfAFileWasMissing(error: unknown) {
+  if (!(error instanceof Error)) return
+  if (!/chunk|module script|imported module/i.test(`${error.name} ${error.message}`)) return
+  try {
+    // Only once a minute, so a file that stays missing can't keep reloading the page.
+    if (Date.now() - Number(sessionStorage.getItem(RELOADED_KEY)) < 60_000) return
+    sessionStorage.setItem(RELOADED_KEY, String(Date.now()))
+  } catch {
+    return
+  }
+  window.location.reload()
+}
+
 export function ErrorMessage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error)
+    reloadIfAFileWasMissing(error)
   }, [error])
 
   return (
