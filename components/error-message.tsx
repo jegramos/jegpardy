@@ -36,7 +36,7 @@ export function ErrorMessage({ error, retry }: { error: unknown; retry: () => vo
     <FullPageMessage
       tiles="OOPS"
       title="Something went wrong"
-      text="Your boards and scores are still saved in this browser. Try again first. If that doesn’t work, go to your boards and resume the game from there."
+      text="Your boards and scores are safe. Try again or go to your boards."
     >
       <Button size="lg" onClick={retry}>
         Try again

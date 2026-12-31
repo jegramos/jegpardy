@@ -1,8 +1,9 @@
 'use client'
 
-import { Check, TriangleAlert } from 'lucide-react'
+import { Check, Play, TriangleAlert } from 'lucide-react'
 import { useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
-import { Button } from '@/components/ui/button'
+import Link from '@/components/link'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,9 +22,20 @@ type Props = {
   onChange: (changes: Partial<Card & { topic: string }>) => void
   /** Missing on the last card. */
   onNext?: () => void
+  /** Where the board is played from. */
+  playHref: string
 }
 
-export function CardForm({ card, cardKey, category, color, questionRef, onChange, onNext }: Props) {
+export function CardForm({
+  card,
+  cardKey,
+  category,
+  color,
+  questionRef,
+  onChange,
+  onNext,
+  playHref,
+}: Props) {
   const saveFailed = useStorageStatus((state) => state.saveFailed)
   const image = card.image ?? ''
   const imageCheck = imageUrlSchema.safeParse(image)
@@ -58,7 +70,7 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
         ) : (
           <>
             <Check className="size-4 shrink-0" />
-            Saves as you type. No save button needed.
+            Saves as you type.
           </>
         )}
       </p>
@@ -72,12 +84,12 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
             id="topic"
             value={card.topic ?? ''}
             maxLength={LONGEST_TOPIC}
-            placeholder="Animals, 90s songs, our family"
+            placeholder="e.g. Animals"
             aria-describedby="topic-note"
             onChange={(event) => onChange({ topic: event.target.value || undefined })}
           />
           <p id="topic-note" className="text-sm text-muted-foreground">
-            Teams see this before they bet, so don’t give the answer away.
+            Shown before bets. Don’t give it away.
           </p>
         </div>
       )}
@@ -198,12 +210,20 @@ export function CardForm({ card, cardKey, category, color, questionRef, onChange
             Always hide a power-up here
           </label>
 
-          <Button size="lg" disabled={!onNext} onClick={onNext}>
-            Next card
-          </Button>
-          <p className="-mt-2 text-center text-xs text-muted-foreground">
-            Or press Ctrl + Enter (⌘ + Enter on a Mac)
-          </p>
+          {onNext ? (
+            <>
+              <Button size="lg" onClick={onNext}>
+                Next card
+              </Button>
+              <p className="-mt-2 text-center text-xs text-muted-foreground">
+                Or press Ctrl or ⌘ + Enter
+              </p>
+            </>
+          ) : (
+            <Link href={playHref} className={buttonVariants({ size: 'lg' })}>
+              <Play /> Play this board
+            </Link>
+          )}
         </>
       )}
     </section>

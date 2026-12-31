@@ -17,7 +17,7 @@ export function TeamsDialog({ open, teams, onClose }: Props) {
           Teams and scores
         </DialogTitle>
         <DialogDescription>
-          Fix a score, rename a team, or add one that arrived late. You can undo this.
+          Fix a score or name. Add a late team. Undo works here too.
         </DialogDescription>
         {open && <TeamsForm teams={teams} onClose={onClose} />}
       </DialogContent>

@@ -27,7 +27,7 @@ export function HostSheet() {
         <Link href="/" className="underline">
           Back to your boards
         </Link>
-        <p>For playing without a screen. It shows the answers, so keep it to yourself.</p>
+        <p>For playing without a screen. It has the answers so keep it private.</p>
       </div>
       <h1 className="text-2xl font-bold">{board.name.trim() || 'Untitled board'}</h1>
       {board.columns.map((column, index) => (
@@ -75,7 +75,7 @@ export function HostSheet() {
       <section className="break-inside-avoid">
         <h2 className="border-b-2 border-black text-lg font-bold">Power-ups</h2>
         <p className="py-1.5">
-          Use one on about 1 in 5 cards. Pick a team that got the card right and have it roll a die.
+          Use one on about 1 in 5 cards. A team that got it right rolls a die.
         </p>
         <ol>
           {POWER_UPS.map(({ roll, name, rule }) => (
