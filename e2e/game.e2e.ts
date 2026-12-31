@@ -171,3 +171,15 @@ test.describe('opening the editor', () => {
     await expect(page.getByLabel('Board name')).toHaveValue('New board')
   })
 })
+
+test('starts the game without waiting for the server', async ({ page }) => {
+  await openHome(page)
+  await page.goto('/boards/sample-pinoy-party/play')
+  await page.waitForLoadState('networkidle')
+  // Only what was fetched ahead of the tap can arrive now.
+  await page.route('**/*', (route) =>
+    route.request().headers()['next-router-prefetch'] ? route.continue() : undefined,
+  )
+  await page.getByRole('button', { name: 'Start the game' }).click()
+  await expect(page.locator('button[data-card]').first()).toBeVisible()
+})

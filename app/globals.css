@@ -604,3 +604,40 @@
     transform: scale(1.08) rotate(-1.5deg);
   }
 }
+/* A tapped link lights up at once, and the page being left fades back until the new one is ready. */
+body:has([data-pending]) main {
+  opacity: 0.45;
+  pointer-events: none;
+}
+nav a:has([data-pending]) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+nav:has([data-pending]) a[aria-current]:not(:has([data-pending])) {
+  background: transparent;
+}
+/* A thin line along the top says the page is on its way. */
+body:has([data-pending])::after {
+  content: '';
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent) no-repeat;
+  background-size: 40% 100%;
+  /* Held still in the middle for people who asked for less movement. */
+  background-position: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has([data-pending])::after {
+    animation: travel 1s ease-in-out infinite;
+  }
+}
+@keyframes travel {
+  from {
+    background-position: -66% 0;
+  }
+  to {
+    background-position: 166% 0;
+  }
+}

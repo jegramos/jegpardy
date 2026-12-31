@@ -1,5 +1,6 @@
 'use client'
 
+import { PageLoading } from '@/components/page-loading'
 import {
   ClipboardPaste,
   Download,
@@ -9,9 +10,9 @@ import {
   Plus,
   Upload,
 } from 'lucide-react'
-import Link from 'next/link'
+import Link, { Leaving } from '@/components/link'
 import { useRouter } from 'next/navigation'
-import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useLayoutEffect, useRef, useState, useTransition, type ChangeEvent } from 'react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
@@ -74,8 +75,8 @@ export function BoardList() {
   }
 
   const newBoard = (
-    <Button size="lg" disabled={!ready || opening} onClick={() => openBoard(addBoard())}>
-      <Plus /> {opening ? 'Opening…' : 'New board'}
+    <Button size="lg" busy={opening} disabled={!ready} onClick={() => openBoard(addBoard())}>
+      {!opening && <Plus />} {opening ? 'Opening…' : 'New board'}
     </Button>
   )
   const pasteButton = (
@@ -107,7 +108,7 @@ export function BoardList() {
 
       <PasteDialog open={pasting} onClose={() => setPasting(false)} />
 
-      {!ready && <p className="text-muted-foreground">Opening your boards…</p>}
+      {!ready && <PageLoading shape="boards" />}
 
       {ready && boards.length === 0 && (
         <div className="flex flex-col items-start gap-5 rounded-xl border-2 border-dashed border-input p-8 sm:p-12">
@@ -166,6 +167,7 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
   const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const router = useRouter()
+  const [leaving, startLeaving] = useTransition()
   const { ready, total } = countCards(board)
   const name = board.name.trim() || 'Untitled board'
 
@@ -187,6 +189,7 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
       style={{ animationDelay: `${Math.min(index, 8) * 80}ms` }}
       className="group/tile flex flex-col gap-4 rounded-2xl border-2 border-border bg-card card-lines p-4 shadow-[0_5px_0_var(--border)] motion-safe:animate-[tile-in_0.5s_cubic-bezier(0.34,1.56,0.64,1)_backwards]"
     >
+      {leaving && <Leaving />}
       <MiniBoard board={board} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -207,7 +210,9 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
               Download backup
             </DropdownMenuItem>
             <DropdownMenuItem onClick={copyCells}>Copy for spreadsheet</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push(`/boards/${board.id}/print`)}>
+            <DropdownMenuItem
+              onClick={() => startLeaving(() => router.push(`/boards/${board.id}/print`))}
+            >
               Print host sheet
             </DropdownMenuItem>
             <DropdownMenuItem

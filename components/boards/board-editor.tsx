@@ -1,5 +1,6 @@
 'use client'
 
+import { PageLoading } from '@/components/page-loading'
 import {
   ArrowLeft,
   Check,
@@ -10,7 +11,7 @@ import {
   Plus,
   TriangleAlert,
 } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useParams } from 'next/navigation'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -50,7 +51,7 @@ export function BoardEditor() {
   const ready = useBoardStore((state) => state.ready)
   const board = useBoardStore((state) => state.boards.find((item) => item.id === id))
 
-  if (!ready) return <p className="text-muted-foreground">Opening board…</p>
+  if (!ready) return <PageLoading shape="editor" />
   if (!board) {
     return (
       <div className="m-auto flex max-w-md flex-col items-start gap-4">
