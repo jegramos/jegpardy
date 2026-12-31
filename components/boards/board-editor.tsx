@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import Link from '@/components/link'
 import { useParams } from 'next/navigation'
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -57,8 +57,7 @@ export function BoardEditor() {
       <div className="m-auto flex max-w-md flex-col items-start gap-4">
         <h1 className="text-2xl font-bold">This board isn’t in this browser</h1>
         <p className="text-muted-foreground">
-          It may have been deleted, or made on another computer. If you exported it, you can import
-          the file from the home page.
+          It was deleted or made on another device. Have a backup? Restore it from the home page.
         </p>
         <Link href="/" className={buttonVariants({ size: 'lg' })}>
           Go to your boards
@@ -89,6 +88,23 @@ function Editor({ board }: { board: Board }) {
 
   const columns = board.columns.length
   const rows = rowCount(board)
+  const frame = useRef<HTMLDivElement>(null)
+  const height = useRef<number | null>(null)
+
+  // Slides to the new height when rows change, so what is underneath doesn't jump.
+  useLayoutEffect(() => {
+    const element = frame.current
+    if (!element) return
+    const before = height.current
+    const after = element.offsetHeight
+    height.current = after
+    if (before === null || before === after) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    element.animate([{ height: `${before}px` }, { height: `${after}px` }], {
+      duration: 320,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    })
+  }, [rows])
   // The board can shrink under the selection, including from another tab.
   const column = Math.min(selected.column, columns - 1)
   const row = Math.min(selected.row, rows - 1)
@@ -104,7 +120,7 @@ function Editor({ board }: { board: Board }) {
     if (!hasContent(cards)) return remove()
     setConfirmation({
       title: `Delete ${what}?`,
-      description: 'It has questions in it. They will be deleted too.',
+      description: 'Its questions will be deleted too.',
       action: 'Delete',
       onConfirm: remove,
     })
@@ -188,7 +204,7 @@ function Editor({ board }: { board: Board }) {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-label="Board" className="flex min-w-0 flex-col gap-4">
-          <div className="-m-1 overflow-x-auto p-1">
+          <div ref={frame} className="-m-1 shrink-0 overflow-x-auto overflow-y-hidden p-1">
             <div
               ref={grid}
               className="grid gap-2"
@@ -297,7 +313,7 @@ function Editor({ board }: { board: Board }) {
           >
             <span className="font-bold">Final question (optional)</span>
             <span className="line-clamp-1 text-sm">
-              {final.question || 'Teams bet their points on one last question.'}
+              {final.question || 'Teams bet on one last question.'}
             </span>
           </button>
 
@@ -319,8 +335,7 @@ function Editor({ board }: { board: Board }) {
           </div>
           {(columns > 5 || rows > 5) && (
             <PhoneNote>
-              A board this big is hard to read on a phone. Play it on a laptop or TV, or keep it to
-              5 × 5.
+              Big boards are hard to read on phones. Use a TV or stick to 5 × 5.
             </PhoneNote>
           )}
         </section>
@@ -333,6 +348,7 @@ function Editor({ board }: { board: Board }) {
             color={routeColor(1)}
             questionRef={question}
             onChange={(changes) => change((latest) => updateFinal(latest, changes))}
+            playHref={`/boards/${board.id}/play`}
           />
         ) : (
           <CardForm
@@ -342,6 +358,7 @@ function Editor({ board }: { board: Board }) {
             color={routeColor(column)}
             questionRef={question}
             onChange={(changes) => change((latest) => updateCard(latest, current.id, row, changes))}
+            playHref={`/boards/${board.id}/play`}
             onNext={
               isLastCard
                 ? undefined

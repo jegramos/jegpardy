@@ -72,8 +72,8 @@ export function FinalIntro({ game }: { game: Game }) {
         </p>
         <div className="flex flex-col items-center gap-2">
           <p className="text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] font-bold text-balance">
-            You can bet from 0 up to your score.
-            {teams.some((team) => team.score === 0) && ' With 0 points, bet 0 and still answer.'}
+            Bet anything up to your score.
+            {teams.some((team) => team.score === 0) && ' No points? Bet 0 and still answer.'}
           </p>
           <ul className="flex flex-wrap justify-center gap-2">
             {teams.map((team, index) => (

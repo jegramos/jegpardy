@@ -60,13 +60,13 @@ export function BoardStorage() {
     <div role="alert" className="flex flex-col gap-2 bg-(--route-1) px-5 py-3 text-(--route-1-ink)">
       {saveFailed && (
         <p>
-          Your latest changes aren’t saved because this browser’s storage is full or blocked.
-          Download a backup of your boards before closing this tab.
+          Changes aren’t saving. This browser’s storage is full or blocked. Download a backup before
+          closing this tab.
         </p>
       )}
       {foundUnreadable && (
         <div className="flex flex-wrap items-center gap-3">
-          <p>Your saved boards couldn’t be opened. The original data has been kept.</p>
+          <p>Your saved boards didn’t open. We kept the original data.</p>
           <Button
             variant="panel-secondary"
             onClick={() =>
