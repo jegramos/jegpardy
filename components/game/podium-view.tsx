@@ -134,7 +134,7 @@ export function PodiumView({ game }: { game: Game }) {
           >
             <div data-name className="flex flex-col items-center gap-1 text-center">
               {index === 0 && (
-                <Crown className="size-[clamp(2.5rem,6vw,5.5rem)] motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
+                <Crown className="size-[clamp(3.5rem,min(11vw,17vh),11rem)] motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
               )}
               {steps[index].map((team) => (
                 <p

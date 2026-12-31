@@ -25,6 +25,10 @@ function Art({ className, label, children }: ArtProps & { children: ReactNode })
       className={cn('shrink-0 overflow-visible', className)}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
+      {/* A white sticker edge, so the dark ink still has a shape on the navy backgrounds. */}
+      <g className="art-edge" strokeLinecap="round" strokeLinejoin="round">
+        {children}
+      </g>
       <g stroke={INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         {children}
       </g>

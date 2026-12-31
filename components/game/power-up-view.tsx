@@ -278,7 +278,7 @@ export function PowerUpView({ game }: { game: Game }) {
                           : 'border-(--stage-edge) bg-(--stage-card) text-white',
                       )}
                     >
-                      <TileIcon className="size-[clamp(2.25rem,8vh,5rem)]" />
+                      <TileIcon className="size-[clamp(2.25rem,10vh,6rem)]" />
                       {name}
                     </div>
                   </li>
