@@ -37,7 +37,7 @@ import { useOpenBoard } from './use-open-board'
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 const WHICH_BUTTON =
-  'Writing questions in Sheets or Excel? Use Paste from a spreadsheet. Bringing back a saved file? Use Restore backup.'
+  'From Sheets or Excel? Use Paste from a spreadsheet. Have a saved file? Use Restore backup.'
 
 export function BoardList() {
   const { boards, ready, lastExportedAt, addBoard, addImported, markExported } = useBoardStore()
@@ -114,9 +114,7 @@ export function BoardList() {
         <div className="flex flex-col items-start gap-5 rounded-xl border-2 border-dashed border-input p-8 sm:p-12">
           <div className="flex max-w-md flex-col gap-2">
             <h2 className="font-sign text-2xl leading-tight">Make your first board</h2>
-            <p className="text-muted-foreground">
-              Start with 5 categories and 5 questions each, then change the size to suit your game.
-            </p>
+            <p className="text-muted-foreground">Start with 5 categories of 5. Resize any time.</p>
             <p className="text-muted-foreground">{WHICH_BUTTON}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -148,7 +146,7 @@ export function BoardList() {
               <Download /> Back up all boards
             </Button>
             <p>
-              Boards save automatically, in this browser only.{' '}
+              Boards save automatically in this browser only.{' '}
               {lastExportedAt === null
                 ? 'You haven’t downloaded a backup yet.'
                 : needsBackup(boards, lastExportedAt)
@@ -176,7 +174,7 @@ function BoardTile({ board, index }: { board: Board; index: number }) {
       await copyText(boardToCells(board))
       toast.success(`Copied “${name}”. Paste it into Excel or Google Sheets.`, {
         description: hasExtras(board)
-          ? 'Pictures, card timers and power-up cards aren’t included. Use Download backup to keep them.'
+          ? 'Pictures, timers and power-up cards aren’t copied. Download a backup to keep them.'
           : undefined,
       })
     } catch {

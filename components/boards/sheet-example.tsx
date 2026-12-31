@@ -44,7 +44,7 @@ export function SheetExample() {
         </tbody>
       </table>
       <p className="mt-2 text-xs font-semibold @md:hidden">
-        You can add Hint and Fun fact columns between Points and Topic.
+        Hint and Fun fact columns go between Points and Topic.
       </p>
     </div>
   )

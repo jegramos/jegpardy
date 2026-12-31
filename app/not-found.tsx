@@ -10,7 +10,7 @@ export default function NotFound() {
     <FullPageMessage
       tiles="404"
       title="There’s no page here"
-      text="Check the link for typos. Your boards and any saved game are on the home page."
+      text="Check the link. Your boards and games are on the home page."
     >
       <Link href="/" className={buttonVariants({ size: 'lg' })}>
         Go to your boards

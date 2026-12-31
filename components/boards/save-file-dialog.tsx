@@ -29,8 +29,7 @@ export function SaveFileDialog() {
           Save your backup
         </DialogTitle>
         <DialogDescription className="text-base">
-          This app’s built-in browser can’t download files. Share the file to save it, or copy it
-          and paste it into Jegpardy later.
+          This in-app browser can’t download files. Share the file or copy it instead.
         </DialogDescription>
         {shown && <SaveButtons save={shown} />}
         <OpenElsewhere />
@@ -60,8 +59,7 @@ function SaveButtons({ save }: { save: PendingSave }) {
       await copyText(save.text)
       close()
       toast.success('Copied', {
-        description:
-          'To bring the boards back, choose Paste from a spreadsheet in Jegpardy and paste it there.',
+        description: 'To restore it, use Paste from a spreadsheet.',
       })
     } catch {
       toast.error('This browser blocked copying. Open the page in Safari or Chrome to download it.')
@@ -94,7 +92,7 @@ function OpenElsewhere() {
       ) : (
         'open this page in Safari or Chrome from the browser’s menu'
       )}
-      . Boards saved here don’t move across on their own, so bring them with Share or Copy first.
+      . Share or copy your boards first. They don’t move on their own.
     </p>
   )
 }

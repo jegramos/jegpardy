@@ -97,14 +97,14 @@ function hostTip(game: Game, theme: Theme): string {
   const { state } = game
   const picker = state.teams.find((team) => team.id === state.pickerId)
   const tips: Record<Phase, string> = {
-    board: `${picker?.name} picks the next card. Click it to open.`,
+    board: `${picker?.name} picks next.`,
     question: 'Read it out. Teams write their answers.',
-    answer: 'Click every team that got it right, then give the points.',
-    powerUp: 'Read it out, then pick a team if it asks.',
+    answer: 'Click the teams that got it. Then give the points.',
+    powerUp: 'Read it out. Pick a team if asked.',
     standings: 'See who moved up.',
-    finalIntro: 'Read the rules out loud. Show the question once every bet is in.',
+    finalIntro: 'Read the rules aloud. Show the question once bets are in.',
     finalQuestion: 'Read it out. Teams write their answers under their bets.',
-    finalAnswer: 'Boards up! Type each team’s bet, then mark who was right.',
+    finalAnswer: 'Boards up! Enter each bet and mark who was right.',
     podium: {
       regular: 'That’s the game!',
       christmas: 'Merry Christmas!',
@@ -314,7 +314,7 @@ function GameTable({ game }: { game: Game }) {
                 onClick={afterMenu(() =>
                   setConfirmation({
                     title: 'Go to the finish?',
-                    description: `There are ${left} cards left. You can undo this if you change your mind.`,
+                    description: `${left} cards left. You can undo this.`,
                     action: 'Finish now',
                     cancel: 'Keep playing',
                     onConfirm: () => act({ type: 'finish' }),
@@ -328,7 +328,7 @@ function GameTable({ game }: { game: Game }) {
                 onClick={afterMenu(() =>
                   setConfirmation({
                     title: 'Delete this game?',
-                    description: 'The scores will be gone for good. Your board stays as it is.',
+                    description: 'The scores will be gone for good. Your board stays.',
                     action: 'Delete game',
                     cancel: 'Keep playing',
                     onConfirm: () => {

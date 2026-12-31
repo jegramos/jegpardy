@@ -16,14 +16,14 @@ export const POWER_UPS: PowerUp[] = [
   {
     roll: 3,
     name: 'Two Guesses',
-    rule: 'Write two answers on the next question. Either can be right.',
+    rule: 'Write two answers next question. One right is enough.',
   },
   { roll: 4, name: 'High Five', rule: 'You and a team you pick each get 200.', target: 'friend' },
   { roll: 5, name: 'Steal', rule: 'Take 200 from a rival.', target: 'rival' },
   {
     roll: 6,
     name: 'Halve',
-    rule: 'Cut a rival’s score in half. They lose 500 at most.',
+    rule: 'Cut a rival’s score in half. 500 at most.',
     target: 'rival',
   },
 ]

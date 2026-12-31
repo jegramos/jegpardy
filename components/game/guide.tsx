@@ -249,57 +249,57 @@ const STEPS: Step[] = [
   {
     icon: Tv,
     title: 'You host, they write',
-    text: 'You run the game on one big screen. Each team needs a whiteboard and a marker, or just paper. There are no buzzers and no phones.',
+    text: 'Run it on one big screen. Teams write on whiteboards or paper. No buzzers or phones.',
     picture: <PictureHost />,
   },
   {
     icon: Sheet,
     title: 'Write your questions',
-    text: 'Type them in New board, or list them in Google Sheets or Excel like this, then copy the cells and press Paste from a spreadsheet. The yellow row is the final question. Teams see its topic before they bet.',
+    text: 'Type them in New board. Or copy cells like these from Google Sheets or Excel and press Paste from a spreadsheet. The yellow row is the final question.',
     picture: <SheetExample />,
   },
   {
     icon: Users,
     title: 'Pick a board and add teams',
-    text: 'Press Play on any board. Type the team names, then check the timer and rules. A team can be one person or a whole table.',
+    text: 'Press Play on a board. Name your teams and check the rules. A team can be one person or a whole table.',
     picture: <PictureSetup />,
   },
   {
     icon: Timer,
     title: 'Open a card and read it out',
-    text: 'The team in last place picks a card. Everyone writes an answer before the clock runs out, then holds up their boards.',
+    text: 'Last place picks a card. Everyone writes an answer before time runs out. Then boards up!',
     picture: <PictureCard />,
   },
   {
     icon: Check,
     title: 'Mark every team that got it',
-    text: 'Show the answer, then click each team that was right. They all score. Made a mistake? Undo takes back the last step.',
+    text: 'Show the answer and click every team that got it. Made a mistake? Press Undo.',
     picture: <PictureMark />,
   },
   {
     icon: Zap,
     title: 'Watch for power-ups',
-    text: 'Some cards hide one. It goes to a team that got the card right, and the game picks which one.',
+    text: 'Some cards hide one. It goes to a team that got the card right.',
     picture: <PicturePowerUps />,
   },
   {
     icon: Coins,
     title: 'Bet on the final question',
-    text: 'It comes after the last card, if the board has one. Teams see its topic, if you wrote one, then bet from 0 up to their score. You can switch it off when you set up the game.',
+    text: 'It comes after the last card. Teams bet up to their score. You can turn it off before the game.',
     picture: <PictureFinal />,
   },
   {
     icon: CrownIcon,
     title: 'Finish big',
-    text: 'When the questions are done, the podium crowns the winner. Short on time? Pick Finish early in the game’s menu to skip the cards that are left.',
+    text: 'The podium crowns the winner. Short on time? Pick Finish early in the game menu.',
     picture: <PictureFinish />,
   },
 ]
 
 export const SHORTCUTS: [keys: string, what: string][] = [
   ['Arrows, then Enter', 'Move around the board and open a card'],
-  ['Space', 'Show the answer, or continue'],
-  ['1 to 9, and 0', 'Mark a team right (0 is the tenth team)'],
+  ['Space', 'Show the answer or continue'],
+  ['1 to 9 and 0', 'Mark a team right (0 is team 10)'],
   ['Enter', 'Give the points'],
   ['P', 'Pause or restart the clock'],
   ['Ctrl or ⌘ + Z', 'Undo'],
@@ -376,9 +376,7 @@ export function Guide({ open, onClose }: Props) {
             {shortcuts ? 'Handy keys for the host' : step.title}
           </DialogTitle>
           <DialogDescription className="text-base">
-            {shortcuts
-              ? 'Everything also works with a mouse. You can open this guide again from the game’s menu.'
-              : step.text}
+            {shortcuts ? 'A mouse works too. Reopen this guide from the game menu.' : step.text}
           </DialogDescription>
         </div>
         <div className="flex items-center justify-between gap-3">

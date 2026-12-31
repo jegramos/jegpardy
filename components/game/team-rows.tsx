@@ -121,9 +121,7 @@ export function TeamRows({ rows, onChange, withScores = false }: Props) {
         <Plus /> Add team
       </Button>
       {rows.length > 6 && (
-        <PhoneNote>
-          More than 6 teams gets hard to see on a phone. A laptop or TV works better.
-        </PhoneNote>
+        <PhoneNote>More than 6 teams is hard to see on a phone. Use a TV or laptop.</PhoneNote>
       )}
     </div>
   )

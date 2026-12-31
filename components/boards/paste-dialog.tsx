@@ -25,17 +25,15 @@ export function PasteDialog({ open, onClose }: Props) {
           Paste from a spreadsheet
         </DialogTitle>
         <DialogDescription className="text-base">
-          In Google Sheets or Excel, put one question on each row like this. Then copy the cells and
-          paste them below.
+          Put one question per row like this. Copy the cells and paste below.
         </DialogDescription>
         <SheetExample />
         <p>
-          <strong>Adding a final question?</strong> Write “{FINAL_ROW}” in its category cell, like
-          the yellow row. Teams see its topic before they bet.
+          <strong>Adding a final question?</strong> Put “{FINAL_ROW}” in the category cell like the
+          yellow row.
         </p>
         <p className="text-sm text-muted-foreground">
-          Points, hints, fun facts and the topic are optional. If you copied a backup as text, you
-          can paste that here too.
+          Points, hints, fun facts and topic are optional. A backup copied as text works too.
         </p>
         {open && <PasteForm onClose={onClose} />}
       </DialogContent>

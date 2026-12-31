@@ -76,7 +76,7 @@ function Setup({ board }: { board: Board }) {
     if (!game || game.state.phase === 'podium') return go()
     setConfirmation({
       title: 'Start a new game?',
-      description: `“${game.board.name}” is still in progress. Starting a new game deletes it.`,
+      description: `“${game.board.name}” is still going. A new game deletes it.`,
       action: 'Start new game',
       cancel: 'Go back',
       onConfirm: go,
@@ -105,7 +105,7 @@ function Setup({ board }: { board: Board }) {
               Who’s playing?
             </h2>
             <p className="text-muted-foreground">
-              {MIN_TEAMS} to {MAX_TEAMS} teams or players. Press Enter to go to the next name.
+              {MIN_TEAMS} to {MAX_TEAMS} teams or players. Press Enter for the next name.
             </p>
           </div>
           <TeamRows rows={rows} onChange={setRows} />
@@ -116,7 +116,7 @@ function Setup({ board }: { board: Board }) {
             <h2 id="rules-title" className="font-sign text-xl leading-tight">
               How will you play?
             </h2>
-            <p className="text-muted-foreground">These work well as they are.</p>
+            <p className="text-muted-foreground">The defaults work fine.</p>
           </div>
           <Choice
             label="Time to write"
@@ -159,7 +159,7 @@ function Setup({ board }: { board: Board }) {
               checked={settings.wrongLosesPoints}
               onChange={(wrongLosesPoints) => set({ wrongLosesPoints })}
               label="Wrong answers lose points"
-              note="Teams you don’t mark right lose the card’s points. No one goes below zero."
+              note="A wrong answer loses the card’s points. Scores stop at zero."
             />
             <Toggle
               checked={settings.finalQuestion && final}
@@ -168,8 +168,8 @@ function Setup({ board }: { board: Board }) {
               label="Final question"
               note={
                 final
-                  ? 'Teams bet points on one last question. Win the bet or lose it.'
-                  : 'This board doesn’t have one. Add it in the editor.'
+                  ? 'Bet points on one last question.'
+                  : 'This board has none. Add one in the editor.'
               }
             />
           </div>
@@ -186,11 +186,11 @@ function Setup({ board }: { board: Board }) {
         </div>
         <div className="min-w-56 flex-1">
           {ready === 0 ? (
-            <p>This board has no finished cards yet. Add a question and an answer first.</p>
+            <p>No finished cards yet. Add a question and answer first.</p>
           ) : ready < total ? (
             <p className="flex gap-2">
               <TriangleAlert className="mt-0.5 size-5 shrink-0" />
-              {total - ready} of {total} cards aren’t finished. They’ll show as already used.
+              {total - ready} of {total} cards aren’t finished. They’ll show as used.
             </p>
           ) : (
             <p>All {total} cards are ready.</p>
