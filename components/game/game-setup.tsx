@@ -1,9 +1,10 @@
 'use client'
 
+import { PageLoading } from '@/components/page-loading'
 import { ArrowLeft, TriangleAlert } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useParams, useRouter } from 'next/navigation'
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, useTransition, type ReactNode } from 'react'
 import { ConfirmDialog, type Confirmation } from '@/components/boards/confirm-dialog'
 import { MiniBoard } from '@/components/boards/mini-board'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -25,7 +26,7 @@ export function GameSetup() {
   const gameReady = useGameStore((state) => state.ready)
   const board = useBoardStore((state) => state.boards.find((item) => item.id === id))
 
-  if (!ready || !gameReady) return <p className="text-muted-foreground">Opening board…</p>
+  if (!ready || !gameReady) return <PageLoading shape="setup" />
   if (!board) {
     return (
       <div className="flex flex-col items-start gap-4">
@@ -53,6 +54,9 @@ function firstRows(lastTeams: { name: string; color: number }[]) {
 function Setup({ board }: { board: Board }) {
   const { game, start, lastTeams, lastSettings } = useGameStore()
   const router = useRouter()
+  const [starting, startStarting] = useTransition()
+  // Fetched ahead, so the game opens as soon as “Start the game” is pressed.
+  useEffect(() => router.prefetch('/play'), [router])
   const [rows, setRows] = useState<TeamRow[]>(() => firstRows(lastTeams))
   const [settings, setSettings] = useState<Settings>(lastSettings)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
@@ -64,7 +68,7 @@ function Setup({ board }: { board: Board }) {
   function begin() {
     const go = () => {
       start(board, rows, settings)
-      router.push('/play')
+      startStarting(() => router.push('/play'))
     }
     if (!game || game.state.phase === 'podium') return go()
     setConfirmation({
@@ -200,10 +204,11 @@ function Setup({ board }: { board: Board }) {
         </Link>
         <Button
           className="h-12 px-8 text-lg"
+          busy={starting}
           disabled={problem !== null || ready === 0}
           onClick={begin}
         >
-          Start the game
+          {starting ? 'Starting…' : 'Start the game'}
         </Button>
       </footer>
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />

@@ -51,12 +51,12 @@ export function FinalIntro({ game }: { game: Game }) {
           {finalRules(!!topic).map(({ title, text }, index) => (
             <li
               key={title}
-              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.4rem,1.1vh,1.25rem)] text-white"
+              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.4rem,1.1vh,1.25rem)] text-white max-sm:py-1"
             >
               <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight text-(--route-2)">
                 {index + 1}. {title}
               </h3>
-              <p className="text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] leading-snug font-semibold text-balance">
+              <p className="text-[clamp(1rem,min(1.8vw,2.8vh),2rem)] leading-snug font-semibold text-balance max-sm:text-sm">
                 {text}
               </p>
             </li>
@@ -87,7 +87,7 @@ export function FinalIntro({ game }: { game: Game }) {
         <Button
           size="lg"
           variant="panel-secondary"
-          className="h-12 px-6 text-base"
+          className="h-12 px-6 text-base max-sm:px-3 max-sm:text-sm"
           onClick={() => act({ type: 'finish' })}
         >
           Skip to the winners
@@ -96,7 +96,7 @@ export function FinalIntro({ game }: { game: Game }) {
           size="lg"
           autoFocus
           variant="panel"
-          className="h-12 px-8 text-lg"
+          className="h-12 px-8 text-lg max-sm:px-4 max-sm:text-base"
           onClick={() => act({ type: 'continue' })}
         >
           Show the question
@@ -114,6 +114,8 @@ export function FinalMarks({ game }: { game: Game }) {
 
   // One line per team, so many teams still leave room for the answer.
   const compact = teams.length > 6
+  // Three across on a sideways phone, where icons stand in for words to leave room for the bet.
+  const narrow = teams.length > 2 && !compact
 
   const tooHigh = teams.filter((team) => Number(bets[team.id] ?? 0) > team.score)
 
@@ -144,6 +146,7 @@ export function FinalMarks({ game }: { game: Game }) {
         className={cn(
           'grid max-h-[38vh] w-full grid-cols-1 gap-2 overflow-y-auto p-1 short:max-h-[27vh] short:gap-1',
           teams.length > 4 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
+          narrow && 'short:grid-cols-3',
         )}
       >
         {teams.map((team, index) => {
@@ -173,7 +176,9 @@ export function FinalMarks({ game }: { game: Game }) {
               </p>
               <div className="flex items-center gap-2">
                 <label className="flex min-w-0 flex-1 items-center gap-2 font-bold">
-                  <span className={cn(compact && 'sm:sr-only')}>Bet</span>
+                  <span className={cn(compact && 'sm:sr-only', narrow && 'short:sr-only')}>
+                    Bet
+                  </span>
                   <input
                     autoFocus={index === 0}
                     inputMode="numeric"
@@ -212,12 +217,15 @@ export function FinalMarks({ game }: { game: Game }) {
                   className={cn(
                     'h-10 w-26 text-base font-extrabold',
                     compact && 'sm:h-9 sm:w-11',
+                    narrow && 'short:w-11',
                     isRight &&
                       'border-white bg-[#08794a] text-white [--lip:#ffffff] hover:bg-[#0a6b43] motion-safe:animate-[pop_0.35s_ease-out]',
                   )}
                 >
                   {isRight ? <Check strokeWidth={4} /> : <X strokeWidth={4} />}
-                  <span className={cn(compact && 'sm:sr-only')}>{isRight ? 'Right' : 'Wrong'}</span>
+                  <span className={cn(compact && 'sm:sr-only', narrow && 'short:sr-only')}>
+                    {isRight ? 'Right' : 'Wrong'}
+                  </span>
                 </Button>
               </div>
             </li>
