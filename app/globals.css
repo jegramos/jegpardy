@@ -701,3 +701,9 @@ body:has([data-pending])::after {
     font-size: clamp(100%, min(1.1vw, 1.95vh), 250%);
   }
 }
+
+/* The edge behind our own icons. It has to beat the colours set on each shape. */
+.art-edge * {
+  stroke: #ffffff;
+  stroke-width: 7px;
+}
