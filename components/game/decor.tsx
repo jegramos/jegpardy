@@ -292,24 +292,29 @@ export function Burst({
     <svg
       aria-hidden
       viewBox="-50 -50 100 100"
+      strokeLinecap="round"
       className={cn(
         'pointer-events-none motion-safe:animate-[burst_4s_ease-out_infinite_both]',
         className,
       )}
       style={{ animationDelay: `${delay}ms`, color } as CSSProperties}
     >
-      {Array.from({ length: 16 }, (_, index) => (
-        <g key={index} transform={`rotate(${index * 22.5})`} fill="currentColor">
-          <path
-            d={index % 2 ? 'M0 -12 V-28' : 'M0 -16 V-38'}
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <circle cy={index % 2 ? -36 : -46} r="3" />
+      {/* Long and short rays that thicken outwards, stars at the short tips, a second colour inside. */}
+      {Array.from({ length: 10 }, (_, index) => (
+        <g key={index} transform={`rotate(${index * 36})`}>
+          <path d="M-0.5 -19 L-2.4 -41 Q0 -47 2.4 -41 L0.5 -19 Z" fill="currentColor" />
+          <g transform="rotate(18)">
+            <path d="M0 -20 V-24" stroke="currentColor" strokeWidth="2" />
+            <path
+              d="M0 -38 Q0.8 -32.8 6 -32 Q0.8 -31.2 0 -26 Q-0.8 -31.2 -6 -32 Q-0.8 -32.8 0 -38 Z"
+              fill="#fff6dc"
+            />
+            <path d="M0 -8 V-13" stroke="#35c3d6" strokeWidth="3.5" />
+          </g>
+          <circle cy="-13" r="2" fill="currentColor" />
         </g>
       ))}
-      <circle r="5" fill="#fff6dc" />
+      <circle r="4" fill="#fff6dc" />
     </svg>
   )
 }

@@ -3,7 +3,7 @@
 import {
   Check,
   Coins,
-  Crown,
+  Crown as CrownIcon,
   Keyboard,
   Play,
   Pointer,
@@ -23,6 +23,7 @@ import { POWER_UPS } from '@/lib/game/power-ups'
 import { useGameStore } from '@/lib/game/store'
 import { cn } from '@/lib/utils'
 import { finalRules, FinalExample } from './final-rules'
+import { Crown } from './art'
 import { POWER_ICONS } from './power-up-view'
 import { teamColor } from './team-color'
 
@@ -188,10 +189,7 @@ function PicturePowerUps() {
               style={route((index % 6) + 1)}
               className="grid size-9 shrink-0 place-items-center rounded-full bg-(--r) text-(--i)"
             >
-              <Icon
-                aria-hidden
-                className="size-5 motion-safe:animate-[sway_1.2s_ease-in-out_infinite_alternate]"
-              />
+              <Icon className="size-7 motion-safe:animate-[sway_1.2s_ease-in-out_infinite_alternate]" />
             </span>
             <span className="leading-tight">
               <strong>{name}.</strong> {rule}
@@ -233,10 +231,7 @@ function PictureFinish() {
       ].map(([label, height, color]) => (
         <span key={label} className="flex flex-col items-center gap-1">
           {label === '1st' && (
-            <Crown
-              aria-hidden
-              className="size-12 fill-(--route-2) text-(--route-2) motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]"
-            />
+            <Crown className="size-14 motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
           )}
           <span
             style={teamColor(Number(color))}
@@ -294,7 +289,7 @@ const STEPS: Step[] = [
     picture: <PictureFinal />,
   },
   {
-    icon: Crown,
+    icon: CrownIcon,
     title: 'Finish big',
     text: 'When the questions are done, the podium crowns the winner. Short on time? Pick Finish early in the game’s menu to skip the cards that are left.',
     picture: <PictureFinish />,

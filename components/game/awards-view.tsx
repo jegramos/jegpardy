@@ -1,33 +1,23 @@
 'use client'
 
-import {
-  Brain,
-  Coins,
-  Flame,
-  Gem,
-  Hourglass,
-  Rocket,
-  Target,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react'
-import { useRef, type CSSProperties, type ReactNode } from 'react'
+import { useRef, type ComponentType, type CSSProperties, type ReactNode } from 'react'
 import type { Award, AwardId } from '@/lib/game/awards'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import { Bolt, Brain, Chips, Flame, Gem, Hourglass, Rocket, Target, type ArtProps } from './art'
 import { celebrate } from './celebration'
 import { gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
-const LOOKS: Record<AwardId, { icon: LucideIcon; color: string }> = {
+const LOOKS: Record<AwardId, { icon: ComponentType<ArtProps>; color: string }> = {
   attacked: { icon: Target, color: '#ff8f7f' },
   close: { icon: Hourglass, color: '#7fdce9' },
   comeback: { icon: Rocket, color: '#b9e36b' },
   correct: { icon: Brain, color: '#ffc91f' },
   streak: { icon: Flame, color: '#ffa64d' },
-  bet: { icon: Coins, color: '#c9a6ff' },
+  bet: { icon: Chips, color: '#c9a6ff' },
   topCards: { icon: Gem, color: '#8fb8ff' },
-  powerUps: { icon: Zap, color: '#ff9fd0' },
+  powerUps: { icon: Bolt, color: '#ff9fd0' },
 }
 
 const FACE = 'h-full rounded-3xl border-4 border-[#141c4d] backface-hidden max-sm:rounded-2xl'
@@ -110,7 +100,7 @@ export function AwardsView({ awards, children }: { awards: Award[]; children: Re
                   )}
                 >
                   <span className="grid size-[clamp(3.5rem,16vh,9rem)] shrink-0 place-items-center rounded-full border-4 border-[#141c4d] bg-white/40 max-sm:size-13">
-                    <Icon aria-hidden className="size-3/5" strokeWidth={2.25} />
+                    <Icon className="size-3/4" />
                   </span>
                   <div className="flex min-w-0 flex-col gap-1.5 max-sm:flex-1 sm:w-full sm:items-center sm:gap-[1.4vh]">
                     <h3 className="font-sign text-[clamp(1.1rem,1.9vw,2rem)] leading-none text-balance">
