@@ -158,7 +158,9 @@ export function HighFive(props: ArtProps) {
       <g transform="translate(35 29) scale(-1 1) rotate(22)">
         <Hand skin="#c98a5e" sleeve={RED} />
       </g>
-      <path d="M24 2 V9 M15 4 L19 10 M33 4 L29 10" stroke={GOLD} strokeWidth="3.500" />
+      {/* The clap, inked underneath so it shows on yellow cards too. */}
+      <path d="M24 1 V7 M13 3 L17 8 M35 3 L31 8" strokeWidth="6" />
+      <path d="M24 1 V7 M13 3 L17 8 M35 3 L31 8" stroke={PAPER} strokeWidth="2.500" />
     </Art>
   )
 }

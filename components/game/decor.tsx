@@ -299,20 +299,22 @@ export function Burst({
       )}
       style={{ animationDelay: `${delay}ms`, color } as CSSProperties}
     >
-      {/* Long arcs that droop, a ring of stars, then a bright heart in a second colour. */}
-      {Array.from({ length: 12 }, (_, index) => (
-        <g key={index} transform={`rotate(${index * 30})`}>
-          <path d="M0 -17 Q4 -31 11 -42" fill="none" stroke="currentColor" strokeWidth="2.8" />
-          <circle cx="12" cy="-43" r="2.8" fill="currentColor" />
-          <path
-            d="M0 -35 L1.6 -31.6 L5 -30 L1.6 -28.4 L0 -25 L-1.6 -28.4 L-5 -30 L-1.6 -31.6 Z"
-            transform="rotate(15)"
-            fill="#fff6dc"
-          />
-          <path d="M0 -7 V-15" transform="rotate(12)" stroke="#35c3d6" strokeWidth="3.5" />
+      {/* Long and short rays that thicken outwards, stars at the short tips, a second colour inside. */}
+      {Array.from({ length: 10 }, (_, index) => (
+        <g key={index} transform={`rotate(${index * 36})`}>
+          <path d="M-0.5 -19 L-2.4 -41 Q0 -47 2.4 -41 L0.5 -19 Z" fill="currentColor" />
+          <g transform="rotate(18)">
+            <path d="M0 -20 V-24" stroke="currentColor" strokeWidth="2" />
+            <path
+              d="M0 -38 Q0.8 -32.8 6 -32 Q0.8 -31.2 0 -26 Q-0.8 -31.2 -6 -32 Q-0.8 -32.8 0 -38 Z"
+              fill="#fff6dc"
+            />
+            <path d="M0 -8 V-13" stroke="#35c3d6" strokeWidth="3.5" />
+          </g>
+          <circle cy="-13" r="2" fill="currentColor" />
         </g>
       ))}
-      <circle r="4.5" fill="#fff6dc" />
+      <circle r="4" fill="#fff6dc" />
     </svg>
   )
 }
