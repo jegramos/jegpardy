@@ -1,7 +1,8 @@
 'use client'
 
+import { PageLoading } from '@/components/page-loading'
 import { Printer } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { cardStatus } from '@/lib/boards/board'
@@ -14,7 +15,7 @@ export function HostSheet() {
   const ready = useBoardStore((state) => state.ready)
   const board = useBoardStore((state) => state.boards.find((item) => item.id === id))
 
-  if (!ready) return <p>Opening board…</p>
+  if (!ready) return <PageLoading shape="sheet" />
   if (!board) return <p>This board isn’t in this browser.</p>
 
   return (

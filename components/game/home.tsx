@@ -1,7 +1,7 @@
 'use client'
 
 import { CircleHelp, Play } from 'lucide-react'
-import Link from 'next/link'
+import Link from '@/components/link'
 import { useState } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cardsLeft } from '@/lib/game/engine'

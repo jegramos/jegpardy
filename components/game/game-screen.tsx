@@ -1,9 +1,17 @@
 'use client'
 
+import { PageLoading } from '@/components/page-loading'
 import { Crown, EllipsisVertical, Maximize, Undo2, Users, Volume2, VolumeX } from 'lucide-react'
-import Link from 'next/link'
+import Link, { Leaving } from '@/components/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState, useSyncExternalStore, type ComponentProps, useRef } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type ComponentProps,
+} from 'react'
 import { ConfirmDialog, type Confirmation } from '@/components/boards/confirm-dialog'
 import { routeColor } from '@/components/boards/route-color'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -20,7 +28,7 @@ import { overtook } from '@/lib/game/ranks'
 import type { Game, Phase } from '@/lib/game/schema'
 import { useStorageStatus } from '@/lib/storage'
 import { useGameStore, type Theme } from '@/lib/game/store'
-import { playSound } from '@/lib/sound'
+import { playSound, prepareSound } from '@/lib/sound'
 import { BoardView, moveOnBoard } from './board-view'
 import { celebrate } from './celebration'
 import { Bunting, Burst, NewYearGarland, Sparkles, StringLights } from './decor'
@@ -37,14 +45,14 @@ import { TeamsDialog } from './teams-dialog'
 
 /** Fireworks in the empty corners above the second and third steps. */
 function PodiumDecor({ theme }: { theme: Theme }) {
-  const size = 'fixed top-[22%] size-28 sm:size-60'
+  const size = 'fixed top-[11%] size-28 sm:size-48'
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 spotlight">
       <Sparkles />
       {theme === 'newYear' && (
         <>
-          <Burst color="#ffcf3f" className={`${size} left-2 sm:left-[6%]`} />
-          <Burst color="#ff5a4d" delay={900} className={`${size} right-2 sm:right-[6%]`} />
+          <Burst color="#ffcf3f" className={`${size} left-2 sm:left-[3%]`} />
+          <Burst color="#ff5a4d" delay={900} className={`${size} right-2 sm:right-[3%]`} />
         </>
       )}
     </div>
@@ -57,7 +65,7 @@ export function GameScreen() {
   const ready = useGameStore((state) => state.ready)
   const game = useGameStore((state) => state.game)
 
-  if (!ready) return <p className="m-auto text-muted-foreground">Opening the game…</p>
+  if (!ready) return <PageLoading shape="game" />
   if (!game) {
     return (
       <div className="m-auto flex max-w-md flex-col items-start gap-4 p-6">
@@ -95,9 +103,13 @@ function hostTip(game: Game, theme: Theme): string {
 
 function GameTable({ game }: { game: Game }) {
   useWakeLock()
+  // Straight after “Start the game”, while nothing is moving yet.
+  useEffect(() => prepareSound(), [])
   const { act, undo, quit, toggleMuted, toggleClock, muted, theme } = useGameStore()
   const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const router = useRouter()
+  const [leaving, startLeaving] = useTransition()
+  const goHome = () => startLeaving(() => router.push('/'))
   // iPhone browsers can’t put a page in full screen, so the button is left out there.
   const canFullScreen = useSyncExternalStore(
     neverChanges,
@@ -272,6 +284,7 @@ function GameTable({ game }: { game: Game }) {
               <Maximize />
             </Button>
           )}
+          {leaving && <Leaving />}
           <DropdownMenu onOpenChangeComplete={onOpenChangeComplete}>
             <DropdownMenuTrigger
               render={<Button size="icon-lg" variant="outline" aria-label="Game menu" />}
@@ -282,9 +295,7 @@ function GameTable({ game }: { game: Game }) {
               <DropdownMenuItem onClick={afterMenu(() => setDialog('guide'))}>
                 How to play
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/')}>
-                Leave and resume later
-              </DropdownMenuItem>
+              <DropdownMenuItem onClick={goHome}>Leave and resume later</DropdownMenuItem>
               <DropdownMenuItem
                 disabled={phase !== 'board'}
                 onClick={afterMenu(() =>
@@ -309,7 +320,7 @@ function GameTable({ game }: { game: Game }) {
                     cancel: 'Keep playing',
                     onConfirm: () => {
                       quit()
-                      router.push('/')
+                      goHome()
                     },
                   }),
                 )}

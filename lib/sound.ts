@@ -24,6 +24,13 @@ export type Sound = keyof typeof SOUNDS
 
 let context: AudioContext | undefined
 
+/** Starting the sound system can stall a frame or two, so do it before the first card is opened. */
+export function prepareSound() {
+  if (typeof AudioContext !== 'undefined' && navigator.userActivation?.hasBeenActive) {
+    context ??= new AudioContext()
+  }
+}
+
 /** Sounds are made in the browser, so there are no files to load or license. */
 export function playSound(sound: Sound) {
   if (useGameStore.getState().muted || typeof AudioContext === 'undefined') return
