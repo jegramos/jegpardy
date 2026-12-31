@@ -1,13 +1,20 @@
 'use client'
 
 import { Lightbulb } from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { Button } from '@/components/ui/button'
 import { imageUrlSchema, type FinalQuestion } from '@/lib/boards/schema'
 import type { Team } from '@/lib/game/schema'
 import { cn } from '@/lib/utils'
 import { QuestionClock } from './clock'
-import { gsap, reducedMotion, useGSAP } from './motion'
+import { reducedMotion } from './motion'
 
 let origin: { rect: DOMRect; at: number } | null = null
 
@@ -66,42 +73,33 @@ export function QuestionView(props: Props) {
     if (answered && answer) body.current!.scrollTop = answer.offsetTop - 8
   }, [answered])
 
-  useGSAP(
-    () => {
-      // Only right after the click, not when coming back with undo or a refresh.
-      const from = origin && Date.now() - origin.at < 1000 ? origin.rect : null
-      const box = root.current?.getBoundingClientRect()
-      if (!from || !box || reducedMotion()) return
-      gsap
-        .timeline()
-        .from(root.current, {
-          x: from.x + from.width / 2 - (box.x + box.width / 2),
-          y: from.y + from.height / 2 - (box.y + box.height / 2),
-          scaleX: from.width / box.width,
-          scaleY: from.height / box.height,
-          duration: 0.5,
-          ease: 'power3.inOut',
-        })
-        .from('[data-inside]', { opacity: 0, y: 16, duration: 0.3, stagger: 0.06 }, '-=0.1')
-    },
-    { scope: root },
-  )
-
-  useGSAP(
-    () => {
-      if (!answered || reducedMotion()) return
-      // The answer flips up like a card on the board.
-      gsap.from('[data-answer]', {
-        rotationX: -90,
-        transformPerspective: 700,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'back.out(1.7)',
-        stagger: 0.2,
-      })
-    },
-    { scope: root, dependencies: [answered] },
-  )
+  useLayoutEffect(() => {
+    // Only right after the click, not when coming back with undo or a refresh.
+    const from = origin && Date.now() - origin.at < 1000 ? origin.rect : null
+    const card = root.current
+    const box = card?.getBoundingClientRect()
+    if (!from || !card || !box || reducedMotion()) return
+    const x = from.x + from.width / 2 - (box.x + box.width / 2)
+    const y = from.y + from.height / 2 - (box.y + box.height / 2)
+    const zoom = card.animate(
+      [
+        {
+          transform: `translate(${x}px, ${y}px) scale(${from.width / box.width}, ${from.height / box.height})`,
+        },
+        { transform: 'none' },
+      ],
+      { duration: 500, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' },
+    )
+    const inside = [...card.querySelectorAll('[data-inside]')].map((part, index) =>
+      part.animate([{ opacity: 0, transform: 'translateY(16px)' }, {}], {
+        duration: 300,
+        delay: 400 + index * 60,
+        easing: 'ease-out',
+        fill: 'backwards',
+      }),
+    )
+    return () => [zoom, ...inside].forEach((animation) => animation.cancel())
+  }, [])
 
   return (
     <section
@@ -152,7 +150,7 @@ export function QuestionView(props: Props) {
           <p
             data-answer
             className={cn(
-              'rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-(--route-2)',
+              'rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[0.6em] py-[0.25em] leading-tight font-extrabold text-balance wrap-anywhere whitespace-pre-line text-(--route-2) motion-safe:animate-[flip-in_0.6s_cubic-bezier(0.34,1.56,0.64,1)_backwards]',
               isFinal ? 'max-w-[44ch]' : 'max-w-[28ch]',
             )}
             style={fitText(
@@ -166,7 +164,7 @@ export function QuestionView(props: Props) {
         {answered && card.fact && (
           <p
             data-answer
-            className="max-w-[60ch] text-[clamp(0.95rem,min(1.9vw,3.2vh),2rem)] font-semibold text-balance wrap-anywhere whitespace-pre-line"
+            className="max-w-[60ch] text-[clamp(0.95rem,min(1.9vw,3.2vh),2rem)] font-semibold text-balance wrap-anywhere whitespace-pre-line motion-safe:animate-[flip-in_0.6s_cubic-bezier(0.34,1.56,0.64,1)_0.2s_backwards]"
           >
             Fun fact: {card.fact}
           </p>

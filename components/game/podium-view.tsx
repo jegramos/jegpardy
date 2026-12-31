@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { AwardsView } from './awards-view'
 import { celebrate } from './celebration'
 import { ChristmasTree } from './decor'
-import { gsap, reducedMotion, useGSAP } from './motion'
+import { enter, gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
 const names = (teams: Team[]) => teams.map((team) => team.name).join(' and ')
@@ -50,31 +50,35 @@ export function PodiumView({ game }: { game: Game }) {
           ?.querySelector<HTMLButtonElement>('[data-awards]')
           ?.focus({ preventScroll: true })
       if (reducedMotion()) return offerAwards()
-      const timeline = gsap.timeline({ delay: 0.3 })
+      const find = (selector: string) => root.current!.querySelector(selector)!
+      // Seconds from now. Third place rises first, and each name follows its step.
+      let at = 0.3
       for (let index = steps.length - 1; index >= 0; index--) {
-        const block = `[data-step="${index}"]`
-        timeline
-          .from(`${block} [data-block]`, {
-            scaleY: 0,
-            transformOrigin: 'bottom',
-            duration: 0.6,
-            ease: 'power3.out',
-            onStart: () => playSound(index === 0 ? 'win' : 'step'),
-          })
-          .from(`${block} [data-name]`, {
-            opacity: 0,
-            scale: 0.4,
-            duration: 0.5,
-            ease: 'back.out(2)',
-            onStart: () => {
-              if (index === 0) celebrate('big')
-            },
-          })
-          .to({}, { duration: index === 0 ? 0 : 0.6 })
+        const block = find(`[data-step="${index}"] [data-block]`) as HTMLElement
+        block.style.transformOrigin = 'bottom'
+        enter(
+          block,
+          { transform: 'scaleY(0)' },
+          { duration: 600, delay: at * 1000, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        )
+        gsap.delayedCall(at, () => playSound(index === 0 ? 'win' : 'step'))
+        at += 0.6
+        enter(
+          find(`[data-step="${index}"] [data-name]`),
+          { transform: 'scale(0.4)', opacity: 0 },
+          { duration: 500, delay: at * 1000 },
+        )
+        if (index === 0) gsap.delayedCall(at, () => celebrate('big'))
+        at += index === 0 ? 0.5 : 1.1
       }
-      timeline
-        .from('[data-after]', { opacity: 0, y: 12, duration: 0.4, stagger: 0.1 })
-        .call(offerAwards)
+      root.current!.querySelectorAll('[data-after]').forEach((part, index) => {
+        enter(
+          part,
+          { transform: 'translateY(12px)', opacity: 0 },
+          { duration: 400, delay: (at + index * 0.1) * 1000, easing: 'ease-out' },
+        )
+      })
+      gsap.delayedCall(at + 0.5, offerAwards)
     },
     { scope: root },
   )

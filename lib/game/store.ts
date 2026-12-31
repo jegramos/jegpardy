@@ -27,11 +27,14 @@ const savedSchema = z.object({
   lastTeams: z.array(z.object({ name: z.string(), color: z.number().int().min(0).max(11) })),
   lastSettings: settingsSchema,
   muted: z.boolean(),
+  /** The simpler sounds from before. Older saves don't have it. */
+  lessSound: z.boolean().default(false),
   seenGuide: z.boolean(),
   theme: z.enum(['regular', 'christmas', 'newYear']),
 })
 
 export type Theme = z.infer<typeof savedSchema>['theme']
+export type SoundChoice = 'full' | 'less' | 'muted'
 
 type GameStore = z.infer<typeof savedSchema> & {
   ready: boolean
@@ -41,7 +44,7 @@ type GameStore = z.infer<typeof savedSchema> & {
   toggleClock: () => void
   addTime: (seconds: number) => void
   quit: () => void
-  toggleMuted: () => void
+  setSound: (sound: SoundChoice) => void
   closeGuide: () => void
   setTheme: (theme: Theme) => void
 }
@@ -67,6 +70,7 @@ export const useGameStore = create<GameStore>()(
       lastTeams: [],
       lastSettings: DEFAULT_SETTINGS,
       muted: false,
+      lessSound: false,
       seenGuide: false,
       theme: 'regular',
       ready: false,
@@ -104,7 +108,7 @@ export const useGameStore = create<GameStore>()(
           return { clock: { left, endsAt: clock.endsAt === null ? null : now + left } }
         }),
       quit: () => set({ game: null }),
-      toggleMuted: () => set((state) => ({ muted: !state.muted })),
+      setSound: (sound) => set({ muted: sound === 'muted', lessSound: sound === 'less' }),
       closeGuide: () => set({ seenGuide: true }),
       setTheme: (theme) => set({ theme }),
     }),
@@ -122,12 +126,22 @@ export const useGameStore = create<GameStore>()(
       },
       skipHydration: true,
       storage: createJSONStorage(() => browserStorage),
-      partialize: ({ game, clock, lastTeams, lastSettings, muted, seenGuide, theme }) => ({
+      partialize: ({
         game,
         clock,
         lastTeams,
         lastSettings,
         muted,
+        lessSound,
+        seenGuide,
+        theme,
+      }) => ({
+        game,
+        clock,
+        lastTeams,
+        lastSettings,
+        muted,
+        lessSound,
         seenGuide,
         theme,
       }),

@@ -1,14 +1,13 @@
 'use client'
 
 import { Check, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { finalRules, FinalExample } from './final-rules'
-import { gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
 export function FinalIntro({ game }: { game: Game }) {
@@ -16,50 +15,12 @@ export function FinalIntro({ game }: { game: Game }) {
   const { teams } = game.state
   // Boards made before topics existed, and hosts who skip it, go straight to the rules.
   const topic = game.board.final?.topic?.trim()
-  const root = useRef<HTMLElement>(null)
-
-  useEffect(() => playSound('final'), [])
 
   // The title lands on the third drum beat, then the topic is stamped and the rules are dealt.
-  useGSAP(
-    () => {
-      if (reducedMotion()) return
-      const timeline = gsap
-        .timeline()
-        .from('[data-title]', { scale: 1.7, opacity: 0, duration: 0.4, ease: 'power4.in' }, 0.22)
-      if (topic) {
-        timeline.from(
-          '[data-topic]',
-          { scale: 1.8, rotation: -8, opacity: 0, duration: 0.35, ease: 'back.out(1.8)' },
-          0.75,
-        )
-      }
-      timeline
-        .from(
-          '[data-rule]',
-          {
-            y: 50,
-            rotationX: -70,
-            transformPerspective: 800,
-            opacity: 0,
-            duration: 0.45,
-            ease: 'back.out(1.5)',
-            stagger: 0.18,
-          },
-          0.95,
-        )
-        .from(
-          '[data-chip]',
-          { scale: 0.4, opacity: 0, duration: 0.3, ease: 'back.out(2)', stagger: 0.05 },
-          1.45,
-        )
-    },
-    { scope: root },
-  )
+  useEffect(() => playSound('final'), [])
 
   return (
     <section
-      ref={root}
       aria-label="Final question"
       className="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl bg-(--route-2) polka-dots p-[clamp(0.75rem,1.6vw,1.5rem)] text-center text-(--route-2-ink) short:gap-2 short:p-2"
     >
@@ -71,9 +32,8 @@ export function FinalIntro({ game }: { game: Game }) {
         )}
       >
         <h2
-          data-title
           className={cn(
-            'font-sign leading-none',
+            'font-sign leading-none motion-safe:animate-[slam_0.4s_ease-in_0.22s_backwards]',
             topic
               ? 'text-[clamp(1.75rem,min(5vw,7vh),5rem)]'
               : 'text-[clamp(1.75rem,min(6vw,10vh),6rem)]',
@@ -82,10 +42,7 @@ export function FinalIntro({ game }: { game: Game }) {
           Final question
         </h2>
         {topic && (
-          <p
-            data-topic
-            className="flex max-w-full flex-wrap items-center justify-center gap-x-4 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,2.4vw,2.5rem)] py-[clamp(0.4rem,1.2vh,1rem)] text-(--route-1-ink)"
-          >
+          <p className="flex max-w-full flex-wrap items-center justify-center gap-x-4 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,2.4vw,2.5rem)] py-[clamp(0.4rem,1.2vh,1rem)] text-(--route-1-ink) motion-safe:animate-[stamp_0.35s_cubic-bezier(0.34,1.56,0.64,1)_0.75s_backwards]">
             <span className="text-[clamp(1rem,min(1.6vw,2.8vh),1.75rem)] leading-tight font-bold">
               Topic
             </span>
@@ -98,8 +55,8 @@ export function FinalIntro({ game }: { game: Game }) {
           {finalRules(!!topic).map(({ title, text }, index) => (
             <li
               key={title}
-              data-rule
-              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.4rem,1.1vh,1.25rem)] text-white max-sm:py-1"
+              style={{ animationDelay: `${950 + index * 180}ms` }}
+              className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.4rem,1.1vh,1.25rem)] text-white motion-safe:animate-[deal-in_0.45s_cubic-bezier(0.34,1.56,0.64,1)_backwards] max-sm:py-1"
             >
               <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight text-(--route-2)">
                 {index + 1}. {title}
@@ -119,12 +76,11 @@ export function FinalIntro({ game }: { game: Game }) {
             {teams.some((team) => team.score === 0) && ' With 0 points, bet 0 and still answer.'}
           </p>
           <ul className="flex flex-wrap justify-center gap-2">
-            {teams.map((team) => (
+            {teams.map((team, index) => (
               <li
                 key={team.id}
-                data-chip
-                style={teamColor(team.color)}
-                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.2rem,0.6vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.4vh),1.6rem)] font-bold text-(--team-ink) max-sm:px-3"
+                style={{ ...teamColor(team.color), animationDelay: `${1450 + index * 50}ms` }}
+                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.2rem,0.6vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.4vh),1.6rem)] font-bold text-(--team-ink) motion-safe:animate-[chip-in_0.3s_cubic-bezier(0.34,1.56,0.64,1)_backwards] max-sm:px-3"
               >
                 {team.name} <span className="font-sign">{team.score}</span>
               </li>

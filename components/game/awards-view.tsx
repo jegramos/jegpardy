@@ -53,12 +53,21 @@ export function AwardsView({ awards, children }: { awards: Award[]; children: Re
         timeline
           .call(() => playSound(last ? 'power' : 'flip'))
           .set(cards[index], { zIndex: 1 })
-          .to(flip, { rotationY: 0, duration: 0.7, ease: 'power2.inOut' })
-          .to(
-            cards[index],
-            { scale: 1.06, duration: 0.35, ease: 'sine.out', repeat: 1, yoyo: true },
-            '<',
-          )
+          // The turn itself runs in the browser, so it can't stall half way.
+          .call(() => {
+            flip.style.transform = ''
+            flip.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], {
+              duration: 700,
+              easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
+            })
+          })
+          .to(cards[index], {
+            scale: 1.06,
+            duration: 0.35,
+            ease: 'sine.out',
+            repeat: 1,
+            yoyo: true,
+          })
           .set(cards[index], { zIndex: 0 })
           // Long enough for the host to read it out.
           .to({}, { duration: last ? 0 : 1.5 })

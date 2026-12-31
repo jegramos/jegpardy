@@ -155,6 +155,40 @@ export const SOUNDS = {
 
 export type Sound = keyof typeof SOUNDS
 
+type Beep = { at: number; pitch: number; length: number; wave?: OscillatorType; volume?: number }
+
+const beeps = (pitches: number[], gap: number, length: number, wave?: OscillatorType): Beep[] =>
+  pitches.map((pitch, index) => ({ at: index * gap, pitch, length, wave }))
+
+const TICK: Beep[] = [{ at: 0, pitch: 880, length: 0.06, wave: 'square', volume: 0.4 }]
+const MARK: Beep[] = [{ at: 0, pitch: 740, length: 0.08, wave: 'triangle' }]
+const REVEAL = beeps([392, 523, 659], 0.08, 0.2, 'triangle')
+
+/** “Less”: the plainer sounds the game had first. Moments that were silent then stay silent. */
+export const LESS_SOUNDS: Record<Sound, Beep[]> = {
+  start: [],
+  open: beeps([330, 494], 0.07, 0.12, 'triangle'),
+  tick: TICK,
+  tock: TICK,
+  spin: TICK,
+  timeUp: beeps([392, 294, 196], 0.16, 0.22, 'square'),
+  reveal: REVEAL,
+  mark: MARK,
+  unmark: MARK,
+  allIn: MARK,
+  score: beeps([523, 659, 784, 1047], 0.07, 0.2, 'triangle'),
+  miss: beeps([262, 220], 0.16, 0.24, 'triangle'),
+  power: beeps([440, 554, 659, 880, 1109], 0.06, 0.25, 'sawtooth'),
+  charge: beeps([131, 156, 185, 220, 262, 311, 370, 440], 0.07, 0.16, 'sawtooth'),
+  attack: beeps([330, 247, 165], 0.1, 0.25, 'sawtooth'),
+  step: beeps([392, 494], 0.1, 0.25, 'triangle'),
+  win: beeps([523, 523, 523, 698, 880, 1047], 0.13, 0.45, 'triangle'),
+  final: [],
+  flip: REVEAL,
+  swap: [],
+  leader: [],
+}
+
 let context: AudioContext | undefined
 let output: AudioNode | undefined
 let hiss: AudioBuffer | undefined
@@ -221,6 +255,19 @@ function schedule(audio: AudioContext, part: Part) {
   source.stop(end)
 }
 
+function beep(audio: AudioContext, { at, pitch, length, wave = 'sine', volume = 0.35 }: Beep) {
+  const start = audio.currentTime + at
+  const oscillator = audio.createOscillator()
+  const gain = audio.createGain()
+  oscillator.type = wave
+  oscillator.frequency.value = pitch
+  gain.gain.setValueAtTime(wave === 'sawtooth' || wave === 'square' ? volume / 2 : volume, start)
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length)
+  oscillator.connect(gain).connect(audio.destination)
+  oscillator.start(start)
+  oscillator.stop(start + length)
+}
+
 /** Starting the sound system can stall a frame or two, so do it before the first card is opened. */
 export function prepareSound() {
   try {
@@ -234,14 +281,16 @@ export function prepareSound() {
 
 /** Sounds are made in the browser, so there are no files to load or license. */
 export function playSound(sound: Sound) {
-  if (useGameStore.getState().muted || typeof AudioContext === 'undefined') return
+  const { muted, lessSound } = useGameStore.getState()
+  if (muted || typeof AudioContext === 'undefined') return
   // Browsers block sound until the first click or key press.
   if (!navigator.userActivation?.hasBeenActive) return
   // Sounds are played in the middle of game actions, so a failure here must never stop one.
   try {
     context ??= new AudioContext()
     if (context.state !== 'running') void context.resume().catch(() => {})
-    for (const part of SOUNDS[sound]) schedule(context, part)
+    if (lessSound) for (const part of LESS_SOUNDS[sound]) beep(context, part)
+    else for (const part of SOUNDS[sound]) schedule(context, part)
   } catch {
     // The game is fine without sound.
   }

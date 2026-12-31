@@ -20,7 +20,7 @@ import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { celebrate } from './celebration'
-import { gsap, reducedMotion, useGSAP } from './motion'
+import { enter, gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
 export const POWER_ICONS: Record<number, LucideIcon> = {
@@ -172,13 +172,17 @@ export function PowerUpView({ game }: { game: Game }) {
   useGSAP(
     () => {
       if (reducedMotion()) return
-      gsap.from('[data-slam]', {
-        scale: stage === 'title' ? 3.5 : 0.3,
-        opacity: 0,
-        rotation: stage === 'title' ? -12 : 0,
-        duration: 0.55,
-        ease: stage === 'title' ? 'power4.in' : 'back.out(1.8)',
-        stagger: 0.09,
+      const title = stage === 'title'
+      root.current?.querySelectorAll('[data-slam]').forEach((part, index) => {
+        enter(
+          part,
+          { transform: title ? 'scale(3.5) rotate(-12deg)' : 'scale(0.3)', opacity: 0 },
+          {
+            duration: 550,
+            delay: index * 90,
+            easing: title ? 'cubic-bezier(0.5, 0, 0.75, 0)' : undefined,
+          },
+        )
       })
     },
     { scope: root, dependencies: [stage, decided] },

@@ -1,7 +1,17 @@
 'use client'
 
 import { PageLoading } from '@/components/page-loading'
-import { Crown, EllipsisVertical, Maximize, Undo2, Users, Volume2, VolumeX } from 'lucide-react'
+import {
+  Crown,
+  EllipsisVertical,
+  Maximize,
+  Undo2,
+  Users,
+  Volume1,
+  Volume2,
+  VolumeX,
+  type LucideIcon,
+} from 'lucide-react'
 import Link, { Leaving } from '@/components/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -19,6 +29,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useAfterMenu } from '@/components/ui/use-after-menu'
@@ -27,7 +39,7 @@ import { ARROWS } from '@/lib/game/board-nav'
 import { overtook } from '@/lib/game/ranks'
 import type { Game, Phase } from '@/lib/game/schema'
 import { useStorageStatus } from '@/lib/storage'
-import { useGameStore, type Theme } from '@/lib/game/store'
+import { useGameStore, type SoundChoice, type Theme } from '@/lib/game/store'
 import { playSound, prepareSound } from '@/lib/sound'
 import { BoardView, moveOnBoard } from './board-view'
 import { celebrate } from './celebration'
@@ -105,7 +117,7 @@ function GameTable({ game }: { game: Game }) {
   useWakeLock()
   // Straight after “Start the game”, while nothing is moving yet.
   useEffect(() => prepareSound(), [])
-  const { act, undo, quit, toggleMuted, toggleClock, muted, theme } = useGameStore()
+  const { act, undo, quit, toggleClock, theme } = useGameStore()
   const { afterMenu, onOpenChangeComplete } = useAfterMenu()
   const router = useRouter()
   const [leaving, startLeaving] = useTransition()
@@ -258,15 +270,7 @@ function GameTable({ game }: { game: Game }) {
           >
             <Users />
           </ToolButton>
-          <Button
-            size="icon-lg"
-            variant="outline"
-            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-            title={muted ? 'Turn sound on' : 'Turn sound off'}
-            onClick={toggleMuted}
-          >
-            {muted ? <VolumeX /> : <Volume2 />}
-          </Button>
+          <SoundMenu />
           {canFullScreen && (
             <Button
               size="icon-lg"
@@ -378,6 +382,40 @@ function GameTable({ game }: { game: Game }) {
       <TeamsDialog open={dialog === 'teams'} teams={state.teams} onClose={() => setDialog(null)} />
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </div>
+  )
+}
+
+const SOUND_CHOICES: { value: SoundChoice; label: string; icon: LucideIcon }[] = [
+  { value: 'full', label: 'Full sound', icon: Volume2 },
+  { value: 'less', label: 'Less sound', icon: Volume1 },
+  { value: 'muted', label: 'Muted', icon: VolumeX },
+]
+
+function SoundMenu() {
+  const muted = useGameStore((state) => state.muted)
+  const lessSound = useGameStore((state) => state.lessSound)
+  const setSound = useGameStore((state) => state.setSound)
+  const choice = muted ? 'muted' : lessSound ? 'less' : 'full'
+  const { label, icon: Icon } = SOUND_CHOICES.find((item) => item.value === choice)!
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button size="icon-lg" variant="outline" aria-label={`Sound: ${label}`} title={label} />
+        }
+      >
+        <Icon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuRadioGroup value={choice} onValueChange={setSound}>
+          {SOUND_CHOICES.map(({ value, label }) => (
+            <DropdownMenuRadioItem key={value} value={value} closeOnClick>
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
