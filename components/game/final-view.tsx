@@ -80,7 +80,7 @@ export function FinalIntro({ game }: { game: Game }) {
               <li
                 key={team.id}
                 style={{ ...teamColor(team.color), animationDelay: `${1450 + index * 50}ms` }}
-                className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.2rem,0.6vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.4vh),1.6rem)] font-bold text-(--team-ink) motion-safe:animate-[chip-in_0.3s_cubic-bezier(0.34,1.56,0.64,1)_backwards] max-sm:px-3"
+                className="flex items-center gap-3 rounded-xl border-4 border-(--stage) bg-(--team) px-4 py-[clamp(0.2rem,0.6vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.4vh),1.6rem)] font-bold text-(--team-ink) motion-safe:animate-[chip-in_0.3s_cubic-bezier(0.34,1.56,0.64,1)_backwards] max-sm:px-3 min-[1600px]:text-[clamp(1rem,min(2vw,3vh),2rem)]"
               >
                 {team.name} <span className="font-sign">{team.score}</span>
               </li>
