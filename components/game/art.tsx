@@ -70,21 +70,21 @@ export function Bolt(props: ArtProps) {
   )
 }
 
-/** Double: a starburst that says so. */
+/** Double: a starburst that says so, mostly "2x" so it still reads when the icon is small. */
 export function Double(props: ArtProps) {
   return (
     <Art {...props}>
       <path
-        d="M24 2 L29 9 L37 6 L38 14 L46 17 L41 24 L46 31 L38 34 L37 42 L29 39 L24 46 L19 39 L11 42 L10 34 L2 31 L7 24 L2 17 L10 14 L11 6 L19 9 Z"
+        d="M24 -2 L29.4 3.7 L37 1.5 L38.8 9.2 L46.5 11 L44.3 18.6 L50 24 L44.3 29.4 L46.5 37 L38.8 38.8 L37 46.5 L29.4 44.3 L24 50 L18.6 44.3 L11 46.5 L9.2 38.8 L1.5 37 L3.7 29.4 L-2 24 L3.7 18.6 L1.5 11 L9.2 9.2 L11 1.5 L18.6 3.7 Z"
         fill={GOLD}
       />
-      <circle cx="24" cy="24" r="13" fill={RED} />
+      <circle cx="24" cy="24" r="19" fill={RED} />
       {/* A 2 and a times sign, as strokes, so they don't wait for a font. */}
       <path
-        d="M15.5 20.5 Q16 17 19.5 17 Q23 17 23 20.500 Q23 23 16 31 H23.500 M27 22 L33 30 M33 22 L27 30"
+        d="M12 18.500 Q12.500 14 17.500 14 Q23 14 23 19 Q23 23 12.500 33.500 H23.500 M28 23.500 L37 33 M37 23.500 L28 33"
         fill="none"
         stroke={PAPER}
-        strokeWidth="3.2"
+        strokeWidth="5.500"
       />
     </Art>
   )
