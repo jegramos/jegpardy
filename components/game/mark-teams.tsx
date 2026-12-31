@@ -1,7 +1,7 @@
 'use client'
 
 import { Check } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
@@ -19,6 +19,11 @@ type Props = { game: Game; points: number; onScore: () => void }
 export function MarkTeams({ game, points, onScore }: Props) {
   const act = useGameStore((state) => state.act)
   const { teams, marked } = game.state
+  // This button appears where “Show answer” was, so a double tap would throw the card away.
+  const shownAt = useRef(0)
+  useEffect(() => {
+    shownAt.current = performance.now()
+  }, [])
 
   return (
     <footer className="flex flex-col items-center gap-3 short:gap-1.5">
@@ -72,7 +77,11 @@ export function MarkTeams({ game, points, onScore }: Props) {
         data-score
         variant="panel"
         className="h-11 px-6 text-base short:h-9"
-        onClick={onScore}
+        onClick={(event) => {
+          // A key press has no click count, and was not aimed at a spot on the screen.
+          if (event.detail > 0 && performance.now() - shownAt.current < 600) return
+          onScore()
+        }}
       >
         {markLabel(marked.length, points)}
       </Button>

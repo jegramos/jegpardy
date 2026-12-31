@@ -30,6 +30,10 @@ const savedSchema = z.object({
   /** The simpler sounds from before. Older saves don't have it. */
   lessSound: z.boolean().default(false),
   seenGuide: z.boolean(),
+  /** Bets and marks typed for the final question, kept until the game ends. */
+  finalDraft: z
+    .object({ bets: z.record(z.string(), z.string()), right: z.array(z.string()) })
+    .default({ bets: {}, right: [] }),
   theme: z.enum(['regular', 'christmas', 'newYear']),
 })
 
@@ -44,6 +48,7 @@ type GameStore = z.infer<typeof savedSchema> & {
   toggleClock: () => void
   addTime: (seconds: number) => void
   quit: () => void
+  setFinalDraft: (draft: z.infer<typeof savedSchema>['finalDraft']) => void
   setSound: (sound: SoundChoice) => void
   closeGuide: () => void
   setTheme: (theme: Theme) => void
@@ -72,6 +77,7 @@ export const useGameStore = create<GameStore>()(
       muted: false,
       lessSound: false,
       seenGuide: false,
+      finalDraft: { bets: {}, right: [] },
       theme: 'regular',
       ready: false,
 
@@ -80,6 +86,7 @@ export const useGameStore = create<GameStore>()(
           game: startGame(board, teams, settings, Math.random),
           lastTeams: teams,
           lastSettings: settings,
+          finalDraft: { bets: {}, right: [] },
           clock: { endsAt: null, left: 0 },
         }),
       act: (action) =>
@@ -108,6 +115,7 @@ export const useGameStore = create<GameStore>()(
           return { clock: { left, endsAt: clock.endsAt === null ? null : now + left } }
         }),
       quit: () => set({ game: null }),
+      setFinalDraft: (finalDraft) => set({ finalDraft }),
       setSound: (sound) => set({ muted: sound === 'muted', lessSound: sound === 'less' }),
       closeGuide: () => set({ seenGuide: true }),
       setTheme: (theme) => set({ theme }),
@@ -134,6 +142,7 @@ export const useGameStore = create<GameStore>()(
         muted,
         lessSound,
         seenGuide,
+        finalDraft,
         theme,
       }) => ({
         game,
@@ -143,6 +152,7 @@ export const useGameStore = create<GameStore>()(
         muted,
         lessSound,
         seenGuide,
+        finalDraft,
         theme,
       }),
       merge: (saved, current) => {

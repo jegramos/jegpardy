@@ -20,9 +20,9 @@ import { teamColor } from './team-color'
 const names = (teams: Team[]) => teams.map((team) => team.name).join(' and ')
 
 /** Long names and big ties get smaller type, so everyone fits above the step. */
-function nameSize(tied: Team[], first: boolean): CSSProperties {
-  const longest = Math.max(...tied.map((team) => team.name.length))
-  const scale = (first ? 1 : 0.7) * Math.min(1, 18 / longest) * Math.min(1, 3 / tied.length)
+/** All steps go by the longest name, so a short one in 3rd never outgrows the winner. */
+function nameSize(tied: Team[], first: boolean, longest: number): CSSProperties {
+  const scale = (first ? 1 : 0.86) * Math.min(1, 18 / longest) * Math.min(1, 3 / tied.length)
   // The rem term keeps names readable on a phone, where vw alone is tiny.
   return { fontSize: `max(1rem, ${1.7 * scale}rem, min(${3.8 * scale}vw, ${7 * scale}vh))` }
 }
@@ -34,6 +34,7 @@ export function PodiumView({ game }: { game: Game }) {
   const [showAwards, setShowAwards] = useState(false)
   const theme = useGameStore((state) => state.theme)
   const teams = ranked(game.state.teams)
+  const longest = Math.max(...teams.slice(0, 3).map((team) => team.name.length))
   const awards = awardsFor(game.state.teams)
   // Up to three steps; tied teams stand together.
   const steps = [...new Set(teams.map((team) => team.rank))]
@@ -138,8 +139,8 @@ export function PodiumView({ game }: { game: Game }) {
               {steps[index].map((team) => (
                 <p
                   key={team.id}
-                  className="line-clamp-2 px-1 leading-tight font-extrabold wrap-anywhere sm:px-3"
-                  style={nameSize(steps[index], index === 0)}
+                  className="line-clamp-3 px-1 leading-tight font-extrabold wrap-anywhere sm:px-3"
+                  style={nameSize(steps[index], index === 0, longest)}
                 >
                   {team.name}
                 </p>
