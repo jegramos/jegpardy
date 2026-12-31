@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { useGameStore } from '@/lib/game/store'
-import { playSound, SOUNDS, type Sound } from './sound'
+import { LESS_SOUNDS, playSound, SOUNDS, type Sound } from './sound'
 
 /** Refuses what a real browser refuses: times before zero, and ramps towards zero or below. */
 function param() {
@@ -59,7 +59,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  useGameStore.setState({ muted: false })
+  useGameStore.setState({ muted: false, lessSound: false })
 })
 
 test.each(Object.keys(SOUNDS) as Sound[])('plays every part of “%s”', (sound) => {
@@ -67,8 +67,14 @@ test.each(Object.keys(SOUNDS) as Sound[])('plays every part of “%s”', (sound
   expect(started).toBe(SOUNDS[sound].length)
 })
 
+test.each(Object.keys(LESS_SOUNDS) as Sound[])('plays the plainer “%s” on Less', (sound) => {
+  useGameStore.getState().setSound('less')
+  playSound(sound)
+  expect(started).toBe(LESS_SOUNDS[sound].length)
+})
+
 test('stays quiet when muted', () => {
-  useGameStore.setState({ muted: true })
+  useGameStore.getState().setSound('muted')
   playSound('win')
   expect(started).toBe(0)
 })

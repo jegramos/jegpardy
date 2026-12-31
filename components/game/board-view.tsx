@@ -6,7 +6,7 @@ import { ARROWS, closestSpot, nextSpot, type Spot } from '@/lib/game/board-nav'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
-import { gsap, reducedMotion, useGSAP } from './motion'
+import { enter, reducedMotion, useGSAP } from './motion'
 import { zoomFrom } from './question-view'
 
 let lastOpened: Spot = { column: 0, row: 0 }
@@ -70,12 +70,8 @@ export function BoardView({ game }: { game: Game }) {
       if (!isStart) return
       playSound('start')
       if (reducedMotion()) return
-      gsap.from('[data-pop]', {
-        scale: 0.4,
-        opacity: 0,
-        duration: 0.45,
-        ease: 'back.out(1.6)',
-        stagger: { amount: 0.7, from: 'random' },
+      root.current?.querySelectorAll('[data-pop]').forEach((tile) => {
+        enter(tile, { transform: 'scale(0.4)', opacity: 0 }, { delay: Math.random() * 700 })
       })
     },
     { scope: root },

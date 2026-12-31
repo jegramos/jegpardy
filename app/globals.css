@@ -581,6 +581,52 @@
   }
 }
 
+/* Entrances run as CSS or Web Animations, so they stay smooth while the page is busy. */
+@keyframes flip-in {
+  from {
+    transform: perspective(700px) rotateX(-90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes slam {
+  from {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    scale: 1.8;
+    rotate: -8deg;
+    opacity: 0;
+  }
+}
+
+@keyframes deal-in {
+  from {
+    transform: perspective(800px) translateY(50px) rotateX(-70deg);
+    opacity: 0;
+  }
+}
+
+@keyframes chip-in {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+@keyframes crown-drop {
+  from {
+    translate: 0 -60px;
+    scale: 2.5;
+    rotate: -35deg;
+    opacity: 0;
+  }
+}
+
 @keyframes picker-bounce {
   to {
     transform: translateY(-0.4rem);

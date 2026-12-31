@@ -8,7 +8,7 @@ import { ordinal, rankedByHistory } from '@/lib/game/ranks'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
-import { gsap, reducedMotion, useGSAP } from './motion'
+import { enter, gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
 export function StandingsView({ game }: { game: Game }) {
@@ -51,7 +51,11 @@ export function StandingsView({ game }: { game: Game }) {
         const old = was.findIndex((item) => item.id === team.id)
         const score = row.querySelector<HTMLElement>('[data-score]')!
         const counter = { value: was[old].score }
-        gsap.set(row, { y: places[old] - places[index] })
+        enter(
+          row,
+          { transform: `translateY(${places[old] - places[index]}px)` },
+          { duration: 600, delay: 1000, easing: 'cubic-bezier(0.68, -0.3, 0.32, 1.3)' },
+        )
         score.textContent = String(counter.value)
         timeline
           .fromTo(
@@ -72,20 +76,10 @@ export function StandingsView({ game }: { game: Game }) {
             },
             0,
           )
-          .to(row, { y: 0, duration: 0.6, ease: 'back.inOut(1.2)' }, 0.85)
       })
       timeline.from('[data-change]', { opacity: 0, scale: 0.5, duration: 0.3 }, 0)
       if (moved) timeline.call(() => playSound('swap'), undefined, 0.85)
-      // A new team in front gets crowned once it arrives.
-      if (newLeader) {
-        timeline
-          .call(() => playSound('leader'), undefined, 1.5)
-          .from(
-            '[data-crown]',
-            { y: -60, scale: 2.5, rotation: -35, opacity: 0, duration: 0.5, ease: 'back.out(2)' },
-            1.45,
-          )
-      }
+      if (newLeader) timeline.call(() => playSound('leader'), undefined, 1.5)
     },
     { scope: root },
   )
@@ -122,7 +116,10 @@ export function StandingsView({ game }: { game: Game }) {
               >
                 <span className="flex min-w-0 items-center gap-[0.4em]">
                   {newLeader && team.id === first.id && (
-                    <Crown data-crown aria-hidden className="size-[1.3em] shrink-0 fill-current" />
+                    <Crown
+                      aria-hidden
+                      className="size-[1.3em] shrink-0 fill-current motion-safe:animate-[crown-drop_0.5s_cubic-bezier(0.34,1.56,0.64,1)_1.45s_backwards]"
+                    />
                   )}
                   <span className="truncate font-bold">{team.name}</span>
                 </span>
