@@ -185,7 +185,7 @@ function GameTable({ game }: { game: Game }) {
         const index = '1234567890'.indexOf(event.key)
         const team = index >= 0 && event.key.length === 1 ? state.teams[index] : undefined
         if (team) {
-          playSound('mark')
+          playSound(state.marked.includes(team.id) ? 'unmark' : 'mark')
           act({ type: 'mark', teamId: team.id })
         }
         // Enter always gives the points, even right after clicking a team.

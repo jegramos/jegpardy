@@ -132,7 +132,7 @@ export function PowerUpView({ game }: { game: Game }) {
             }
             if (Math.round(wheel.at) === passed) return
             passed = Math.round(wheel.at)
-            playSound('tick')
+            playSound('spin')
           },
         })
         // Long enough to read the card it stopped on.
@@ -160,7 +160,7 @@ export function PowerUpView({ game }: { game: Game }) {
             if (now === last) return
             last = now
             setLit(now % 6)
-            playSound('tick')
+            playSound('spin')
           },
         })
         .to({}, { duration: 0.6 })

@@ -42,7 +42,7 @@ export function MarkTeams({ game, points, onScore }: Props) {
               aria-pressed={right}
               style={teamColor(team.color)}
               onClick={() => {
-                playSound('mark')
+                playSound(right ? 'unmark' : 'mark')
                 act({ type: 'mark', teamId: team.id })
               }}
               className={cn(

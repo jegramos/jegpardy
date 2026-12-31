@@ -51,7 +51,7 @@ export function AwardsView({ awards, children }: { awards: Award[]; children: Re
       flips.forEach((flip, index) => {
         const last = index === flips.length - 1
         timeline
-          .call(() => playSound(last ? 'power' : 'reveal'))
+          .call(() => playSound(last ? 'power' : 'flip'))
           .set(cards[index], { zIndex: 1 })
           .to(flip, { rotationY: 0, duration: 0.7, ease: 'power2.inOut' })
           .to(
