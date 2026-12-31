@@ -575,6 +575,12 @@
   }
 }
 
+@keyframes beat {
+  from {
+    scale: 1.45;
+  }
+}
+
 @keyframes picker-bounce {
   to {
     transform: translateY(-0.4rem);

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { msLeft, useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 const WARNING_SECONDS = 5
 
@@ -26,21 +27,34 @@ export function QuestionClock() {
   useEffect(() => {
     if (running && seconds < lastSeconds.current) {
       if (seconds === 0) playSound('timeUp')
-      else if (seconds <= WARNING_SECONDS) playSound('tick')
+      else if (seconds <= WARNING_SECONDS) playSound(seconds % 2 ? 'tick' : 'tock')
     }
     lastSeconds.current = seconds
   }, [running, seconds])
 
   const over = seconds === 0
+  const urgent = !over && seconds <= WARNING_SECONDS
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <p
         role="timer"
         aria-label={over ? 'Time is up' : `${seconds} seconds left`}
-        className="min-w-[2.2em] rounded-xl border-3 border-white bg-(--stage) px-4 py-1.5 text-center font-sign text-[clamp(2rem,7vh,4.5rem)] leading-none text-(--route-2) tabular-nums"
+        className={cn(
+          'min-w-[2.2em] rounded-xl border-3 border-white bg-(--stage) px-4 py-1.5 text-center font-sign text-[clamp(2rem,7vh,4.5rem)] leading-none text-(--route-2) tabular-nums',
+          urgent && 'bg-[#c4210f] text-white',
+        )}
       >
-        {over ? 'Boards up!' : seconds}
+        {/* A new element each second, so the beat plays again. */}
+        <span
+          key={seconds}
+          className={cn(
+            'inline-block',
+            urgent && running && 'motion-safe:animate-[beat_0.5s_ease-out]',
+          )}
+        >
+          {over ? 'Boards up!' : seconds}
+        </span>
       </p>
       {!over && (
         <Button

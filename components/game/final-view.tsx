@@ -1,13 +1,14 @@
 'use client'
 
 import { Check, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { finalRules, FinalExample } from './final-rules'
+import { gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
 export function FinalIntro({ game }: { game: Game }) {
@@ -15,19 +16,62 @@ export function FinalIntro({ game }: { game: Game }) {
   const { teams } = game.state
   // Boards made before topics existed, and hosts who skip it, go straight to the rules.
   const topic = game.board.final?.topic?.trim()
+  const root = useRef<HTMLElement>(null)
+
+  useEffect(() => playSound('final'), [])
+
+  // The title lands on the third drum beat, then the topic is stamped and the rules are dealt.
+  useGSAP(
+    () => {
+      if (reducedMotion()) return
+      const timeline = gsap
+        .timeline()
+        .from('[data-title]', { scale: 1.7, opacity: 0, duration: 0.4, ease: 'power4.in' }, 0.22)
+      if (topic) {
+        timeline.from(
+          '[data-topic]',
+          { scale: 1.8, rotation: -8, opacity: 0, duration: 0.35, ease: 'back.out(1.8)' },
+          0.75,
+        )
+      }
+      timeline
+        .from(
+          '[data-rule]',
+          {
+            y: 50,
+            rotationX: -70,
+            transformPerspective: 800,
+            opacity: 0,
+            duration: 0.45,
+            ease: 'back.out(1.5)',
+            stagger: 0.18,
+          },
+          0.95,
+        )
+        .from(
+          '[data-chip]',
+          { scale: 0.4, opacity: 0, duration: 0.3, ease: 'back.out(2)', stagger: 0.05 },
+          1.45,
+        )
+    },
+    { scope: root },
+  )
+
   return (
     <section
+      ref={root}
       aria-label="Final question"
       className="flex min-h-0 flex-1 flex-col gap-3 rounded-2xl bg-(--route-2) polka-dots p-[clamp(0.75rem,1.6vw,1.5rem)] text-center text-(--route-2-ink) short:gap-2 short:p-2"
     >
       {/* A topic takes room, so everything else moves closer to still fit a laptop. */}
       <div
         className={cn(
-          'flex min-h-0 flex-1 flex-col items-center justify-center-safe overflow-y-auto',
+          'flex min-h-0 flex-1 flex-col items-center justify-center-safe overflow-x-hidden overflow-y-auto',
           topic ? 'gap-[1.3vh]' : 'gap-[2.4vh]',
         )}
       >
         <h2
+          data-title
           className={cn(
             'font-sign leading-none',
             topic
@@ -38,7 +82,10 @@ export function FinalIntro({ game }: { game: Game }) {
           Final question
         </h2>
         {topic && (
-          <p className="flex max-w-full flex-wrap items-center justify-center gap-x-4 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,2.4vw,2.5rem)] py-[clamp(0.4rem,1.2vh,1rem)] text-(--route-1-ink)">
+          <p
+            data-topic
+            className="flex max-w-full flex-wrap items-center justify-center gap-x-4 rounded-2xl border-4 border-white bg-(--route-1) polka-dots px-[clamp(1rem,2.4vw,2.5rem)] py-[clamp(0.4rem,1.2vh,1rem)] text-(--route-1-ink)"
+          >
             <span className="text-[clamp(1rem,min(1.6vw,2.8vh),1.75rem)] leading-tight font-bold">
               Topic
             </span>
@@ -51,6 +98,7 @@ export function FinalIntro({ game }: { game: Game }) {
           {finalRules(!!topic).map(({ title, text }, index) => (
             <li
               key={title}
+              data-rule
               className="flex flex-col gap-1 rounded-2xl border-4 border-white bg-(--stage) polka-dots px-[clamp(0.75rem,1.4vw,1.5rem)] py-[clamp(0.4rem,1.1vh,1.25rem)] text-white max-sm:py-1"
             >
               <h3 className="font-sign text-[clamp(1.1rem,min(2.3vw,4vh),2.5rem)] leading-tight text-(--route-2)">
@@ -74,6 +122,7 @@ export function FinalIntro({ game }: { game: Game }) {
             {teams.map((team) => (
               <li
                 key={team.id}
+                data-chip
                 style={teamColor(team.color)}
                 className="flex items-center gap-3 rounded-xl border-3 border-white bg-(--team) px-4 py-[clamp(0.2rem,0.6vh,0.5rem)] text-[clamp(1rem,min(1.6vw,2.4vh),1.6rem)] font-bold text-(--team-ink) max-sm:px-3"
               >
@@ -200,7 +249,7 @@ export function FinalMarks({ game }: { game: Game }) {
                   disabled={team.score === 0}
                   aria-label={`${team.name} bets everything`}
                   onClick={() => {
-                    playSound('mark')
+                    playSound('allIn')
                     bet(team.id, String(team.score))
                   }}
                 >
@@ -211,7 +260,7 @@ export function FinalMarks({ game }: { game: Game }) {
                   aria-label={`${team.name} was right`}
                   variant="panel-secondary"
                   onClick={() => {
-                    playSound('mark')
+                    playSound(isRight ? 'unmark' : 'mark')
                     setRight(isRight ? right.filter((id) => id !== team.id) : [...right, team.id])
                   }}
                   className={cn(

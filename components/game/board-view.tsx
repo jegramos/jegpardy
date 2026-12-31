@@ -67,7 +67,9 @@ export function BoardView({ game }: { game: Game }) {
 
   useGSAP(
     () => {
-      if (!isStart || reducedMotion()) return
+      if (!isStart) return
+      playSound('start')
+      if (reducedMotion()) return
       gsap.from('[data-pop]', {
         scale: 0.4,
         opacity: 0,

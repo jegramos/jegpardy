@@ -1,11 +1,13 @@
 'use client'
 
+import { Crown } from 'lucide-react'
 import { useRef, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import { cardsLeft } from '@/lib/game/engine'
 import { ordinal, rankedByHistory } from '@/lib/game/ranks'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
+import { playSound } from '@/lib/sound'
 import { gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
@@ -29,6 +31,13 @@ export function StandingsView({ game }: { game: Game }) {
   const top = Math.max(1, ...now.map((team) => team.score), ...was.map((team) => team.score))
   // How far a team is towards the leader, which sets the length of its block.
   const share = (score: number) => score / top
+
+  const [first, second] = now
+  const newLeader =
+    !!second &&
+    first.score > second.score &&
+    !(was[0].id === first.id && was[0].score > was[1].score)
+  const moved = now.some((team, index) => was[index].id !== team.id)
 
   // Points count up first, then teams race to their new places.
   useGSAP(
@@ -66,6 +75,17 @@ export function StandingsView({ game }: { game: Game }) {
           .to(row, { y: 0, duration: 0.6, ease: 'back.inOut(1.2)' }, 0.85)
       })
       timeline.from('[data-change]', { opacity: 0, scale: 0.5, duration: 0.3 }, 0)
+      if (moved) timeline.call(() => playSound('swap'), undefined, 0.85)
+      // A new team in front gets crowned once it arrives.
+      if (newLeader) {
+        timeline
+          .call(() => playSound('leader'), undefined, 1.5)
+          .from(
+            '[data-crown]',
+            { y: -60, scale: 2.5, rotation: -35, opacity: 0, duration: 0.5, ease: 'back.out(2)' },
+            1.45,
+          )
+      }
     },
     { scope: root },
   )
@@ -100,7 +120,12 @@ export function StandingsView({ game }: { game: Game }) {
                 className="flex h-full w-[calc(var(--floor)+(100%-var(--floor))*var(--share))] min-w-0 items-center justify-between gap-3 rounded-2xl bg-(--team) polka-dots px-[0.8em] text-(--team-ink) [--floor:62%] sm:[--floor:34%] short:rounded-lg"
                 style={{ '--share': share(team.score) } as CSSProperties}
               >
-                <span className="truncate font-bold">{team.name}</span>
+                <span className="flex min-w-0 items-center gap-[0.4em]">
+                  {newLeader && team.id === first.id && (
+                    <Crown data-crown aria-hidden className="size-[1.3em] shrink-0 fill-current" />
+                  )}
+                  <span className="truncate font-bold">{team.name}</span>
+                </span>
                 <span className="flex flex-row-reverse items-baseline gap-[0.3em] font-sign text-[1.75em] leading-none tabular-nums short:text-[1.35em]">
                   <span data-score>{team.score}</span>
                   {change !== 0 && (
