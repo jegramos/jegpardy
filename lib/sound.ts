@@ -273,6 +273,8 @@ export function prepareSound() {
   try {
     if (typeof AudioContext !== 'undefined' && navigator.userActivation?.hasBeenActive) {
       context ??= new AudioContext()
+      output ??= limiter(context)
+      hiss ??= whiteNoise(context)
     }
   } catch {
     // The game is fine without sound.
