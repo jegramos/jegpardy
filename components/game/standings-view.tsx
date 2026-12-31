@@ -1,6 +1,5 @@
 'use client'
 
-import { Crown } from 'lucide-react'
 import { useRef, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import { cardsLeft } from '@/lib/game/engine'
@@ -8,6 +7,7 @@ import { ordinal, rankedByHistory } from '@/lib/game/ranks'
 import type { Game } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
+import { Crown } from './art'
 import { enter, gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
@@ -116,10 +116,7 @@ export function StandingsView({ game }: { game: Game }) {
               >
                 <span className="flex min-w-0 items-center gap-[0.4em]">
                   {newLeader && team.id === first.id && (
-                    <Crown
-                      aria-hidden
-                      className="size-[1.3em] shrink-0 fill-current motion-safe:animate-[crown-drop_0.5s_cubic-bezier(0.34,1.56,0.64,1)_1.45s_backwards]"
-                    />
+                    <Crown className="size-[1.6em] motion-safe:animate-[crown-drop_0.5s_cubic-bezier(0.34,1.56,0.64,1)_1.45s_backwards]" />
                   )}
                   <span className="truncate font-bold">{team.name}</span>
                 </span>

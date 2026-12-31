@@ -292,24 +292,27 @@ export function Burst({
     <svg
       aria-hidden
       viewBox="-50 -50 100 100"
+      strokeLinecap="round"
       className={cn(
         'pointer-events-none motion-safe:animate-[burst_4s_ease-out_infinite_both]',
         className,
       )}
       style={{ animationDelay: `${delay}ms`, color } as CSSProperties}
     >
-      {Array.from({ length: 16 }, (_, index) => (
-        <g key={index} transform={`rotate(${index * 22.5})`} fill="currentColor">
+      {/* Long arcs that droop, a ring of stars, then a bright heart in a second colour. */}
+      {Array.from({ length: 12 }, (_, index) => (
+        <g key={index} transform={`rotate(${index * 30})`}>
+          <path d="M0 -17 Q4 -31 11 -42" fill="none" stroke="currentColor" strokeWidth="2.8" />
+          <circle cx="12" cy="-43" r="2.8" fill="currentColor" />
           <path
-            d={index % 2 ? 'M0 -12 V-28' : 'M0 -16 V-38'}
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
+            d="M0 -35 L1.6 -31.6 L5 -30 L1.6 -28.4 L0 -25 L-1.6 -28.4 L-5 -30 L-1.6 -31.6 Z"
+            transform="rotate(15)"
+            fill="#fff6dc"
           />
-          <circle cy={index % 2 ? -36 : -46} r="3" />
+          <path d="M0 -7 V-15" transform="rotate(12)" stroke="#35c3d6" strokeWidth="3.5" />
         </g>
       ))}
-      <circle r="5" fill="#fff6dc" />
+      <circle r="4.5" fill="#fff6dc" />
     </svg>
   )
 }

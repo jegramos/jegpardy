@@ -1,17 +1,7 @@
 'use client'
 
-import {
-  ChevronsUp,
-  Coins,
-  Hand,
-  HandCoins,
-  Lightbulb,
-  Play,
-  Scissors,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Play } from 'lucide-react'
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
 import { targetsFor } from '@/lib/game/engine'
 import { POWER_UPS, powerUpFor } from '@/lib/game/power-ups'
@@ -19,17 +9,18 @@ import type { Game, Team } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import { Bolt, Bonus, Double, Halve, HighFive, Steal, TwoGuesses, type ArtProps } from './art'
 import { celebrate } from './celebration'
 import { enter, gsap, reducedMotion, useGSAP } from './motion'
 import { teamColor } from './team-color'
 
-export const POWER_ICONS: Record<number, LucideIcon> = {
-  1: ChevronsUp,
-  2: Coins,
-  3: Lightbulb,
-  4: Hand,
-  5: HandCoins,
-  6: Scissors,
+export const POWER_ICONS: Record<number, ComponentType<ArtProps>> = {
+  1: Double,
+  2: Bonus,
+  3: TwoGuesses,
+  4: HighFive,
+  5: Steal,
+  6: Halve,
 }
 
 function resultText(roll: number, amount: number, winner: Team, target?: Team) {
@@ -206,11 +197,9 @@ export function PowerUpView({ game }: { game: Game }) {
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-[2.5vh] overflow-x-hidden overflow-y-auto p-6 text-center">
         {stage === 'title' && (
           <>
-            <Zap
-              data-slam
-              aria-hidden
-              className="size-[clamp(5rem,24vh,16rem)] fill-(--route-2) text-(--route-2)"
-            />
+            <div data-slam>
+              <Bolt className="size-[clamp(5rem,24vh,16rem)]" />
+            </div>
             <h2
               data-slam
               className="font-sign text-[clamp(2.5rem,11vw,12rem)] leading-none text-(--route-2)"
@@ -289,7 +278,7 @@ export function PowerUpView({ game }: { game: Game }) {
                           : 'border-(--stage-edge) bg-(--stage-card) text-white',
                       )}
                     >
-                      <TileIcon className="size-[clamp(1.75rem,6vh,4rem)]" strokeWidth={2.5} />
+                      <TileIcon className="size-[clamp(2.25rem,8vh,5rem)]" />
                       {name}
                     </div>
                   </li>
@@ -308,11 +297,7 @@ export function PowerUpView({ game }: { game: Game }) {
               data-slam
               className="flex flex-col items-center gap-3 rounded-3xl border-4 border-[#141c4d] bg-(--route-2) px-[clamp(1.25rem,5vw,5rem)] py-[clamp(0.75rem,3vh,2.5rem)] text-[#141c4d]"
             >
-              <Icon
-                aria-hidden
-                className="size-[clamp(3rem,14vh,9rem)] max-sm:size-14"
-                strokeWidth={2.5}
-              />
+              <Icon className="size-[clamp(3rem,14vh,9rem)] max-sm:size-14" />
               <h2 className="font-sign text-[clamp(2rem,7vw,7.5rem)] leading-none">
                 {powerUp.name}
               </h2>

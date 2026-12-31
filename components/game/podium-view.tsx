@@ -1,6 +1,6 @@
 'use client'
 
-import { Crown, Medal, Play } from 'lucide-react'
+import { Crown as CrownIcon, Medal, Play } from 'lucide-react'
 import Link from '@/components/link'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import type { Game, Team } from '@/lib/game/schema'
 import { useGameStore } from '@/lib/game/store'
 import { playSound } from '@/lib/sound'
 import { cn } from '@/lib/utils'
+import { Crown } from './art'
 import { AwardsView } from './awards-view'
 import { celebrate } from './celebration'
 import { ChristmasTree } from './decor'
@@ -101,7 +102,7 @@ export function PodiumView({ game }: { game: Game }) {
     return (
       <AwardsView awards={awards}>
         <Button size="lg" className="px-4" onClick={() => setShowAwards(false)}>
-          <Crown /> Back to the winners
+          <CrownIcon /> Back to the winners
         </Button>
         {links}
       </AwardsView>
@@ -132,7 +133,7 @@ export function PodiumView({ game }: { game: Game }) {
           >
             <div data-name className="flex flex-col items-center gap-1 text-center">
               {index === 0 && (
-                <Crown className="size-[clamp(2rem,5vw,4.5rem)] fill-(--route-2) text-(--route-2) motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
+                <Crown className="size-[clamp(2.5rem,6vw,5.5rem)] motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]" />
               )}
               {steps[index].map((team) => (
                 <p

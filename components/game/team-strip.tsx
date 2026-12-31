@@ -1,8 +1,9 @@
-import { ChevronsUp, Crown, Lightbulb, Pointer } from 'lucide-react'
+import { ChevronsUp, Lightbulb, Pointer } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { ordinal, ranked } from '@/lib/game/ranks'
 import type { Game } from '@/lib/game/schema'
 import { cn } from '@/lib/utils'
+import { Crown } from './art'
 import { teamColor } from './team-color'
 
 /** Gold, silver and bronze. Everyone else gets a plain badge. */
@@ -53,8 +54,8 @@ export function TeamStrip({ game }: { game: Game }) {
               <p className="flex flex-wrap items-center gap-x-[2.5cqw] gap-y-1 text-[clamp(0.7rem,6cqw,1.4rem)] leading-tight font-extrabold @max-[11rem]:justify-center short:hidden">
                 {leading && (
                   <Crown
-                    aria-label="Leading"
-                    className="size-[clamp(1rem,11cqw,2.75rem)] fill-current motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]"
+                    label="Leading"
+                    className="size-[clamp(1.25rem,13cqw,3.25rem)] motion-safe:animate-[crown-wobble_1.1s_ease-in-out_infinite_alternate]"
                   />
                 )}
                 {started && (
