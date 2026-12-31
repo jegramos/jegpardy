@@ -105,7 +105,7 @@ export function StandingsView({ game }: { game: Game }) {
               key={team.id}
               data-row
               style={teamColor(team.color)}
-              className="grid grid-cols-[2.5em_minmax(0,1fr)] items-center gap-2 text-[clamp(1.05rem,min(5vw,2.6vh),2.25rem)] short:text-sm"
+              className="grid grid-cols-[2.5em_minmax(0,1fr)] items-center gap-2 text-[clamp(1.05rem,min(5vw,3.2vh),2.25rem)] short:text-sm"
             >
               <span className="font-sign">{ordinal(team.rank)}</span>
               {/* Never shorter than what it holds, so a low score still reads as a block. */}
