@@ -18,3 +18,10 @@ export async function POST(request: Request) {
     headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
   })
 }
+
+/** Only on this check branch: a fingerprint to compare with the sheet, never the text. */
+export async function GET() {
+  const text = process.env.JEG_BOARDS ?? ''
+  const hash = (part: string) => createHash('sha256').update(part).digest('hex')
+  return Response.json({ all: hash(text), lines: text.split('\n').map((l) => hash(l).slice(0, 6)) })
+}
