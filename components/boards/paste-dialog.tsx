@@ -28,10 +28,7 @@ export function PasteDialog({ open, onClose }: Props) {
           Put one question per row like this. Copy the cells and paste below.
         </DialogDescription>
         <SheetExample />
-        <p>
-          <strong>Adding a final question?</strong> Put “{FINAL_ROW}” in the category cell like the
-          yellow row.
-        </p>
+        <p>To add a final question, type “{FINAL_ROW}” as its category, like the yellow row.</p>
         <p className="text-sm text-muted-foreground">
           Points, hints, fun facts and topic are optional. A backup copied as text works too.
         </p>

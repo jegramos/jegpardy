@@ -99,7 +99,7 @@ export function Hero() {
           <LetterTiles text="JEGPARDY" />
         </h1>
         <p className="rounded-2xl bg-(--hero) px-5 py-1.5 text-lg font-bold text-balance sm:text-2xl">
-          Pick a card. Write your answer. Beat your cousins.
+          Pick a card, write your answer and beat your cousins.
         </p>
         <HomeTools />
       </div>

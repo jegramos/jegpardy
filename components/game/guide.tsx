@@ -249,13 +249,13 @@ const STEPS: Step[] = [
   {
     icon: Tv,
     title: 'You host, they write',
-    text: 'Run it on one big screen. Teams write on whiteboards or paper. No buzzers or phones.',
+    text: 'Put the game on one big screen while teams write their answers on whiteboards or paper.',
     picture: <PictureHost />,
   },
   {
     icon: Sheet,
     title: 'Write your questions',
-    text: 'Type them in New board. Or copy cells like these from Google Sheets or Excel and press Paste from a spreadsheet. The yellow row is the final question.',
+    text: 'Type them in a new board, or copy cells like these from Google Sheets or Excel and press Paste from a spreadsheet. The yellow row is the final question.',
     picture: <SheetExample />,
   },
   {
@@ -273,7 +273,7 @@ const STEPS: Step[] = [
   {
     icon: Check,
     title: 'Mark every team that got it',
-    text: 'Show the answer and click every team that got it. Made a mistake? Press Undo.',
+    text: 'Show the answer and click every team that got it. Press Undo to fix a mistake.',
     picture: <PictureMark />,
   },
   {
@@ -291,7 +291,7 @@ const STEPS: Step[] = [
   {
     icon: CrownIcon,
     title: 'Finish big',
-    text: 'The podium crowns the winner. Short on time? Pick Finish early in the game menu.',
+    text: 'The podium crowns the winner. To end sooner, pick Finish early in the game menu.',
     picture: <PictureFinish />,
   },
 ]
