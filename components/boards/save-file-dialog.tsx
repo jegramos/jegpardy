@@ -92,7 +92,7 @@ function OpenElsewhere() {
       ) : (
         'open this page in Safari or Chrome from the browser’s menu'
       )}
-      . Share or copy your boards first. They don’t move on their own.
+      . Share or copy your boards first, because they won’t move to the new browser on their own.
     </p>
   )
 }

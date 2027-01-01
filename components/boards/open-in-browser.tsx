@@ -27,7 +27,7 @@ export function OpenInBrowser() {
       aria-label="Open in your browser"
       className="relative flex flex-wrap items-center justify-center gap-x-3 gap-y-2 bg-foreground px-12 py-2.5 text-center text-sm text-background"
     >
-      <p>Downloads and backups work best in {ios ? 'Safari' : 'your browser'}.</p>
+      <p>Jegpardy works best in {ios ? 'Safari' : 'your browser'}.</p>
       <a href={link} className={buttonVariants({ size: 'sm', variant: 'secondary' })}>
         <ExternalLink /> Open in {ios ? 'Safari' : 'browser'}
       </a>

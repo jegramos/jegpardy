@@ -9,7 +9,10 @@ export const finalRules = (hasTopic: boolean) => [
       : 'Secretly write your bet before you see the question.',
   },
   { title: 'Answer', text: 'Write your answer under your bet.' },
-  { title: 'Boards up!', text: 'Right? You win your bet. Wrong? You lose it.' },
+  {
+    title: 'Boards up!',
+    text: 'A right answer adds your bet to your score. A wrong one takes it away.',
+  },
 ]
 
 export function FinalExample() {
