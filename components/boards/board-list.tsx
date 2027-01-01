@@ -37,7 +37,7 @@ import { useOpenBoard } from './use-open-board'
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 const WHICH_BUTTON =
-  'From Sheets or Excel? Use Paste from a spreadsheet. Have a saved file? Use Restore backup.'
+  'You can also paste questions from Google Sheets or Excel, or restore a backup.'
 
 export function BoardList() {
   const { boards, ready, lastExportedAt, addBoard, addImported, markExported } = useBoardStore()

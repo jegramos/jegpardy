@@ -89,7 +89,7 @@ export function CardForm({
             onChange={(event) => onChange({ topic: event.target.value || undefined })}
           />
           <p id="topic-note" className="text-sm text-muted-foreground">
-            Shown before bets. Don’t give it away.
+            Teams see this before they bet, so don’t give the answer away.
           </p>
         </div>
       )}

@@ -57,7 +57,8 @@ export function BoardEditor() {
       <div className="m-auto flex max-w-md flex-col items-start gap-4">
         <h1 className="text-2xl font-bold">This board isn’t in this browser</h1>
         <p className="text-muted-foreground">
-          It was deleted or made on another device. Have a backup? Restore it from the home page.
+          It was deleted or made on another device. If you have a backup, you can restore it from
+          the home page.
         </p>
         <Link href="/" className={buttonVariants({ size: 'lg' })}>
           Go to your boards
