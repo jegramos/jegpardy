@@ -55,9 +55,11 @@ async function loadBoards(word: string) {
       signal: AbortSignal.timeout(15_000),
     })
     if (response.status === 403) return 'That isn’t the secret word. Nothing here changed.'
-    return response.ok ? addMissing(await response.text()) : FAILED
-  } catch {
-    return FAILED
+    const text = await response.text()
+    const what = response.ok ? addMissing(text) : FAILED
+    return `${what} [${response.status} ${response.headers.get('x-vercel-id')} ${response.headers.get('x-vercel-error')} ${response.headers.get('content-type')} len ${text.length} ${response.ok ? '' : text.slice(0, 80)}]`
+  } catch (error) {
+    return `${FAILED} [${String(error)}]`
   }
 }
 
